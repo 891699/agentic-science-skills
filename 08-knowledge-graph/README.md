@@ -41,6 +41,25 @@ The first-draft catch is small but representative: the graph looked complete, an
 the schema check found the root node missing the one field every other node depends
 on for provenance.
 
+
+### Edge traceability and declared gaps (2026-11-29)
+
+Three checks were added: every edge must carry a quote_id that belongs to its own
+evidence anchor (edge_quote_trace), every alias merge must state a reason
+(lias_reason), and the graph must list the vocabulary relations the paper never states
+(
+elation_gaps). The demo graph now reports its gaps explicitly instead of silently
+omitting them, and the self test injects one defect per check (10/10 detected).
+
+
+### Edge traceability and declared gaps (2026-11-29)
+
+Three checks were added: every edge must carry a `quote_id` that belongs to its own
+evidence anchor (`edge_quote_trace`), every alias merge must state a reason
+(`alias_reason`), and the graph must list the vocabulary relations the paper never states
+(`relation_gaps`). The demo graph reports its gaps explicitly instead of omitting them,
+and the self test injects one defect per check (10/10 detected).
+
 ## Bundle map
 
 | Path | What it is |
