@@ -60,6 +60,30 @@ evidence anchor (`edge_quote_trace`), every alias merge must state a reason
 (`relation_gaps`). The demo graph reports its gaps explicitly instead of omitting them,
 and the self test injects one defect per check (10/10 detected).
 
+
+### A batch of papers (2026-11-29)
+
+The task is a set of papers, so the skill now builds each graph and merges them:
+merge_graphs.py aligns mentions on (type, normalised label), keeps one evidence entry
+per paper for a shared node, corroborates edges asserted by two papers, and records
+conflicting relations with both anchors instead of resolving them silently.
+
+Demo batch (BERT + Attention Is All You Need): **2 papers -> 29 nodes, 54 edges,
+1 shared node (Transformer), 1 recorded conflict** (BERT -> GPT carries both
+compared-with and improves-on), 0 hard failures. alidate_batch.py checks the
+cross-paper evidence, the conflict records, the merge integrity and the per-paper
+coverage.
+
+
+### Incremental update (2026-11-29)
+
+A batch graph can now grow one paper at a time: `incremental_update.py` adds a paper to an
+existing batch, aligning new nodes onto existing ones, corroborating shared edges and
+recording new conflicts, and the batch id stays content-addressed so re-applying the same
+paper produces the same id with **zero changes** (checked with `--expect-no-change`, not
+assumed). Demo: 2 papers (29 nodes / 54 edges) + 1 paper incrementally (+7 / +10) = 36 nodes
+and 64 edges, validated with 0 hard failures.
+
 ## Bundle map
 
 | Path | What it is |
