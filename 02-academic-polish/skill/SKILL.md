@@ -89,6 +89,9 @@ Rules:
 | `protected_terms` | yes | an acronym or model name disappears |
 | `negation` | yes | the polish has fewer negation markers than the draft |
 | `hedges` | yes | the polish has fewer modal/hedge markers than the draft |
+| `hedge_strength` | yes | commitment moved between tiers per segment: `may` → `must` strengthens, `will` → `could` weakens |
+| `term_form` | yes | the same compound is written two ways in one segment (`pre-trained` vs `pretrained`) |
+| `abbreviation_defined` | yes | an abbreviation lost the expansion the original carried |
 | `change_log` | yes | an unrecorded edit, a phantom change, a `before`/`after` not in the texts, a missing type or a reason under 10 characters |
 | `length_ratio` | yes | the paragraph shrinks below 0.85 or grows above 1.15 |
 | `sentence_delta` | yes | the sentence count moves by more than −1/+2 |
