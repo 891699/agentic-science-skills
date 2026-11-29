@@ -79,6 +79,25 @@ Rules:
 7. **Do not fix what is not broken.** An edit that only swaps synonyms for its own
    sake costs the reviewer's trust and risks the claim.
 
+
+## Bilingual deliverable
+
+When the task asks for a bilingual comparison, `bilingual.py` pairs every polished segment
+with its Chinese rendering and checks the locked glossary terms:
+
+```bash
+python scripts/bilingual.py --work WORK \
+    --glossary submission/glossary/seed-ml-zh.csv \
+    --translations WORK/bilingual-zh.json
+```
+
+It writes `bilingual.md` (polished English | 中文 | locked terms) and
+`bilingual_report.json`. Three checks apply: every segment must have a Chinese rendering
+(`bilingual_coverage`), every locked term that appears in the English must use the locked
+Chinese form (`term_locked`), and the glossary itself must not hold two renderings for one
+term (`term_consistency`). On the demo run: 6/6 segments, 19 locked term occurrences, 0
+failures.
+
 ## What the verifier checks
 
 | Check | Hard? | Fails when |
