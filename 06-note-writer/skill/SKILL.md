@@ -101,6 +101,17 @@ that the declaration does not mention fails, so a gap cannot stay hidden. The de
 declares complete (25 of 25 sections noted), and --selftest injects a section nobody
 noted plus an unquoted card field and proves both are reported (2/2).
 
+
+## Results at a glance
+
+`results_table.py` pulls every number the paper states in a sentence into a table with
+the anchor of that sentence: task, metric, value, unit, the improvement the same
+sentence reports, and the anchor. Tasks the text discusses without stating a value are
+listed separately, so a reader knows to check the paper's tables rather than quote a
+number from the prose.
+
+On the demo run it extracts GLUE 80.5%, MultiNLI 86.7% (+4.6 absolute) and SQuAD v2.0
+F1 83.1, each tied to its sentence.
 ## What the verifier checks
 
 | Check | Hard? | Fails when |
