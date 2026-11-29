@@ -42,7 +42,7 @@ COMMAND_PACKAGES = {
 # missing .sty file -> package to declare (the file name is usually the package)
 PACKAGE_ALIASES = {"amsfonts": "amssymb", "amsmath2": "amsmath"}
 
-ERROR_RE = re.compile(r"^! (.+)$", re.M)
+ERROR_RE = re.compile(r"^(?:! (.+)$|\S+:\d+: (.+Error.*)$)", re.M)
 UNRESOLVED_RE = re.compile(r"(Reference|Citation) `([^']+)' on page \d+ undefined")
 OVERFULL_RE = re.compile(r"Overfull \\hbox \((\d+(?:\.\d+)?)pt too wide\)")
 
@@ -59,7 +59,8 @@ def find_engine(name: str = "pdflatex") -> str | None:
 
 
 def classify(log: str) -> dict:
-    errors = [match.group(1).strip() for match in ERROR_RE.finditer(log)]
+    errors = [(match.group(1) or match.group(2) or "").strip()
+              for match in ERROR_RE.finditer(log)]
     unresolved = [(kind, key) for kind, key in UNRESOLVED_RE.findall(log)]
     overfull = [float(value) for value in OVERFULL_RE.findall(log)]
     categories: set[str] = set()
@@ -99,7 +100,8 @@ def add_package(project: Path, package: str) -> bool:
     if anchor:
         text = text[:anchor.end()] + line + text[anchor.end():]
     else:
-        text = re.sub(r"(\\documentclass(?:\[[^\]]*\])?\{[^}]+\}\n)", r"\1" + line, text, count=1)
+        text = re.sub(r"(\\documentclass(?:\[[^\]]*\])?\{[^}]+\}\n)",
+                      lambda match: match.group(1) + line, text, count=1)
     main.write_text(text, encoding="utf-8")
     return True
 
