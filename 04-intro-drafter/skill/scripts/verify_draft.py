@@ -25,6 +25,8 @@ CITATION_RE = re.compile(r"\((?:[^()]*?\b(?:19|20)\d{2}[a-z]?[^()]*)\)")
 NUMBER_RE = re.compile(r"(?<![A-Za-z])\d+(?:[.,]\d+)*(?:%|\u2030)?")
 SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\u201c(])")
 LIST_PREFIX = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
+COMPARISON = ("unlike", "while", "whereas", "compared", "in contrast", "both", "but",
+              "instead", "rather than")
 CONTRAST = ("however", "while", "whereas", "neither", "unlike", "only", "limited",
             "restrict", "lack", "remain", "gap", "but")
 HYPE = ("first", "novel", "state-of-the-art", "best", "unprecedented")
@@ -32,7 +34,8 @@ RESULT_TOKENS = ("state-of-the-art", "obtains", "improve", "improves", "show", "
                  "achieve", "achieves", "hurt", "hurts", "outperform")
 
 HARD = ("structure", "text_sync", "evidence_present", "source_evidence", "citation_evidence",
-        "citation_resolution", "citation_coverage", "gap_derivation", "contributions",
+        "citation_resolution", "citation_coverage", "gap_derivation", "gap_from_groups",
+        "group_dimension", "cross_group_comparison", "contributions",
         "hype_guard", "numbers_grounded", "self_citation", "judgement_ratio")
 
 
@@ -235,6 +238,52 @@ def evaluate(claims: dict, facts: dict, works: dict, parse_text: str,
         if not gap_has_source:
             fail("gap_derivation", "intro", "the gap paragraph cites no fact from the paper")
 
+    # 7b. every group declares a comparison dimension, and dimensions differ
+    dimensions = []
+    for group in groups:
+        dimension = (group.get("dimension") or "").strip()
+        if not dimension:
+            fail("group_dimension", group.get("name"),
+                 "group states no comparison dimension")
+        else:
+            dimensions.append(dimension)
+    if len(set(dimensions)) < 2 and len(dimensions) >= 2:
+        fail("group_dimension", "related",
+             "all groups compare on the same dimension, so the grouping is not comparative")
+
+    # 7c. at least one sentence compares two routes on that dimension
+    related_units = claims.get("related") or []
+    group_of_key: dict[str, str] = {}
+    for group in groups:
+        for member in group.get("members") or []:
+            group_of_key[member] = group.get("name")
+    compared = False
+    for unit in related_units:
+        markers = [m.group(0) for m in CITATION_RE.finditer(unit.get("text") or "")]
+        resolved, _ = resolve_tokens(markers, list(work_by_key.values()))
+        groups_hit = {group_of_key.get(item["key"]) for item in resolved} - {None}
+        if len(groups_hit) >= 2 and any(word in (unit.get("text") or "").lower()
+                                        for word in COMPARISON):
+            compared = True
+            break
+    if not compared:
+        fail("cross_group_comparison", "related",
+             "no sentence compares two routes on the stated dimension")
+
+    # 7d. the gap must come from the surveyed routes, not from outside them
+    gap_cited: set[str] = set()
+    for unit in claims.get("intro") or []:
+        if unit.get("role") != "gap":
+            continue
+        markers = [m.group(0) for m in CITATION_RE.finditer(unit.get("text") or "")]
+        resolved, _ = resolve_tokens(markers, list(work_by_key.values()))
+        gap_cited |= {item["key"] for item in resolved}
+    in_groups = {key for key in gap_cited if key in group_of_key}
+    if len(in_groups) < 2:
+        fail("gap_from_groups", "intro",
+             f"the gap cites {len(in_groups)} works that the related-work section surveys; "
+             f"it must come from at least two")
+
     # 8. contributions
     for unit in claims.get("contributions") or []:
         uid = unit.get("id")
@@ -339,6 +388,20 @@ def selftest(claims: dict, facts: dict, works: dict, parse_text: str,
     run("group_too_small", lambda c, i, r: c["groups"][0].update({"members": ["peters2018a"]}))
     run("self_citation", lambda c, i, r: (c["intro"][0]["evidence"].append(
         {"type": "citation", "ref": "devlin2019"}), i, r))
+    run("group_without_dimension", lambda c, i, r: c["groups"][0].pop("dimension", None))
+    def no_comparison(c, intro, related):
+        for unit in c["related"]:
+            if "Unlike" in (unit.get("text") or "") and "while" in (unit.get("text") or ""):
+                original = unit["text"]
+                updated = (original.replace("Unlike", "Also").replace(" while ", ", and "))
+                unit["text"] = updated
+                related = related.replace(original, updated)
+        return c, intro, related
+
+    run("no_cross_comparison", no_comparison)
+    run("gap_outside_groups", lambda c, i, r: [
+        unit.update({"text": unit["text"].replace("Peters et al., 2018a", "Vaswani et al., 2017")})
+        for unit in c["intro"] if unit.get("role") == "gap"])
     run("judgement_without_note", lambda c, i, r: c["related"][1].update(
         {"evidence": [{"type": "judgement", "ref": None}], "note": ""}))
     for name, result in cases.items():
