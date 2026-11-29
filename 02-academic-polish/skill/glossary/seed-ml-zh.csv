@@ -1,0 +1,12 @@
+en,zh,note
+pre-training,预训练,locked form; never 前期训练
+fine-tuning,微调,locked form
+masked language model,掩码语言模型,
+next sentence prediction,下一句预测,
+bidirectional,双向,never 双方向
+unidirectional,单向,never 单方向
+self-attention,自注意力,never 自我注意力
+feature-based,基于特征,never 特征式
+downstream task,下游任务,
+state-of-the-art,最优,does not imply "first"
+benchmark,基准,,
