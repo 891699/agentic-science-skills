@@ -27,6 +27,7 @@ from pathlib import Path
 import emit_nanopub as emit
 
 HARD = ("trig_parse", "structure", "assertion_atomic", "evidence_verbatim",
+        "source_metadata", "confidence_basis", "evidence_sufficiency",
         "provenance_chain", "pubinfo_complete", "uri_integrity", "no_duplicates",
         "coverage")
 COMPOUND = re.compile(r"\s+and\s+|、|；|;|\u4e14|\u4e26|\u5e76\u4e14")
@@ -133,6 +134,36 @@ def evaluate(trig: str, records: list[dict], paper: dict, candidates: dict,
             (cid for cid, c in candidates.items() if c["text"] == quote), None))
         if candidate is not None and candidate.get("anchor") != anchor:
             fail("evidence_verbatim", where, "anchor does not match the quoted sentence")
+        # the record must say where the assertion came from and why it is believed
+        source = record.get("source") or {}
+        for field in ("title", "sha256", "page", "section"):
+            if not source.get(field):
+                fail("source_metadata", where, f"source.{field} missing")
+        if not (source.get("arxiv") or source.get("doi")):
+            fail("source_metadata", where, "source carries neither an arXiv id nor a DOI")
+
+        basis = (assertion.get("confidence_basis") or "").strip()
+        if not basis:
+            fail("confidence_basis", where, "no confidence_basis recorded")
+        elif (assertion.get("evidence_kind") or "").lower() == "inferred" \
+                and "infer" not in basis.lower():
+            fail("confidence_basis", where,
+                 "an inferred assertion must say what it was inferred from")
+
+        # the snippet must be enough to check the claim, and short enough to be a snippet
+        if quote:
+            if len(quote) > 400:
+                fail("evidence_sufficiency", where,
+                     f"evidence snippet is {len(quote)} chars; a snippet must be a sentence")
+            subject = (assertion.get("subject") or "").strip()
+            obj = (assertion.get("object") or "").strip()
+            probe_s = subject.split()[0].lower() if subject else ""
+            probe_o = obj.split()[0].lower() if obj else ""
+            haystack = quote.lower()
+            if probe_s and probe_s not in haystack and probe_o and probe_o not in haystack:
+                fail("evidence_sufficiency", where,
+                     "the snippet mentions neither the subject nor the object")
+
         if evidence.get("section"):
             covered_sections.add(evidence["section"])
 
@@ -223,6 +254,17 @@ def selftest(trig: str, records: list[dict], paper: dict, candidates: dict,
         mutate_trig=lambda t: t.replace("terms/creator", "terms/contributor", 1))
     run("bad_relation",
         mutate_records=lambda r: r[0]["assertion"].update({"relation": "is-related-to"}))
+    run("missing_source_metadata",
+        mutate_records=lambda r: r[0].pop("source", None))
+    run("missing_confidence_basis",
+        mutate_records=lambda r: r[0]["assertion"].pop("confidence_basis", None))
+    run("weak_evidence_snippet",
+        mutate_records=lambda r: r[0]["evidence"].update(
+            {"quote": "This paragraph is far too long to serve as a snippet and mentions "
+                      "neither the subject nor the object of the assertion, so a reader "
+                      "cannot check the claim against it without reading the whole section "
+                      "again from the beginning, which defeats the purpose of binding each "
+                      "assertion to a minimal piece of evidence in the first place."}))
     for name, result in cases.items():
         result["name"] = name
     return {"clean": evaluate(trig, records, paper, candidates, source_text, vocab)["status"],
