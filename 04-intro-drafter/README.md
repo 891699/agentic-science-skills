@@ -29,13 +29,13 @@ numbers and self-citation.
 |---|---|
 | Fact base | 260 sentences with page/block anchors |
 | Bibliography | 54 entries after fragment merging, keys `surname+year` with `a`/`b` |
-| Draft units | **24** sentences (12 introduction, 9 related work, 3 contributions) |
+| Draft units | **25** sentences (12 introduction, 10 related work, 3 contributions) |
 | Related-work groups | **3** routes, each with 2–3 cited members |
 | Distinct works cited | **13** of 54 |
 | Judgement sentences | 2 of 24 (8%), both with a note |
 | Hard verification failures | **0** across all 13 checks |
-| Baseline (same prose, evidence map removed) | **29** failures |
-| Gate sensitivity (injected defects) | **11/11** detected |
+| Baseline (same prose, evidence map removed) | **30** failures |
+| Gate sensitivity (injected defects) | **14/14** detected |
 | Runtime | 18 s local, no network, no GPU |
 
 The baseline row is the honest comparison: the *same* prose scores 29 hard failures
@@ -54,6 +54,24 @@ the moment its evidence map is removed. What the skill adds is not better senten
 
 `coverage.json` records, per route, exactly which works are cited, and how much of
 the bibliography the draft uses.
+
+
+### Grouping made checkable (2026-11-29)
+
+Each related-work route now declares a comparison dimension, one sentence must compare
+two routes on that dimension, and at least two works cited in the gap must be surveyed in
+the routes. Three new checks (group_dimension, cross_group_comparison,
+gap_from_groups) enforce this, and the self test injects one defect for each.
+
+
+### Zero-authoring bootstrap (2026-11-29)
+
+`bootstrap_intro.py` groups related work by co-citation (works cited in the same sentence
+are linked; connected components become routes) and drafts both sections with an evidence
+map. Measured: BERT 4 routes / 27 works, Attention (numeric citations) 4 routes / 22 works,
+Subword NMT 4 routes / 15 works, all three passing verification with 0 hard failures. A
+missing introduction part falls back to the paper's own next sentence, recorded as such,
+rather than to an invented one.
 
 ## Bundle map
 
