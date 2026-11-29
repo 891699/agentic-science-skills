@@ -77,6 +77,7 @@ def main(argv: list[str] | None = None) -> int:
 
     claims = {
         "schema": "intro-draft/claims/1.0",
+        "citation_style": mapping.get("citation_style") or "author-year",
         "paper_authors": mapping.get("paper_authors") or [],
         "groups": mapping.get("groups") or [],
         "intro": buckets["intro"],
