@@ -60,7 +60,7 @@ PATTERNS: list[tuple[str, str, str, str]] = [
     ("objective", "nsp", r"next sentence prediction", "task"),
     # optimization
     ("optimization", "optimizer", r"\b(Adam|AdamW|SGD|LAMB)\b", "name"),
-    ("optimization", "batch_size", r"batch size of (\d+)", "sequences"),
+    ("optimization", "batch_size", r"batch size of ([\d,]+)", "sequences"),
     ("optimization", "tokens_per_batch", r"([\d,]+)\s*tokens/batch", "tokens"),
     ("optimization", "learning_rate", r"learning rate of ([\d.]+(?:e-?\d+)?)", "lr"),
     ("optimization", "pretrain_learning_rate", r"learning rate of (1e-4)", "lr"),
@@ -73,11 +73,27 @@ PATTERNS: list[tuple[str, str, str, str]] = [
     ("optimization", "approx_epochs", r"approximately\s+(\d+)\s+epochs", "epochs"),
     ("optimization", "sequence_length", r"sequence length of (\d+)", "tokens"),
     ("optimization", "max_seq_length", r"maximum sequence length[^.]{0,20}?(\d+)", "tokens"),
+    # wider coverage: other papers write the same settings differently
+    ("architecture", "hidden_layer_size", r"(?:hidden|embedding|model|layer)\s*(?:layer\s*)?size\s*(?:of\s*)?(\d+)", "dim"),
+    ("architecture", "d_model", r"d_?model\s*=\s*(\d+)", "dim"),
+    ("architecture", "d_ff", r"d_?ff\s*=\s*(\d+)", "dim"),
+    ("architecture", "encoder_blocks", r"\bN\s*=\s*(\d+)", "blocks"),
+    ("architecture", "heads_short", r"\bh\s*=\s*(\d+)", "heads"),
+    ("optimization", "minibatch_size", r"(?:mini-?)?batch size of ([\d,]+)", "sequences"),
+    ("optimization", "warmup_equals", r"warmup_?steps\s*=\s*([\d,]+)", "steps"),
+    ("optimization", "dropout_equals", r"P_?drop\s*=\s*(0\.\d+)", "rate"),
+    ("optimization", "dropout_rate", r"dropout rate[^.]{0,20}?(0\.\d+)", "rate"),
+    ("optimization", "label_smoothing", r"label smoothing[^.]{0,20}?(0\.\d+)", "rate"),
+    ("optimization", "optimizer_name", r"\b(AdamW|Adam|Adadelta|Adagrad|RMSprop|SGD|LAMB)\b", "name"),
+    ("optimization", "training_hours_phrase", r"trained for\s*([\d.]+)\s*(hours?|days?)", "duration"),
+    ("compute", "gpus", r"(\d+)\s*(?:x\s*)?(?:P100|V100|A100|K80|Titan)?\s*GPUs?", "GPUs"),
+    ("results", "bleu", r"BLEU (?:score )?of\s*([\d.]+)", "BLEU"),
+    ("results", "accuracy", r"accuracy of\s*([\d.]+)", "accuracy"),
     # compute
     ("compute", "tpu_chips", r"(\d+)\s+TPU chips", "chips"),
     ("compute", "cloud_tpus", r"(\d+)\s+Cloud TPUs?", "TPUs"),
-    ("compute", "training_days", r"(\d+)\s+days", "days"),
-    ("compute", "training_hours", r"([\d.]+)\s+hours?", "hours"),
+    ("compute", "training_days", r"(?<![\d.])(\d+)\s+days", "days"),
+    ("compute", "training_hours", r"(?<![\d.])([\d.]+)\s+hours?", "hours"),
 ]
 
 
@@ -145,6 +161,24 @@ def build_facts(parse: dict, limit: int) -> list[dict]:
 def build_params(facts: list[dict]) -> list[dict]:
     found: list[dict] = []
     seen: set[tuple[str, str]] = set()
+    generic = re.compile(r"\b([A-Za-z][A-Za-z_]{1,24})\s*=\s*(\d+(?:\.\d+)?(?:e-?\d+)?)")
+    for fact in facts:
+        text = fact["text"]
+        for match in generic.finditer(text):
+            label = match.group(1).lower()
+            value = match.group(2)
+            key = (label, value)
+            if key in seen:
+                continue
+            seen.add(key)
+            found.append({
+                "id": f"p{len(found) + 1:03d}",
+                "family": "generic", "name": label, "value": value,
+                "unit": "value", "fact": fact["id"], "page": fact["page"],
+                "anchor": fact["anchor"], "section": fact["section"],
+                "quote": text,
+            })
+
     for fact in facts:
         text = fact["text"]
         for family, name, pattern, unit in PATTERNS:
@@ -154,6 +188,8 @@ def build_params(facts: list[dict]) -> list[dict]:
                 if key in seen:
                     continue
                 seen.add(key)
+                if unit == "%" and not value.strip().endswith("%"):
+                    value = value.strip() + "%"
                 found.append({
                     "id": f"p{len(found) + 1:03d}",
                     "family": family, "name": name, "value": value.strip(),
