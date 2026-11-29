@@ -95,7 +95,48 @@ def main(argv: list[str] | None = None) -> int:
     pdf = args.project / "main.pdf"
     if pdf.exists():
         shutil.copyfile(pdf, args.out / "main.pdf")
-    (args.out / "main.tex").write_text(source_files.get("main.tex", ""), encoding="utf-8")
+    (args.out / "main.tex").write_text(source_files.get("main.tex", ""),
+                                         encoding="utf-8")
+    # what the compile loop did, in a form a reviewer can read without the JSON
+    rounds = build.get("rounds") or []
+    final = build.get("final") or {}
+    lines = ["# Compile report", "",
+             f"- rounds: {len(rounds)}",
+             f"- final status: {build.get('status')}",
+             f"- final errors: {final.get('errors')}, unresolved: {final.get('unresolved')}",
+             f"- PDF bytes: {final.get('pdf_bytes')}",
+             "", "| round | exit | seconds | errors | overfull | repairs |",
+             "|---|---|---|---|---|---|"]
+    for index, item in enumerate(rounds, start=1):
+        repairs = "; ".join(item.get("repairs") or []) or "-"
+        lines.append(f"| {index} | {item.get('exit')} | {item.get('seconds')} | "
+                     f"{item.get('errors')} | {item.get('overfull')} | {repairs} |")
+    ALL_TEX = "\n".join(source_files.values())
+    inventory = {}
+    try:
+        import re as _re
+        inventory = {
+            "sections": len(_re.findall(r"\\(?:sub)?section\{",
+                                        ALL_TEX)),
+            "tables": len(_re.findall(r"\\begin\{table",
+                                      ALL_TEX)),
+            "equations": len(_re.findall(r"\\begin\{(?:equation|align)",
+                                         ALL_TEX)),
+            "citations": len(_re.findall(r"\\cite\{", ALL_TEX)),
+            "figures": len(_re.findall(r"\\includegraphics",
+                                       ALL_TEX)),
+        }
+    except Exception:
+        inventory = {}
+    if inventory:
+        lines += ["", "## What the document contains", "",
+                  "| element | count |", "|---|---|"]
+        for key, value in inventory.items():
+            lines.append(f"| {key} | {value} |")
+    lines += ["", "Every repair listed above was applied by the compile loop, not by hand; the "
+                  "loop stops once a round reports zero errors."]
+    (args.out / "compile_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
     (args.out / "build_report.json").write_text(json.dumps(build, ensure_ascii=False, indent=1),
                                                 encoding="utf-8")
     (args.out / "checks.json").write_text(
