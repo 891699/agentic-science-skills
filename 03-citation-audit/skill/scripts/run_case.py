@@ -116,6 +116,33 @@ def main(argv: list[str] | None = None) -> int:
     exports = {"bibtex": str(args.out / "refs.bib"),
                "csl_json": str(args.out / "refs.csl.json"),
                "citation_csv": str(args.out / "citations.csv")}
+
+    # a reviewer reads these two tables instead of the raw JSON
+    cited_keys = {row.get("key") for row in (report.get("resolved_rows") or [])}
+    ref_lines = ["# Reference list", "",
+                 "One row per entry: the fields the export carries, the anchor it came from, "
+                 "and whether the body cites it.", "",
+                 "| key | authors | year | title | venue | DOI / arXiv | anchor | cited |",
+                 "|---|---|---|---|---|---|---|---|"]
+    for ref in refs:
+        identifier = ref.get("doi") or ref.get("arxiv") or "-"
+        ref_lines.append(
+            f"| {ref.get('key')} | {(ref.get('authors') or '')[:60]} | {ref.get('year') or ''} | "
+            f"{(ref.get('title') or '')[:70].replace('|', '/')} | "
+            f"{(ref.get('venue') or '')[:40].replace('|', '/')} | {identifier} | "
+            f"{ref.get('anchor') or ''} | {'yes' if ref.get('key') in cited_keys else 'no'} |")
+    (args.out / "refs_table.md").write_text("\n".join(ref_lines) + "\n", encoding="utf-8")
+
+    cite_lines = ["# Citation map", "",
+                  "One row per in-text citation: where it is and which entry it resolves to.",
+                  "", "| marker | page | anchor | key |", "|---|---|---|---|"]
+    for row in report.get("resolved_rows") or []:
+        cite_lines.append(f"| {row.get('marker')} | {row.get('page') or ''} | "
+                          f"{row.get('anchor') or ''} | {row.get('key') or ''} |")
+    for row in report.get("unresolved_rows") or []:
+        cite_lines.append(f"| {row.get('marker')} | {row.get('page') or ''} | "
+                          f"{row.get('anchor') or ''} | unresolved |")
+    (args.out / "citation_map.md").write_text("\n".join(cite_lines) + "\n", encoding="utf-8")
     ctx = {
         "references": [{k: r.get(k) for k in ("id", "key", "authors", "surname", "year",
                                               "title", "venue", "doi", "arxiv", "anchor")}
