@@ -159,12 +159,33 @@ def build(source: dict, candidates: dict, paper: dict) -> tuple[dict, dict]:
             "evidence": [ev],
         })
 
+    used_types = {edge["type"] for edge in edges}
+    vocab_path = Path(__file__).resolve().parent.parent / "schema" / "vocab.json"
+    try:
+        vocab_data = json.loads(vocab_path.read_text(encoding="utf-8"))
+    except Exception:
+        vocab_data = {}
+    declared = []
+    for relation in (vocab_data.get("relations") or []):
+        if isinstance(relation, dict):
+            name = relation.get("name") or relation.get("type")
+        else:
+            name = relation
+        if name:
+            declared.append(name)
+    relation_gaps = [
+        {"relation": name,
+         "reason": "the vocabulary declares this relation but no sentence in the paper states it"}
+        for name in sorted(set(declared) - used_types)
+    ]
+
     graph = {
         "schema": "paper-kg/graph/1.0",
         "paper": paper,
         "nodes": nodes,
         "edges": edges,
         "merges": merges,
+        "relation_gaps": relation_gaps,
         "stats": {
             "nodes": len(nodes),
             "edges": len(edges),
@@ -172,6 +193,7 @@ def build(source: dict, candidates: dict, paper: dict) -> tuple[dict, dict]:
             "edge_types": sorted({e["type"] for e in edges}),
             "nodes_with_evidence": sum(1 for n in nodes if n.get("evidence")),
             "edges_with_evidence": sum(1 for e in edges if e.get("evidence")),
+            "relation_gaps": len(relation_gaps),
         },
     }
     report = {"schema": "paper-kg/build-report/1.0", "merges": merges,
