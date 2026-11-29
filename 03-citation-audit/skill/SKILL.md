@@ -25,6 +25,7 @@ exports a bibliography that another tool can load without cleanup.
 | **编得顺** keys are stable and unique | keys are `surname+year`, with `a`/`b` suffixes when two works share both; a collision without a suffix fails |
 | **收得净** fragments and duplicates | reference blocks the PDF split are reassembled with a recorded reason; duplicate titles are reported |
 | **格式可用** exports | BibTeX, CSL-JSON and a citation CSV with page/block anchors |
+| **两种引用制** author-year and numbered | author-year markers resolve by surname+year; [n] markers resolve to the n-th reference entry |
 
 **Existence is judged on the reference-list text, not on the parser.** A citation
 whose work appears in the list but whose entry could not be parsed is a *finding*
@@ -44,6 +45,20 @@ python scripts/audit.py --work WORK --selftest          # proves the checks fire
 python scripts/run_case.py --case /input/case.json --task /input/task.md \
     --pdf PAPER.pdf --work WORK --out /app/output
 ```
+
+
+## Reviewer tables
+
+The case output carries two tables a reviewer can read without parsing JSON:
+
+- 
+efs_table.md — one row per entry: key, authors, year, title, venue, DOI or arXiv id,
+  anchor, and whether the body cites it;
+- citation_map.md — one row per in-text citation: the marker, the page, the anchor and the
+  key it resolves to (or unresolved).
+
+A new check, identifier_conflict, fails an entry that carries two different DOIs or two
+different arXiv ids, because that usually means two references were merged into one.
 
 ## What the audit produces
 
@@ -67,6 +82,7 @@ python scripts/run_case.py --case /input/case.json --task /input/task.md \
 | `identifier_format` | yes | a DOI or arXiv id does not match the expected shape |
 | `provenance` | yes | an entry (or one of its source fragments) is not verbatim in the parsed paper |
 | `key_uniqueness` | yes | two entries share a citation key |
+| `reference_coverage` | yes | a numbered citation points past the end of the parsed list, so entries were lost |
 
 Merges, unresolved-but-existing citations and uncited references are reported in
 `audit_report.json.review` — findings, not failures, each with its anchor.
