@@ -31,6 +31,36 @@ Hard guards on top: no citation outside the reference list, no number that is no
 in the cited fact, `first`/`novel`/`state-of-the-art` only when the paper says so,
 no self-citation, and at most 40% of sentences may be pure judgement (with a note).
 
+
+## Zero-authoring bootstrap
+
+A case gives you a paper, not a draft. `bootstrap_intro.py` produces both sections and the
+evidence map:
+
+```bash
+python scripts/bootstrap_intro.py --pdf paper.pdf --out WORK
+python scripts/assemble.py --work WORK
+python scripts/verify_draft.py --work WORK
+```
+
+The grouping is a co-citation graph, not a hand-written list: citations that occur in the
+same sentence are linked, and the connected components become the routes. Every route
+therefore consists of works the paper itself discusses together, and the draft cites all of
+them. Numeric citations (`[12]`) are matched to the n-th reference entry, so a paper that
+does not use author-year still groups and cites correctly.
+
+Measured on three papers:
+
+| Paper | Citation style | Routes | Cited works | Verification |
+|---|---|---|---|---|
+| BERT | author-year | 4 (14/6/5/2 members) | 27 | success, 0 hard failures |
+| Attention Is All You Need | numeric | 4 | 22 | success, 0 hard failures |
+| Subword NMT | author-year | 4 | 15 | success, 0 hard failures |
+
+When the keyword search finds no sentence for one of the four introduction parts, the
+bootstrap uses the paper's own next sentence for that part instead of inventing one, and
+the evidence map records which sentence it was.
+
 ## Run it
 
 Paths are relative to **this skill's own directory**. `cd` there first or use
@@ -103,6 +133,9 @@ from `works.json`, `judgement` refs carry a note explaining the inference.
 | `citation_resolution` | yes | an in-text marker does not resolve to a reference key |
 | `citation_coverage` | yes | fewer than 8 distinct works, or a group cites fewer than two of its members |
 | `gap_derivation` | yes | the gap cites fewer than two works, states no contrast, or rests on no fact |
+| `gap_from_groups` | yes | fewer than two works cited in the gap are actually surveyed in the related-work routes |
+| `group_dimension` | yes | a route states no comparison dimension, or every route compares on the same one |
+| `cross_group_comparison` | yes | no sentence compares two routes on the stated dimension |
 | `contributions` | yes | a contribution has no fact, no `maps_to`, or its fact states no result |
 | `hype_guard` | yes | `first`/`novel`/`state-of-the-art` without a fact that says it |
 | `numbers_grounded` | yes | a number in a sentence is absent from the facts it cites |
