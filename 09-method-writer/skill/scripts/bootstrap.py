@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -179,6 +180,38 @@ def sentence_for_slot(slot: dict) -> str:
     return f"Under {display} the paper reports {value}."
 
 
+def group_by_fact(slots: list[dict]) -> dict[str, list[dict]]:
+    """One sentence per source sentence: the paper's wording already holds several values."""
+    grouped: dict[str, list[dict]] = {}
+    for slot in slots:
+        if slot["status"] != "stated":
+            continue
+        for fact_id in slot.get("source") or []:
+            grouped.setdefault(fact_id, []).append(slot)
+    return grouped
+
+
+def fact_sentence(fact: dict) -> str:
+    text = (fact.get("text") or "").strip()
+    if not text:
+        return ""
+    if not text.endswith("."):
+        text += "."
+    return text
+
+
+SENT_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\u201c(])")
+
+
+def split_sentences(text: str) -> list[str]:
+    parts = [part.strip() for part in SENT_SPLIT.split((text or "").strip()) if part.strip()]
+    return [part if part.endswith((".", "!", "?")) else part + "." for part in parts]
+
+
+def norm(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", (text or "").lower())
+
+
 def step_sentences(facts: list[dict], limit: int = 5) -> list[dict]:
     picked = []
     for fact in facts:
@@ -229,26 +262,42 @@ def build(facts: list[dict], params: list[dict], paper: dict) -> dict:
     lines: list[dict] = []
 
     def add(section: str, role: str, text: str, slots_ids: list[str],
-            evidence: list[str]) -> None:
+            evidence: list[str], verbatim: bool = False) -> None:
         lines.append({"section": section, "role": role, "text": text,
-                      "slots": slots_ids, "evidence": evidence})
+                      "slots": slots_ids, "evidence": evidence, "verbatim": verbatim})
+
+    facts_by_id = {fact["id"]: fact for fact in facts}
+    grouped = group_by_fact(slots)
+    for fact_id, group_slots in grouped.items():
+        fact = facts_by_id.get(fact_id)
+        if not fact:
+            continue
+        sentence_parts = split_sentences(fact.get("text") or "") or [fact_sentence(fact)]
+        for part in sentence_parts:
+            matched = [slot for slot in group_slots
+                       if norm(str(slot["value"][0])) in norm(part)]
+            families = {slot["family"] for slot in matched} or {
+                slot["family"] for slot in group_slots}
+            primary = next((family for family in FAMILY_ORDER if family in families),
+                           "architecture")
+            section, role = SECTIONS.get(primary, ("3.1 Model", "parameter"))
+            if "optimization" in families or "compute" in families:
+                section, role = SECTIONS["optimization"]
+            add(section, role, part.strip(), [slot["id"] for slot in matched], [fact_id],
+                verbatim=True)
 
     for slot in slots:
-        if slot["status"] == "unavailable":
+        if slot["status"] != "stated" or slot["family"] != "controls":
             continue
-        section, role = SECTIONS.get(slot["family"], ("3.1 Model", "parameter"))
-        if slot["family"] == "controls":
-            # a control is the paper's own sentence: rewriting it would invite drift
-            text = first_sentence(slot.get("quote") or "") or sentence_for_slot(slot)
-            add(section, "control", text, [slot["id"]], list(slot["source"]))
-            continue
-        add(section, role, sentence_for_slot(slot), [slot["id"]], list(slot["source"]))
+        # a control is the paper's own sentence: rewriting it would invite drift
+        text = first_sentence(slot.get("quote") or "") or sentence_for_slot(slot)
+        add("3.4 Experiments and controls", "control", text, [slot["id"]],
+            list(slot["source"]), verbatim=True)
 
     for fact in step_sentences(facts):
-        text = fact["text"].strip()
-        if not text.endswith("."):
-            text += "."
-        add("3.2 Pre-training", "step", text, [], [fact["id"]])
+        if fact["id"] in grouped:
+            continue
+        add("3.2 Pre-training", "step", fact_sentence(fact), [], [fact["id"]], verbatim=True)
 
     if not controls:
         gaps.append({"id": "GC", "family": "controls", "name": "ablation or control runs",
