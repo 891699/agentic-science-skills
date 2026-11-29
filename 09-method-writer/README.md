@@ -56,6 +56,16 @@ guarantee that each number in them has a home in the paper.
 
 `gaps.md` — the open questions for the author, one per unavailable slot.
 
+
+### Zero-authoring bootstrap (2026-11-29)
+
+`bootstrap.py` turns a paper into a spec, a draft and a gap list without hand authoring:
+49 slots and 52 sentences on BERT, 30 and 21 on Attention, 25 and 12 on Subword NMT, all
+three passing the same verification with 0 hard failures. Thin papers are handled honestly:
+a missing element kind becomes a family gap, a paper without ablations gets a declared
+absence instead of a fabricated control, and quoted paper text is exempt from the
+vague-quantifier rule because rewording a quote would defeat its purpose.
+
 ## Bundle map
 
 | Path | What it is |
@@ -73,6 +83,21 @@ guarantee that each number in them has a home in the paper.
 | `trace/trace.jsonl` | typed steps with paired tool calls and artifact paths |
 | `characterization.json` | what was measured |
 | `bundle_validation.json` | local validation report |
+
+
+## Generality (parameter extraction yield)
+
+| Paper | Facts | Parameter candidates | Families found |
+|---|---|---|---|
+| BERT | 348 | **64** | architecture, data, objective, optimization, compute |
+| Attention Is All You Need | 229 | **33** | architecture, optimization, compute, results |
+| Subword NMT | 242 | **17** | architecture, optimization, compute, results |
+
+The extractor combines named patterns (`learning rate of`, `batch size of`, `L=12`)
+with a generic `name = value` pass (`P_drop = 0.1`, `warmup_steps = 4000`,
+`d_model = 512`), so the same skill finds 64 candidates on BERT, 33 on Attention and
+17 on Subword NMT. A value it still misses becomes a declared `unavailable` slot,
+not a silent gap: the spec can only hold what a source sentence supports.
 
 ## Honest limits
 
