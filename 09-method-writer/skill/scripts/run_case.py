@@ -149,6 +149,61 @@ def main(argv: list[str] | None = None) -> int:
                                               encoding="utf-8")
 
     rows = checklist(spec, mapping)
+    # the six elements the task asks for, each with its status and where it is backed
+    def element_status(role_or_family: str, kind: str) -> tuple[str, int, str]:
+        if kind == "role":
+            hits = [entry for entry in mapping.get("sentences") or []
+                    if entry.get("role") == role_or_family]
+            evidence = sum(1 for entry in hits if entry.get("evidence"))
+            if not hits:
+                return "missing", 0, "no sentence carries this role"
+            return ("covered" if evidence == len(hits) else "partial", len(hits),
+                    f"{len(hits)} sentences, {evidence} with evidence")
+        slots = [slot for slot in spec.get("slots") or []
+                 if slot.get("family") == role_or_family]
+        stated = [slot for slot in slots if slot.get("status") == "stated"]
+        if not slots:
+            return "missing", 0, "the paper states nothing in this family"
+        if stated:
+            return "covered", len(stated), f"{len(stated)} of {len(slots)} slots stated"
+        return "missing", 0, f"all {len(slots)} slots are declared gaps"
+
+    elements = [
+        ("steps", "role", "step"),
+        ("settings", "role", "setting"),
+        ("parameters", "family", "architecture"),
+        ("data", "family", "data"),
+        ("controls", "role", "control"),
+        ("repro", "family", "repro"),
+    ]
+    element_rows = []
+    for name, kind, key in elements:
+        status, count, note = element_status(key, kind)
+        element_rows.append({"element": name, "status": status, "count": count, "note": note})
+    lines = ["| element | status | backed by | note |", "|---|---|---|---|"]
+    for row in element_rows:
+        lines.append(f"| {row['element']} | {row['status']} | {row['count']} | {row['note']} |")
+    (args.out / "elements.md").write_text(
+        "# Six-element checklist\n\n"
+        "Every element the task asks for, with the count of items backing it. A `missing` row "
+        "is a declared gap, not an omission.\n\n" + "\n".join(lines) + "\n",
+        encoding="utf-8")
+
+    # parameter table: the values with their unit, source and how firm the binding is
+    table_lines = ["# Parameter table", "",
+                   "| slot | value | unit | source | sentence | confidence |",
+                   "|---|---|---|---|---|---|"]
+    for row in rows:
+        if row["status"] != "stated":
+            continue
+        value = row["value"] if row["value"] is not None else "-"
+        if isinstance(value, list):
+            value = ", ".join(str(item) for item in value)
+        confidence = "high" if row["sentence"] else "medium"
+        table_lines.append(f"| {row['name']} | {value} | {row['unit'] or ''} | "
+                           f"{row['source'] or ''} | {row['sentence'] or ''} | {confidence} |")
+    (args.out / "parameter_table.md").write_text("\n".join(table_lines) + "\n", encoding="utf-8")
+
     (args.out / "checklist.md").write_text(render_checklist(rows), encoding="utf-8")
     (args.out / "gaps.md").write_text(render_gaps(rows), encoding="utf-8")
     shutil.copyfile(md_path, args.out / "method.md")
