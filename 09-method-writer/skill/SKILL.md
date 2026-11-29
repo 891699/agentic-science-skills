@@ -67,6 +67,23 @@ inventing one, and a shorter draft (at least twelve sentences) where the per-slo
 check still guarantees every parameter is mentioned. Quoted paper text is exempt from the
 vague-quantifier rule, because rewording a quote would defeat its purpose.
 
+
+## Three reviewer artifacts
+
+Besides the section itself, the case output carries three files a reviewer can check
+in one pass:
+
+- `elements.md` — the six elements the task asks for (steps, settings, parameters,
+  data, controls, repro), each marked `covered`, `partial` or `missing` with the count
+  of items backing it. A `missing` row is a declared gap, not an omission.
+- `parameter_table.md` — every stated value with its unit, source and sentence number,
+  plus a confidence grade: `high` when a sentence carries it, `medium` otherwise.
+- `checklist.md` and `gaps.md` — the per-slot status and the questions a human must
+  answer before the section is submission-ready.
+
+The same three shapes ship as fill-in templates in `submission/templates/`, so a
+reader can reuse them on another paper: `checklist.md`, `parameter-table.md` and
+`follow-up-questions.md`.
 ## Run it
 
 Paths are relative to **this skill's own directory**. `cd` there first or use
