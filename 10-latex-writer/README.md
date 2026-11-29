@@ -53,6 +53,15 @@ is what turns them into a document.
  "bibtex": {"available": true, "exit": 0}}
 ```
 
+
+### Zero-authoring path (2026-11-29)
+
+A case supplies a paper and a template, not a content JSON. emit_from_pdf.py parses the
+paper and fills the template directly: on BERT it recovered 8 sections and 67 references
+and compiled to a 96 KB PDF with 0 errors; Attention and Subword NMT compile the same way.
+Characters pdflatex cannot typeset are mapped (about 40 math symbols and the Greek letters)
+or counted and listed in 	emplate_report.json rather than silently dropped.
+
 ## Bundle map
 
 | Path | What it is |
