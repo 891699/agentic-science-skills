@@ -22,6 +22,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 HARD = ("node_schema", "edge_schema", "edge_evidence", "self_loops", "alias_integrity",
+        "edge_quote_trace", "alias_reason", "relation_gaps",
         "connectivity", "queries", "graphml_wellformed")
 QUERY_METHOD = "BERT"
 
@@ -209,6 +210,42 @@ def evaluate(graph: dict, vocab: dict, source_text: str, graphml_text: str,
             if query["id"] != "QU" and not row.get("anchor"):
                 fail("queries", query["id"], "row has no evidence anchor")
 
+    # every edge must name the sentence it came from, and that sentence must exist
+    for edge in graph.get("edges") or []:
+        quote_id = edge.get("quote_id")
+        evidence = edge.get("evidence") or []
+        anchor_value = (evidence[0] or {}).get("anchor") if evidence else None
+        if not quote_id:
+            fail("edge_quote_trace", edge["id"], "edge has no quote_id")
+        elif anchor_value and not str(quote_id).startswith(str(anchor_value)):
+            fail("edge_quote_trace", edge["id"],
+                 f"quote_id {quote_id!r} does not belong to anchor {anchor_value!r}")
+
+    # an alias merge without a reason is a silent edit
+    for merge in graph.get("merges") or []:
+        if not (merge.get("reason") or "").strip():
+            fail("alias_reason", str(merge.get("merged")), "alias merge carries no reason")
+
+    # a relation the vocabulary declares but the paper never states must be reported
+    used = {edge.get("type") for edge in graph.get("edges") or []}
+    declared = set()
+    for relation in (vocab.get("relations") or []):
+        if isinstance(relation, dict):
+            declared.add(relation.get("name") or relation.get("type"))
+        else:
+            declared.add(relation)
+    declared.discard(None)
+    unused = sorted(declared - used)
+    if "relation_gaps" not in graph:
+        fail("relation_gaps", "graph",
+             "the graph does not state which declared relations the paper leaves out")
+    reported = {item.get("relation") for item in (graph.get("relation_gaps") or [])}
+    for relation in unused:
+        if relation not in reported:
+            fail("relation_gaps", str(relation),
+                 "relation is declared in the vocabulary but never instantiated and never "
+                 "reported as a gap")
+
     hard_failed = [p for p in problems if p["check"] in HARD]
     checks = {name: {"failed": len([p for p in problems if p["check"] == name])} for name in HARD}
     return {
@@ -244,6 +281,16 @@ def selftest(graph: dict, vocab: dict, source_text: str, graphml_text: str,
                        "checks": sorted({p["check"] for p in report["failures"]})}
 
     run("dangling_edge", lambda g, m: g["edges"][0].update({"target": "kg:method:does-not-exist"}))
+    run("bad_quote_trace", lambda g, m: g["edges"][0].update({"quote_id": "p99b9:s9"}))
+    run("merge_without_reason", lambda g, m: g["merges"][0].update({"reason": ""}))
+    def unreported_relation(g, m):
+        m.setdefault("relations", []).append({"name": "contradicts"})
+        g.update({"relation_gaps": []})
+
+    def unreported_relation(g, m):
+        g.pop("relation_gaps", None)
+
+    run("relation_gap_unreported", unreported_relation)
     run("bad_direction", lambda g, m: next(
         e for e in g["edges"] if e["type"] == "uses").update({"type": "evaluated-on"}))
     run("missing_evidence", lambda g, m: g["edges"][0].pop("evidence"))
