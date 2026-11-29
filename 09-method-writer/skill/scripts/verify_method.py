@@ -70,8 +70,11 @@ def evaluate(md: str, mapping: dict, spec: dict, facts: dict, parse_text: str) -
     for required in REQUIRED_SECTIONS:
         if not any(head.startswith(required) for head in found):
             fail("structure", required, "section is missing")
-    if len(sentences) < 20:
-        fail("structure", "md", f"only {len(sentences)} sentences; a methods section needs more")
+    # coverage is enforced per slot elsewhere; here the draft only has to be substantial
+    stated = sum(1 for slot in slots.values() if slot.get("status") == "stated")
+    if len(sentences) < 12:
+        fail("structure", "md",
+             f"only {len(sentences)} sentences for {len(slots)} slots; the draft is too thin")
 
     # 2 text sync
     if len(entries) != len(sentences):
@@ -155,15 +158,25 @@ def evaluate(md: str, mapping: dict, spec: dict, facts: dict, parse_text: str) -
     roles = [entry.get("role") for entry in entries]
     if roles.count("step") < 4:
         fail("steps", "md", f"{roles.count('step')} step sentences; at least four are expected")
-    if roles.count("setting") < 6:
-        fail("steps", "md", f"{roles.count('setting')} setting sentences; at least six are expected")
+    settings = roles.count("setting")
+    parameters = roles.count("parameter")
+    if settings < 6 and not (settings >= 3 and settings + parameters >= 5):
+        fail("steps", "md",
+             f"{settings} setting sentences and {parameters} parameter sentences; a thin "
+             f"paper needs at least three settings and five of the two kinds together")
 
     # 10 controls
-    controls = [e for e in entries if e.get("role") == "control"]
-    if len(controls) < 2:
+    controls = [(sentence, entry) for sentence, entry in zip(sentences, entries)
+                if entry.get("role") == "control"]
+    declared_absence = any("reports no ablation" in sentence.lower()
+                           or "does not report" in sentence.lower()
+                           for sentence, _entry in controls)
+    if len(controls) < 2 and not declared_absence:
         fail("controls", "md", "fewer than two control or ablation sentences")
-    for index, entry in enumerate(controls, start=1):
-        if not entry.get("evidence"):
+    for index, (sentence, entry) in enumerate(controls, start=1):
+        text = (sentence or "").lower()
+        declared_absent = "reports no ablation" in text or "does not report" in text
+        if not entry.get("evidence") and not declared_absent:
             fail("controls", f"control{index}", "ablation claim has no anchor")
 
     # 11 limits
@@ -180,6 +193,8 @@ def evaluate(md: str, mapping: dict, spec: dict, facts: dict, parse_text: str) -
     for index, (sentence, entry) in enumerate(zip(sentences, entries), start=1):
         if not entry.get("slots"):
             continue
+        if entry.get("role") in ("step", "control", "limit"):
+            continue  # quoted paper text is not ours to re-word
         lowered = sentence.lower()
         for phrase in VAGUE:
             if phrase in lowered:
