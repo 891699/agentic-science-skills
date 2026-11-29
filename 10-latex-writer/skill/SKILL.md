@@ -34,10 +34,54 @@ absolute paths.
 
 ```bash
 python scripts/emit_latex.py --content CONTENT.json --out PROJECT [--inject-defects]
+python scripts/template_emit.py --content CONTENT.json --template TEMPLATE.tex --out PROJECT
 python scripts/check_tex.py  --project PROJECT --json CHECK.json
 python scripts/build_loop.py --project PROJECT --max-rounds 3
 python scripts/run_case.py   --project PROJECT --out OUTPUT [--case CASE.json]
 ```
+
+
+## Zero-authoring path
+
+A case gives you a paper and a template, not a content JSON. `emit_from_pdf.py` closes that
+gap: it parses the paper, takes its title, authors, abstract, sections and reference list,
+fills the supplied template and hands the project to the compile loop.
+
+```bash
+python scripts/emit_from_pdf.py --pdf paper.pdf --template template/main.tex \
+    --out project --content-out content.json
+python scripts/build_loop.py --project project --max-rounds 3
+```
+
+Measured on three papers (BERT 16 pp, Attention 15 pp, Subword NMT 11 pp): 8 sections and a
+bibliography recovered from each, and the compiled project exits 0 with no errors on all
+three (PDFs 96 KB, 86 KB, 117 KB).
+
+### Characters pdflatex cannot typeset
+
+Papers carry symbols like `∗`, `−`, `√`, `∅`, Greek letters and, in one case, Cyrillic
+examples. `sanitize()` maps the ones with a LaTeX command (≈40 math symbols, Greek letters,
+typographic quotes, ligatures) and counts the few that have no counterpart; the counts and
+the characters are written into `template_report.json` under `sanitized`, so a reviewer can
+see exactly what was dropped instead of discovering it in the PDF.
+
+## Templates
+
+A challenge usually supplies a house template. `template_emit.py` fills it instead of
+emitting our own skeleton: the template is a `.tex` file with `{{title}}`, `{{authors}}`,
+`{{abstract}}` and `{{body}}` placeholders, and any `.cls`, `.sty` or `.bst` next to it is
+copied into the project so the template's own class is used.
+
+```bash
+python scripts/template_emit.py --content content.json \
+    --template template/main.tex --out project
+python scripts/build_loop.py --project project --max-rounds 2
+```
+
+`template_report.json` records the placeholders, any that stayed unfilled, and the class
+files that came with the template, so a reviewer can see whether the house style was really
+applied. The checker reads package declarations from the `.cls` as well as from `main.tex`,
+so a class that loads `booktabs` itself is not reported as missing.
 
 The engine is found on `PATH` or in a TinyTeX install; `build_loop.py` exits with
 status 3 and a report when no engine exists, instead of pretending it compiled.
