@@ -71,6 +71,12 @@ def check(project: Path) -> dict:
     packages = set()
     for match in USEPACKAGE_RE.finditer(text):
         packages.update(p.strip() for p in match.group(1).split(","))
+    # a template class loads its own packages; count those too
+    for extra in list(project.rglob("*.cls")) + list(project.rglob("*.sty")):
+        class_text = strip_comments(extra.read_text(encoding="utf-8", errors="replace"))
+        for match in re.finditer(r"\\(?:RequirePackage|usepackage)(?:\[[^\]]*\])?\{([^}]+)\}",
+                                 class_text):
+            packages.update(p.strip() for p in match.group(1).split(","))
     for command, package in REQUIRED_PACKAGES.items():
         if re.search(r"\\" + command + r"\b", text) and package not in packages:
             add("missing_package", "preamble",
