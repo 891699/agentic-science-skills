@@ -44,6 +44,16 @@ The first-draft line is the point: a human would have accepted "removing NSP hur
 QNLI, MNLI and SQuAD 1.1" as one claim. The atomicity check refused it, and the
 final set has three nanopublications that can each be true or false on their own.
 
+
+### Source block, confidence basis and evidence sufficiency (2026-11-29)
+
+Each nanopublication record now carries a source block (title, authors, year, arXiv id
+and version, paper sha256, page, section) and a confidence_basis (why the claim is
+believed). Three checks were added: source_metadata, confidence_basis and
+evidence_sufficiency (the snippet must be a sentence of at most 400 characters that
+mentions the subject or the object). examples/assertions-sample.json holds the 18
+assertions of the demo paper with their records, marked as an example.
+
 ## Bundle map
 
 | Path | What it is |
