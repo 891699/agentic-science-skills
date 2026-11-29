@@ -166,3 +166,11 @@ python scripts/build_loop.py --project project --max-rounds 3
 
 Illustrative only; the byte count belongs to the demo project.
 
+
+## Compile report
+
+`compile_report.md` next to the PDF states what the loop did: one row per round with
+its exit code, seconds, error count, overfull boxes and the repairs applied, then the
+final status and an inventory of what the document contains (sections, tables,
+equations, citations, figures). A reviewer can therefore tell whether the PDF built
+cleanly on the first round or only after repairs, and what is actually in it.
