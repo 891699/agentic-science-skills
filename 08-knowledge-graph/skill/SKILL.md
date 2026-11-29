@@ -26,6 +26,31 @@ use.
 | **对得齐** alias handling | the builder normalises labels, merges duplicates and records `{merged, into, reason}`; an unrecorded shared label fails |
 | **查得到、回得去** queryable and traceable | four queries run over the graph; every returned row carries its evidence anchor; the GraphML export is parsed and compared with the JSON |
 
+
+## Incremental update
+
+A batch is never finished. `incremental_update.py` adds one paper to a batch that already
+exists, without rebuilding it:
+
+```bash
+python scripts/incremental_update.py --batch WORK/batch/graph_batch.json \
+    --graph "paper-c=WORK_C/graph.json" --out WORK/batch-grown
+python scripts/validate_batch.py --batch WORK/batch-grown/graph_batch.json --json QA.json
+# the same paper again must change nothing
+python scripts/incremental_update.py --batch WORK/batch-grown/graph_batch.json \
+    --graph "paper-c=WORK_C/graph.json" --out WORK/repeat --expect-no-change
+```
+
+The update is additive and content-addressed: nodes align on (type, normalised label), an
+existing node gains one evidence entry for the new paper, an edge asserted by two papers is
+marked corroborated, and a new conflicting relation is recorded. The batch id is a digest of
+the paper list and the graph content, so re-applying the same paper produces the **same id
+with zero changes** — the `--expect-no-change` check proves it instead of assuming it.
+
+Measured on this run: two papers (29 nodes, 54 edges) plus one paper added incrementally
+(+7 nodes, +10 edges) gives a three-paper batch of 36 nodes and 64 edges, validated with 0
+hard failures, and the repeat update reports `changed: false` and the same batch id.
+
 ## Run it
 
 Paths are relative to **this skill's own directory**. `cd` there first or use
