@@ -943,6 +943,14 @@ class PdfEvidenceParser:
                 "detail": "consecutive fragments joined when the previous one ended mid-sentence "
                           "(column and page continuations, inline math split off by the PDF producer)",
             })
+        authoryear_splits = self._split_authoryear_references(sections)
+        if authoryear_splits:
+            self.change_records.append({
+                "change": "reference_entry_split",
+                "count": authoryear_splits,
+                "detail": "author-year reference entries separated inside a block that held "
+                          "several of them (reference lists have no blank line between entries)",
+            })
         split_count = self._split_numbered_references(sections)
         if split_count:
             self.change_records.append({
@@ -957,6 +965,64 @@ class PdfEvidenceParser:
                 if par["kind"] == "reference_entry":
                     references.append({"text": par["text"], "evidence": par["evidence"]})
         return {"sections": sections, "references": references}
+
+    def _split_authoryear_references(self, sections: list[dict]) -> int:
+        """A reference block can hold several author-year entries; cut at entry starts.
+
+        An entry start looks like a surname or a set of names followed, within a short
+        window, by a year. Splitting only fires when the block already contains two or
+        more years, so a normal entry is never touched.
+        """
+        splits = 0
+
+        name = r"[A-Z\u00c0-\u024f][\w'\u2019\-]+"
+        entry_starts = (
+            rf"^{name},\s*{name}",
+            rf"^{name},\s+[A-Z]\.",
+            rf"^{name}\s+{name}[,.\s]",
+            rf"^{name}\s+and\s+",
+            rf"^{name}\s+[A-Z]\.",
+        )
+
+        def starts_entry(chunk: str) -> bool:
+            chunk = chunk or ""
+            if not any(re.match(pattern, chunk) for pattern in entry_starts):
+                return False
+            return bool(re.search(r"\b(?:19|20)\d{2}[a-z]?\b", chunk[:120]))
+
+        for sec in sections:
+            rebuilt = []
+            for par in sec["paragraphs"]:
+                if par["kind"] != "reference_entry":
+                    rebuilt.append(par)
+                    continue
+                text = par["text"]
+                # only a block long enough to hold two entries can be a glued pair
+                if len(text) < 380 or len(re.findall(r"\b(?:19|20)\d{2}[a-z]?\b", text)) < 2:
+                    rebuilt.append(par)
+                    continue
+                parts = [part for part in re.split(r"(?<=[.!?])\s+(?=[A-Z\u00c0-\u024f])", text)
+                         if part.strip()]
+                chunks: list[str] = []
+                for part in parts:
+                    if chunks and not starts_entry(part):
+                        chunks[-1] = chunks[-1] + " " + part
+                    else:
+                        chunks.append(part)
+                head: list[str] = []
+                for chunk in chunks:
+                    if head and not starts_entry(head[-1]):
+                        head[-1] = head[-1] + " " + chunk
+                    else:
+                        head.append(chunk)
+                if len(head) > 1 and sum(1 for c in head if starts_entry(c)) >= 2:
+                    for chunk in head:
+                        rebuilt.append({**par, "text": chunk.strip()})
+                    splits += len(head) - 1
+                else:
+                    rebuilt.append(par)
+            sec["paragraphs"] = rebuilt
+        return splits
 
     def _split_numbered_references(self, sections: list[dict]) -> int:
         """A single PDF block often holds several numbered references; split them."""
