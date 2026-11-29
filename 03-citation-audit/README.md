@@ -65,6 +65,20 @@ makes the exports usable.
 | `characterization.json` | what was measured |
 | `bundle_validation.json` | local validation report |
 
+
+## Generality (three citation styles)
+
+| Paper | Style | References | Tokens | Resolved | Unresolved | Hard failures |
+|---|---|---|---|---|---|---|
+| BERT | author-year | 54 | 74 | 74 | 2 | 0 |
+| Attention Is All You Need | numbered [n] | 40 | 58 | 58 | 0 | 0 |
+| Subword NMT | author-year, two-column | 33 | 41 | 39 | 9 | 0 |
+
+The Attention paper originally resolved **0 of 58**, because the audit only understood
+author-year markers while the paper cites [12]. Mapping [n] to the n-th entry, and
+recovering titles from year-last bibliographies, fixed both; BERT and Subword NMT are
+the regression check and are unchanged.
+
 ## Honest limits
 
 - Title and venue are split heuristically; a venue fragment can end up in the title.
