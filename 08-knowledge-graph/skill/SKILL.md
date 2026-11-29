@@ -47,6 +47,35 @@ python scripts/run_case.py --case /input/case.json --task /input/task.md \
     --pdf PAPER.pdf --work WORK --out /app/output
 ```
 
+## A batch of papers
+
+The task is usually a set of papers, not one. Build each paper separately, then merge:
+
+```bash
+python scripts/prepare.py PAPER_B.pdf --out WORK_B --max-sentences 8
+cp graph-source-b.json WORK_B/graph-source.json
+python scripts/build_graph.py --work WORK_B
+
+python scripts/merge_graphs.py --out WORK/batch \
+    --graph "paper-a=WORK/graph.json" --graph "paper-b=WORK_B/graph.json"
+python scripts/validate_batch.py --batch WORK/batch/graph_batch.json \
+    --json WORK/batch/batch_qa.json
+```
+
+What the merge does:
+
+- **aligns** mentions on (type, normalised label): the same concept from two papers becomes
+  one node that keeps an evidence entry per paper, and is listed in `cross_paper`;
+- **corroborates** an edge asserted by two papers: one edge, both anchors, both paper ids;
+- **records conflicts**: when the same ordered pair carries two relation types, both are
+  kept with their anchors in `conflicts` and nothing is silently resolved. On the demo
+  batch this found the BERT → GPT pair carrying both `compared-with` and `improves-on`.
+
+`validate_batch.py` then checks that every paper contributes at least two nodes and two
+edges, that every shared node has evidence from each paper it claims, that every
+multi-relation pair is recorded as a conflict with at least two anchors, and that the
+merged ids and stats are internally consistent.
+
 Without `graph-source.json` the case step stops with `blocked_on_graph_source` —
 it never invents entities or edges.
 
@@ -100,6 +129,9 @@ and connectivity is checkable.
 | `connectivity` | yes | a node has no `from-paper` edge |
 | `queries` | yes | fewer than three queries return rows, or a row lacks its anchor |
 | `graphml_wellformed` | yes | the GraphML does not parse, or its node/edge counts disagree with the JSON |
+| `edge_quote_trace` | yes | an edge has no `quote_id`, or its `quote_id` does not belong to the anchor of its own evidence |
+| `alias_reason` | yes | an alias merge carries no reason |
+| `relation_gaps` | yes | the graph does not state which vocabulary relations the paper leaves out, or a declared-but-unused relation is neither instantiated nor reported |
 
 `--selftest` injects seven defects (dangling edge, wrong direction, missing
 evidence, duplicate label, orphan node, broken GraphML, no query rows) and
