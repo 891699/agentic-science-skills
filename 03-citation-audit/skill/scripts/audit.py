@@ -41,7 +41,17 @@ def load(path: Path, default):
 
 
 def norm(text: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", (text or "").lower())
+    """Lowercase and strip everything that is not a letter or digit.
+
+    PDF extraction splits accented letters (Stanojevi´c, Mu\u00f1oz), so combining marks,
+    apostrophes and acute/grave separators are removed before comparison.
+    """
+    import unicodedata
+
+    decomposed = unicodedata.normalize("NFKD", text or "")
+    stripped = "".join(char for char in decomposed if not unicodedata.combining(char))
+    stripped = re.sub(r"[\u00b4`'\u2019\u02bc]", "", stripped)
+    return re.sub(r"[^a-z0-9]", "", stripped.lower())
 
 
 def surname_of(authors: str) -> str:
@@ -64,6 +74,15 @@ def parse_entry(entry: dict) -> dict:
     split = re.split(r"\.\s+", after, maxsplit=1)
     if len(split) == 2:
         title, venue = split[0].strip(), split[1].strip()
+    # numbered bibliographies put the year last ("Authors. Title. Venue, Year."),
+    # so the text after the year is nearly empty and the title lives before it
+    if len(title.strip(" .,;:")) < 8 and authors:
+        sentences = [part.strip() for part in re.split(r"\.\s+", authors) if part.strip()]
+        if len(sentences) >= 2:
+            title = sentences[1]
+            venue = ", ".join(sentences[2:]) if len(sentences) > 2 else venue
+            authors = sentences[0]
+    authors = re.sub(r"^\[\d+\]\s*", "", authors)
     doi = DOI_RE.search(text)
     arxiv = ARXIV_RE.search(text)
     return {
@@ -177,6 +196,27 @@ def resolve(refs: list[dict], citations: list[dict]) -> tuple[list[dict], list[d
 
     resolved, unresolved = [], []
     for citation in citations:
+        if citation.get("kind") == "numeric":
+            # numbered style: [12] refers to the twelfth entry of the reference list
+            try:
+                number = int(str(citation.get("inner")).strip())
+            except (TypeError, ValueError):
+                unresolved.append({**citation, "token": {"surname": "", "year": "",
+                                                         "number": citation.get("inner")},
+                                   "reason": "numeric marker is not a reference number"})
+                continue
+            if 1 <= number <= len(refs):
+                target = refs[number - 1]
+                resolved.append({**citation,
+                                 "token": {"surname": target["surname"],
+                                           "year": target["year"], "number": number},
+                                 "key": target["key"], "ref_id": target["id"]})
+            else:
+                unresolved.append({**citation,
+                                   "token": {"surname": "", "year": "", "number": number},
+                                   "reason": f"citation number {number} is outside the "
+                                             f"reference list ({len(refs)} entries)"})
+            continue
         for token in citation_tokens(citation["marker"]):
             if not token["surname"].strip():
                 # a bare year in parentheses is not an author-year citation
@@ -245,6 +285,15 @@ def evaluate(refs: list[dict], citations: list[dict], merges: list[dict],
         problems.append({"check": check, "where": where, "detail": detail})
 
     resolved, unresolved = resolve(refs, citations)
+    # a numbered citation above the parsed entry count means entries were lost
+    numeric_numbers = [int(item["token"].get("number")) for item in unresolved
+                       if isinstance(item.get("token"), dict)
+                       and str(item["token"].get("number") or "").isdigit()]
+    if numeric_numbers and max(numeric_numbers) > len(refs):
+        fail("reference_coverage", "*",
+             f"the text cites [{max(numeric_numbers)}] but only {len(refs)} reference entries "
+             f"were parsed: the reference list is incomplete or mis-ordered")
+
     # A citation is a hard failure only when the reference list does not contain
     # such a work at all. If the entry exists but the parser could not match it,
     # that is a finding about the pipe, not about the manuscript.
@@ -290,6 +339,15 @@ def evaluate(refs: list[dict], citations: list[dict], merges: list[dict],
             if piece not in source_text:
                 fail("provenance", ref["id"],
                      f"reference fragment is not verbatim in the parsed paper: {piece[:60]!r}")
+        entry_text = ref.get("text") or ""
+        dois = {match.lower() for match in DOI_RE.findall(entry_text)}
+        if len(dois) > 1:
+            fail("identifier_conflict", ref["id"],
+                 f"one entry carries several DOIs: {sorted(dois)}")
+        arxivs = {match[0] for match in ARXIV_RE.findall(entry_text)}
+        if len(arxivs) > 1:
+            fail("identifier_conflict", ref["id"],
+                 f"one entry carries several arXiv ids: {sorted(arxivs)}")
 
     keys = [ref["key"] for ref in refs]
     for key in set(keys):
@@ -299,7 +357,7 @@ def evaluate(refs: list[dict], citations: list[dict], merges: list[dict],
     hard_failed = [p for p in problems if p["check"] in HARD]
     checks = {}
     for name in ("citation_resolution", "reference_cited", "duplicates", "field_completeness",
-                 "identifier_format", "provenance", "key_uniqueness"):
+                 "identifier_format", "identifier_conflict", "provenance", "key_uniqueness"):
         checks[name] = {"failed": len([p for p in problems if p["check"] == name])}
     return {
         "schema": "cite-audit/1.0",
@@ -357,7 +415,7 @@ def to_csl(refs: list[dict]) -> list[dict]:
 
 
 HARD = ("citation_resolution", "reference_cited", "duplicates", "field_completeness",
-        "identifier_format", "provenance", "key_uniqueness")
+        "identifier_format", "identifier_conflict", "provenance", "key_uniqueness")
 
 
 def selftest(refs: list[dict], citations: list[dict], source_text: str,
