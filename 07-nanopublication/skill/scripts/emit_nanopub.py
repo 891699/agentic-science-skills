@@ -66,6 +66,19 @@ def content_hash(assertion: dict, evidence: dict, paper: dict, creator: str) -> 
     return base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
 
 
+def _default_basis(assertion: dict) -> str:
+    """Why this assertion is believed: stated, inferred, or reported as a number."""
+    kind = (assertion.get("evidence_kind") or "direct").lower()
+    if kind == "direct":
+        return "the evidence sentence states this relation explicitly"
+    if kind == "inferred":
+        return ("the relation is not stated in one sentence; it is inferred from the "
+                "evidence sentence and the surrounding section")
+    if kind == "table":
+        return "the relation is read from a table value in the paper"
+    return f"evidence_kind {kind!r} as recorded by the author"
+
+
 def build(assertion: dict, candidates: dict, paper: dict, creator: str,
           created: str) -> tuple[str, str, dict]:
     quote = candidates.get(assertion.get("quote_id"))
@@ -122,11 +135,19 @@ def build(assertion: dict, candidates: dict, paper: dict, creator: str,
     triples.append(f"    <{DCT}license> <{LICENSE}> ;")
     triples.append(f"    <{PAV}version> \"1.0.0\" .")
     triples.append("}")
+    basis = assertion.get("confidence_basis") or _default_basis(assertion)
     record = {"uri": uri, "hash": digest,
               "assertion": {"subject": assertion["subject"], "relation": assertion["relation"],
                             "object": assertion["object"], "qualifiers": qualifiers,
                             "evidence_kind": assertion.get("evidence_kind", "direct"),
-                            "confidence": assertion.get("confidence", "high")},
+                            "confidence": assertion.get("confidence", "high"),
+                            "confidence_basis": basis},
+              "source": {"title": paper.get("title"), "authors": paper.get("authors"),
+                         "year": paper.get("year"),
+                         "arxiv": (paper.get("identifiers") or {}).get("arxiv"),
+                         "arxiv_version": (paper.get("identifiers") or {}).get("arxiv_version"),
+                         "sha256": paper.get("sha256"), "uri": paper_uri,
+                         "page": evidence.get("page"), "section": evidence.get("section")},
               "evidence": evidence, "paper_uri": paper_uri,
               "created": created, "trig": "\n".join(triples)}
     return uri, "\n".join(triples), record
