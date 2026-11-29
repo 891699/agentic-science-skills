@@ -34,7 +34,61 @@ WEASELS = ("very", "quite", "really", "a lot of", "lots of", "obviously", "clear
 CONTRACTIONS = ("n't", "'re", "'ve", "'ll", "'d", "it's")
 SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\u201c(])")
 
+HEDGE_TIERS = {
+    "strong": ("must", "will", "always", "demonstrates", "proves", "confirms",
+               "establishes", "guarantees"),
+    "moderate": ("should", "can", "typically", "indicates", "suggests", "shows",
+                 "enables", "supports"),
+    "weak": ("may", "might", "could", "possibly", "potentially", "appears", "seems"),
+}
+TIER_ORDER = {"none": 0, "weak": 1, "moderate": 2, "strong": 3}
+
+
+def hedge_profile(text: str) -> dict:
+    lowered = f" {text.lower()} "
+    profile = {}
+    for tier, words in HEDGE_TIERS.items():
+        profile[tier] = sum(len(re.findall(rf"\b{re.escape(word)}\b", lowered))
+                             for word in words)
+    return profile
+
+
+def strongest_tier(profile: dict) -> str:
+    for tier in ("strong", "moderate", "weak"):
+        if profile.get(tier):
+            return tier
+    return "none"
+
+
+def compound_variants(text: str) -> dict[str, set]:
+    """hyphenated and unhyphenated spellings of the same compound: pre-train / pretrain."""
+    families: dict[str, set] = {}
+    for token in re.findall(r"\b[A-Za-z]+(?:-[A-Za-z]+)+\b", text):
+        families.setdefault(token.replace("-", "").lower(), set()).add(token)
+    for token in re.findall(r"\b[A-Za-z]{4,}\b", text):
+        key = token.lower()
+        if key in families:
+            families[key].add(token)
+    return families
+
+
+def abbreviations(text: str) -> list[str]:
+    return sorted({token for token in re.findall(r"\b[A-Z]{2,6}\b", text)
+                   if not token.isdigit()})
+
+
+def has_expansion(abbr: str, text: str) -> bool:
+    if re.search(rf"\({re.escape(abbr)}\)", text):
+        return True
+    if re.search(rf"stands for[^.]{{0,80}}{re.escape(abbr)}", text, re.I):
+        return True
+    if re.search(rf"\b{re.escape(abbr)}\b[^.]{{0,120}}stands for", text, re.I):
+        return True
+    return False
+
+
 HARD = ("coverage", "numbers", "citations", "protected_terms", "negation", "hedges",
+        "hedge_strength", "term_form", "abbreviation_defined",
         "change_log", "length_ratio", "sentence_delta", "contractions", "style")
 
 
@@ -144,6 +198,26 @@ def evaluate(segments: list[dict], polished: list[dict]) -> dict:
         if dst_hedge < src_hedge:
             fail("hedges", where, f"hedging lost or weakened ({src_hedge} -> {dst_hedge})")
 
+        src_profile = hedge_profile(src)
+        dst_profile = hedge_profile(dst)
+        src_tier = strongest_tier(src_profile)
+        dst_tier = strongest_tier(dst_profile)
+        if TIER_ORDER[dst_tier] > TIER_ORDER[src_tier] and dst_tier != "none":
+            fail("hedge_strength", where,
+                 f"commitment strengthened: {src_tier} -> {dst_tier} "
+                 f"(src {src_profile}, dst {dst_profile})")
+        if TIER_ORDER[dst_tier] < TIER_ORDER[src_tier]:
+            fail("hedge_strength", where,
+                 f"commitment weakened: {src_tier} -> {dst_tier}")
+
+        families = compound_variants(dst)
+        for family, variants in families.items():
+            spelled = {variant for variant in variants if "-" in variant}
+            squashed = {variant for variant in variants if "-" not in variant}
+            if spelled and squashed:
+                fail("term_form", where,
+                     f"same compound written two ways: {sorted(variants)}")
+
         changes = row.get("changes") or []
         if dst != src and not changes:
             fail("change_log", where, "text changed but no change is recorded")
@@ -183,6 +257,15 @@ def evaluate(segments: list[dict], polished: list[dict]) -> dict:
 
     if not order_ok:
         fail("coverage", "*", "segment order changed")
+
+    # abbreviation expansions must survive the polish
+    source_text = " ".join(segment["text"] for segment in segments)
+    polished_text = " ".join((by_id[segment["id"]].get("polished") or "")
+                             for segment in segments if segment["id"] in by_id)
+    for abbr in abbreviations(polished_text):
+        if has_expansion(abbr, source_text) and not has_expansion(abbr, polished_text):
+            fail("abbreviation_defined", abbr,
+                 "the expansion of this abbreviation was lost in the polish")
 
     hard = [p for p in problems if p["check"] in HARD]
     print_style = {
@@ -245,6 +328,22 @@ def selftest(segments: list[dict], polished: list[dict]) -> dict:
     run("bad_change_log", lambda r: first_row(r)["changes"][0].update(
         {"before": "this phrase is not in the draft"}))
     run("silent_rewrite", lambda r: first_row(r).update({"changes": []}))
+    run("commitment_strengthened", lambda r: mutate_first(
+        r, "can therefore be fine-tuned", "must therefore be fine-tuned"))
+    def both_spellings(r):
+        row = first_row(r)
+        row["polished"] = (row.get("polished") or "") + " The pretrained model is stable."
+
+    def drop_expansion(r):
+        for row in r:
+            text = row.get("polished") or ""
+            text = text.replace("whose name stands for ", "short for ")
+            text = text.replace("stands for ", "is called ")
+            text = text.replace("(BERT)", "BERT")
+            row["polished"] = text
+
+    run("compound_written_two_ways", both_spellings)
+    run("abbreviation_expansion_lost", drop_expansion)
     run("informal", lambda r: r[0].update(
         {"polished": r[0]["polished"] + " It's a big win."}))
     for name, result in cases.items():
