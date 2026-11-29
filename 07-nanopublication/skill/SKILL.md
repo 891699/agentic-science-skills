@@ -81,6 +81,24 @@ Rules:
    only under a budget or an assumption keeps that in `qualifiers`.
 6. **One assertion per claim.** Splitting a compound claim is the main work of
    this skill, not an afterthought.
+7. **Each record carries its source block and its confidence basis.** The emitter writes
+   `source` (title, authors, year, arXiv id and version, paper sha256, page, section) and
+   `confidence_basis` (why the claim is believed, derived from `evidence_kind` unless the
+   author supplies one). A record without either fails validation.
+
+### Evidence sufficiency
+
+The snippet bound to an assertion must be a *sentence*, not a paragraph: at most 400
+characters, and it must mention either the subject or the object, so a reader can check
+the claim against it without re-reading the section. `evidence_sufficiency` enforces both,
+and `evidence_verbatim` separately requires the snippet to occur in the parsed paper.
+
+### Worked example
+
+`examples/assertions-sample.json` holds the complete assertion set produced for one demo
+paper (18 assertions, with their emitted records and source blocks). It is marked as an
+example and is not a graded case: a graded case must come from running the skill on that
+case's own paper.
 
 ## What the validator checks
 
