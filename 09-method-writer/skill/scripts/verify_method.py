@@ -44,10 +44,25 @@ def numbers(text: str) -> set[str]:
     return {match.replace(",", "") for match in NUMBER_RE.findall(text or "")}
 
 
+ABBREVIATIONS = ("et al.", "e.g.", "i.e.", "Fig.", "Figs.", "Sec.", "Sect.", "vs.",
+                 "cf.", "resp.", "approx.", "ca.", "No.", "Tab.", "Eq.")
+
+
 def md_sentences(text: str) -> list[str]:
+    """Split into sentences, keeping abbreviations and decimals intact.
+
+    The draft quotes the paper, and paper sentences contain "et al." and "Fig. 3"; splitting
+    on every period would cut a quoted sentence in two and desynchronise it from its
+    evidence entry.
+    """
     lines = [line for line in text.splitlines() if not HEADING_RE.match(line)]
     body = " ".join(lines)
-    return [s.strip() for s in SENTENCE_RE.split(body) if len(s.strip()) > 20]
+    for index, token in enumerate(ABBREVIATIONS):
+        body = body.replace(token, token.replace(".", "\u2024%d\u2024" % index))
+    body = re.sub(r"(?<=\d)\.(?=\d)", "\u2024d\u2024", body)
+    parts = SENTENCE_RE.split(body)
+    return [re.sub(r"\u2024\d+\u2024|\u2024d\u2024", ".", part).strip()
+            for part in parts if len(part.strip()) > 20]
 
 
 def headings(text: str) -> list[str]:
@@ -193,7 +208,7 @@ def evaluate(md: str, mapping: dict, spec: dict, facts: dict, parse_text: str) -
     for index, (sentence, entry) in enumerate(zip(sentences, entries), start=1):
         if not entry.get("slots"):
             continue
-        if entry.get("role") in ("step", "control", "limit"):
+        if entry.get("role") in ("step", "control", "limit") or entry.get("verbatim"):
             continue  # quoted paper text is not ours to re-word
         lowered = sentence.lower()
         for phrase in VAGUE:
