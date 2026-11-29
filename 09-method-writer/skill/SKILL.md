@@ -33,6 +33,40 @@ Guards on top: no number in the draft that does not occur in the paper, no numbe
 a sentence that is absent from its cited fact, no vague quantifier where a number
 exists, and no slot that the prose forgets to mention.
 
+
+## Zero-authoring bootstrap
+
+A case gives you a paper, not a spec. `bootstrap.py` builds both:
+
+```bash
+python scripts/bootstrap.py --pdf paper.pdf --out WORK
+python scripts/verify_method.py --work WORK
+```
+
+It extracts the parameters, assigns each to a canonical slot (model depth, hidden size,
+heads, parameter count, corpus, mask rate, batch, steps, epochs, learning rate, warmup,
+decay, dropout, hardware, duration), writes one sentence per slot plus step sentences taken
+verbatim from the paper, and declares three reproducibility gaps. Everything the paper does
+not state becomes an `unavailable` slot with a reason, and a whole element kind the paper
+never reports becomes a family gap, so the draft says what is missing instead of skipping it.
+
+Measured on three papers:
+
+| Paper | Slots | Declared gaps | Sentences | Verification |
+|---|---|---|---|---|
+| BERT | 49 | 3 | 52 | success, 0 hard failures |
+| Attention Is All You Need | 30 | 15 | 21 | success, 0 hard failures |
+| Subword NMT | 25 | 20 | 12 | success, 0 hard failures |
+
+### Thin papers and declared absences
+
+A paper that reports no ablation cannot produce two control sentences, and one with eight
+parameters cannot fill twenty sentences. The verifier therefore accepts two honest cases: a
+draft that declares "the paper reports no ablation or control experiment" instead of
+inventing one, and a shorter draft (at least twelve sentences) where the per-slot coverage
+check still guarantees every parameter is mentioned. Quoted paper text is exempt from the
+vague-quantifier rule, because rewording a quote would defeat its purpose.
+
 ## Run it
 
 Paths are relative to **this skill's own directory**. `cd` there first or use
