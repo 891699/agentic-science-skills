@@ -56,6 +56,17 @@ failures the topic names, caught before submission.
 | `characterization.json` | what was measured |
 | `bundle_validation.json` | local validation report |
 
+
+### Fidelity checks added (2026-11-29)
+
+Three checks now guard what polishing usually breaks: `hedge_strength` compares the
+commitment tier of every segment before and after (weak / moderate / strong) and fails on
+any move in either direction; `term_form` fails when one segment writes the same compound
+two ways (`pre-trained` vs `pretrained`); `abbreviation_defined` fails when an abbreviation
+loses the expansion the original carried. Each has a self-test injection, so the gate is
+10/10 and the demo run still records 30 change entries across 6 paragraphs with zero hard
+failures.
+
 ## Honest limits
 
 - The edits are the model's judgement; the skill guarantees the numbers, citations,
