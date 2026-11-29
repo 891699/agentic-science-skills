@@ -1,0 +1,879 @@
+{
+ "note": "EXAMPLE ONLY. This is the complete assertion set produced for one demo paper (BERT, arXiv 1810.04805v2) and is meant to show the field contract, not to be copied into a graded case. A graded case must be produced by running the skill on that case's own paper.",
+ "paper": {
+  "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+  "arxiv": "1810.04805",
+  "version": "2"
+ },
+ "count": 18,
+ "assertions": [
+  {
+   "id": "A01",
+   "subject": "BERT",
+   "relation": "uses-method",
+   "object": "masked language model (MLM)",
+   "qualifiers": {
+    "component": "pre-training objective",
+    "abbreviation": "MLM"
+   },
+   "claim": "BERT 的预训练使用掩码语言模型（MLM）作为目标。",
+   "quote_id": "p4b7:s1",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "Pre-training BERT"
+  },
+  {
+   "id": "A02a",
+   "subject": "removing the next sentence prediction task",
+   "relation": "causes",
+   "object": "significantly lower QNLI performance",
+   "qualifiers": {
+    "table": "Table 5",
+    "direction": "harmful"
+   },
+   "claim": "去掉下一句预测任务会显著降低 QNLI 的表现。",
+   "quote_id": "p8b8:s1",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "Effect of Pre-training Tasks"
+  },
+  {
+   "id": "A02b",
+   "subject": "removing the next sentence prediction task",
+   "relation": "causes",
+   "object": "significantly lower MNLI performance",
+   "qualifiers": {
+    "table": "Table 5",
+    "direction": "harmful"
+   },
+   "claim": "去掉下一句预测任务会显著降低 MNLI 的表现。",
+   "quote_id": "p8b8:s1",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "Effect of Pre-training Tasks"
+  },
+  {
+   "id": "A02c",
+   "subject": "removing the next sentence prediction task",
+   "relation": "causes",
+   "object": "significantly lower SQuAD 1.1 performance",
+   "qualifiers": {
+    "table": "Table 5",
+    "direction": "harmful"
+   },
+   "claim": "去掉下一句预测任务会显著降低 SQuAD 1.1 的表现。",
+   "quote_id": "p8b8:s1",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "Effect of Pre-training Tasks"
+  },
+  {
+   "id": "A03",
+   "subject": "BERT",
+   "relation": "reports-score",
+   "object": "GLUE score 80.5%",
+   "qualifiers": {
+    "benchmark": "GLUE",
+    "absolute_improvement": "7.7"
+   },
+   "claim": "BERT 在 GLUE 上报告 80.5% 的分数，绝对提升 7.7。",
+   "quote_id": "p1b5:s1",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "Abstract"
+  },
+  {
+   "id": "A04",
+   "subject": "BERT",
+   "relation": "reports-score",
+   "object": "MultiNLI accuracy 86.7%",
+   "qualifiers": {
+    "benchmark": "MultiNLI",
+    "absolute_improvement": "4.6"
+   },
+   "claim": "BERT 在 MultiNLI 上报告 86.7% 准确率，绝对提升 4.6。",
+   "quote_id": "p1b5:s1",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "Abstract"
+  },
+  {
+   "id": "A05",
+   "subject": "BERT",
+   "relation": "reports-score",
+   "object": "SQuAD v1.1 Test F1 93.2",
+   "qualifiers": {
+    "benchmark": "SQuAD v1.1",
+    "metric": "Test F1",
+    "absolute_improvement": "1.5"
+   },
+   "claim": "BERT 在 SQuAD v1.1 上报告 Test F1 93.2，绝对提升 1.5。",
+   "quote_id": "p1b5:s1",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "Abstract"
+  },
+  {
+   "id": "A06",
+   "subject": "BERT",
+   "relation": "reports-score",
+   "object": "SQuAD v2.0 Test F1 83.1",
+   "qualifiers": {
+    "benchmark": "SQuAD v2.0",
+    "metric": "Test F1",
+    "absolute_improvement": "5.1"
+   },
+   "claim": "BERT 在 SQuAD v2.0 上报告 Test F1 83.1，绝对提升 5.1。",
+   "quote_id": "p1b5:s1",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "Abstract"
+  },
+  {
+   "id": "A07",
+   "subject": "BERT fine-tuning",
+   "relation": "requires-condition",
+   "object": "one additional output layer",
+   "qualifiers": {
+    "scope": "architecture change",
+    "applies_to": "all downstream tasks"
+   },
+   "claim": "BERT 的微调只需要额外增加一个输出层，这是“一套参数跨任务复用”成立的条件。",
+   "quote_id": "p1b4:s2",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "Abstract"
+  },
+  {
+   "id": "A08",
+   "subject": "BERT fine-tuning",
+   "relation": "requires-condition",
+   "object": "only classification layer weights are new parameters",
+   "qualifiers": {
+    "new_parameters": "W in R^(KxH)",
+    "K": "number of labels"
+   },
+   "claim": "微调时唯一新增的参数是分类层权重，其余参数来自预训练。",
+   "quote_id": "p5b16:s1",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "GLUE"
+  },
+  {
+   "id": "A09",
+   "subject": "BERT fine-tuning",
+   "relation": "requires-condition",
+   "object": "pre-train/fine-tune constraint consistency",
+   "qualifiers": {
+    "consequence": "pre-train/fine-tune mismatch degrades performance"
+   },
+   "claim": "预训练与微调的单向约束必须一致，否则会出现不匹配并降低性能。",
+   "quote_id": "p8b7:s2",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "Effect of Pre-training Tasks"
+  },
+  {
+   "id": "A10",
+   "subject": "bidirectional attention in BERT",
+   "relation": "improves-on",
+   "object": "constrained left-context-only attention in GPT",
+   "qualifiers": {
+    "contrast": "every token in GPT attends only to its left context"
+   },
+   "claim": "BERT 的双向自注意力相比 GPT 的受限自注意力是方法改进。",
+   "quote_id": "p3b52:s1",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "BERT"
+  },
+  {
+   "id": "A11",
+   "subject": "standard conditional language models",
+   "relation": "has-limitation",
+   "object": "can only be trained left-to-right or right-to-left",
+   "qualifiers": {
+    "reason": "bidirectional conditioning lets a word indirectly see itself"
+   },
+   "claim": "标准条件语言模型只能单向训练，这是不能用双向目标直接做语言建模的原因。",
+   "quote_id": "p4b5:s1",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "Pre-training BERT"
+  },
+  {
+   "id": "A12",
+   "subject": "BERT pre-training",
+   "relation": "trained-on",
+   "object": "unlabeled text",
+   "qualifiers": {
+    "fine_tuning_data": "task-specific labeled data"
+   },
+   "claim": "BERT 的预训练数据是未标注文本，微调才使用任务标注数据。",
+   "quote_id": "p3b46:s2",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "BERT"
+  },
+  {
+   "id": "A13",
+   "subject": "larger BERT model size",
+   "relation": "improves-on",
+   "object": "smaller BERT model size",
+   "qualifiers": {
+    "datasets": "four GLUE tasks",
+    "includes": "MRPC with 3,600 examples"
+   },
+   "claim": "模型规模增大在四个 GLUE 数据集上都带来严格准确率提升。",
+   "quote_id": "p8b14:s2",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "Effect of Model Size"
+  },
+  {
+   "id": "A14",
+   "subject": "BERTBASE",
+   "relation": "reports-score",
+   "object": "110M parameters",
+   "qualifiers": {
+    "model": "BERTBASE",
+    "layers": "12",
+    "hidden": "768",
+    "heads": "12"
+   },
+   "claim": "BERTBASE 的总参数为 110M（L=12、H=768、A=12）。",
+   "quote_id": "p3b51:s0",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "BERT"
+  },
+  {
+   "id": "A15",
+   "subject": "BERTLARGE",
+   "relation": "reports-score",
+   "object": "340M parameters",
+   "qualifiers": {
+    "model": "BERTLARGE",
+    "layers": "24",
+    "hidden": "1024",
+    "heads": "16"
+   },
+   "claim": "BERTLARGE 的总参数为 340M（L=24、H=1024、A=16）。",
+   "quote_id": "p3b51:s0",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "BERT"
+  },
+  {
+   "id": "A16",
+   "subject": "unsupervised pre-training with language models",
+   "relation": "part-of",
+   "object": "many language understanding systems",
+   "qualifiers": {
+    "evidence_scope": "empirical improvements reported by the paper"
+   },
+   "claim": "丰富的无监督预训练已成为许多语言理解系统的组成部分。",
+   "quote_id": "p9b19:s0",
+   "evidence_kind": "indirect",
+   "confidence": "medium",
+   "section": "Conclusion"
+  }
+ ],
+ "records_with_source": [
+  {
+   "uri": "https://w3id.org/np/RAZV4UQAKDirX6EOSMnBc2K4JfZYOC85TMqGC8Tja4B3Q",
+   "assertion": {
+    "subject": "BERT",
+    "relation": "uses-method",
+    "object": "masked language model (MLM)",
+    "qualifiers": {
+     "component": "pre-training objective",
+     "abbreviation": "MLM"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 4,
+    "section": "Pre-training BERT"
+   },
+   "evidence": {
+    "quote": "We refer to this procedure as a “masked LM” (MLM), although it is often referred to as a Cloze task in the literature (Taylor, 1953).",
+    "page": 4,
+    "block": 7,
+    "anchor": "p4b7",
+    "section": "Pre-training BERT"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RA0IG71a6FKXLj7ZV45kWZFDMxRvw74uCbT2ykega5cU8",
+   "assertion": {
+    "subject": "removing the next sentence prediction task",
+    "relation": "causes",
+    "object": "significantly lower QNLI performance",
+    "qualifiers": {
+     "table": "Table 5",
+     "direction": "harmful"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 8,
+    "section": "Effect of Pre-training Tasks"
+   },
+   "evidence": {
+    "quote": "In Table 5, we show that removing NSP hurts performance significantly on QNLI, MNLI, and SQuAD 1.1.",
+    "page": 8,
+    "block": 8,
+    "anchor": "p8b8",
+    "section": "Effect of Pre-training Tasks"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RA7NUEE5xsBdXXplDP8EpnSLSClNKZCazYKZM-fWlyGCA",
+   "assertion": {
+    "subject": "removing the next sentence prediction task",
+    "relation": "causes",
+    "object": "significantly lower MNLI performance",
+    "qualifiers": {
+     "table": "Table 5",
+     "direction": "harmful"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 8,
+    "section": "Effect of Pre-training Tasks"
+   },
+   "evidence": {
+    "quote": "In Table 5, we show that removing NSP hurts performance significantly on QNLI, MNLI, and SQuAD 1.1.",
+    "page": 8,
+    "block": 8,
+    "anchor": "p8b8",
+    "section": "Effect of Pre-training Tasks"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RAPUrBJmKcTA8c-YMO2SPDnPGf-vpTgwDJ8LqoeVXZMUo",
+   "assertion": {
+    "subject": "removing the next sentence prediction task",
+    "relation": "causes",
+    "object": "significantly lower SQuAD 1.1 performance",
+    "qualifiers": {
+     "table": "Table 5",
+     "direction": "harmful"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 8,
+    "section": "Effect of Pre-training Tasks"
+   },
+   "evidence": {
+    "quote": "In Table 5, we show that removing NSP hurts performance significantly on QNLI, MNLI, and SQuAD 1.1.",
+    "page": 8,
+    "block": 8,
+    "anchor": "p8b8",
+    "section": "Effect of Pre-training Tasks"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RAKgwzcmL0-UXVyXhhLVIcylUcU5a_XYrz1JyFkvVty74",
+   "assertion": {
+    "subject": "BERT",
+    "relation": "reports-score",
+    "object": "GLUE score 80.5%",
+    "qualifiers": {
+     "benchmark": "GLUE",
+     "absolute_improvement": "7.7"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 1,
+    "section": "Abstract"
+   },
+   "evidence": {
+    "quote": "It obtains new state-of-the-art results on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answering Test F1 to 93.2 (1.5 point absolute improvement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).",
+    "page": 1,
+    "block": 5,
+    "anchor": "p1b5",
+    "section": "Abstract"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RA8rCr3SLerljOb5hiOjIl6P-o8Su0wY24h9BzVrOk_rE",
+   "assertion": {
+    "subject": "BERT",
+    "relation": "reports-score",
+    "object": "MultiNLI accuracy 86.7%",
+    "qualifiers": {
+     "benchmark": "MultiNLI",
+     "absolute_improvement": "4.6"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 1,
+    "section": "Abstract"
+   },
+   "evidence": {
+    "quote": "It obtains new state-of-the-art results on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answering Test F1 to 93.2 (1.5 point absolute improvement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).",
+    "page": 1,
+    "block": 5,
+    "anchor": "p1b5",
+    "section": "Abstract"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RAx6o6bcW3XjfG-mXnHvtF3pttStEZ-zYGHCgu-52RvGQ",
+   "assertion": {
+    "subject": "BERT",
+    "relation": "reports-score",
+    "object": "SQuAD v1.1 Test F1 93.2",
+    "qualifiers": {
+     "benchmark": "SQuAD v1.1",
+     "metric": "Test F1",
+     "absolute_improvement": "1.5"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 1,
+    "section": "Abstract"
+   },
+   "evidence": {
+    "quote": "It obtains new state-of-the-art results on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answering Test F1 to 93.2 (1.5 point absolute improvement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).",
+    "page": 1,
+    "block": 5,
+    "anchor": "p1b5",
+    "section": "Abstract"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RABXUmOR9HYH9QEzISfJ7Wzw7BR3TRBOW5kLIobuO5GFA",
+   "assertion": {
+    "subject": "BERT",
+    "relation": "reports-score",
+    "object": "SQuAD v2.0 Test F1 83.1",
+    "qualifiers": {
+     "benchmark": "SQuAD v2.0",
+     "metric": "Test F1",
+     "absolute_improvement": "5.1"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 1,
+    "section": "Abstract"
+   },
+   "evidence": {
+    "quote": "It obtains new state-of-the-art results on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answering Test F1 to 93.2 (1.5 point absolute improvement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).",
+    "page": 1,
+    "block": 5,
+    "anchor": "p1b5",
+    "section": "Abstract"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RALJclQ3yli5zPsuzhcAaSe9_b1VzbztWciuf8P6-HKy4",
+   "assertion": {
+    "subject": "BERT fine-tuning",
+    "relation": "requires-condition",
+    "object": "one additional output layer",
+    "qualifiers": {
+     "scope": "architecture change",
+     "applies_to": "all downstream tasks"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 1,
+    "section": "Abstract"
+   },
+   "evidence": {
+    "quote": "As a result, the pre-trained BERT model can be finetuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial taskspecific architecture modifications.",
+    "page": 1,
+    "block": 4,
+    "anchor": "p1b4",
+    "section": "Abstract"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RAXXC9WjPf_SvbVEDh87JMlGPOIK-v_NPiw_ewAJEZXAw",
+   "assertion": {
+    "subject": "BERT fine-tuning",
+    "relation": "requires-condition",
+    "object": "only classification layer weights are new parameters",
+    "qualifiers": {
+     "new_parameters": "W in R^(KxH)",
+     "K": "number of labels"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 5,
+    "section": "GLUE"
+   },
+   "evidence": {
+    "quote": "The only new parameters introduced during fine-tuning are classification layer weights W ∈ RK×H, where K is the number of labels.",
+    "page": 5,
+    "block": 16,
+    "anchor": "p5b16",
+    "section": "GLUE"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RAgDX8Eb44CZf2fqpMoJsKg46mD5sjSu5tpGZd64vTyU8",
+   "assertion": {
+    "subject": "BERT fine-tuning",
+    "relation": "requires-condition",
+    "object": "pre-train/fine-tune constraint consistency",
+    "qualifiers": {
+     "consequence": "pre-train/fine-tune mismatch degrades performance"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 8,
+    "section": "Effect of Pre-training Tasks"
+   },
+   "evidence": {
+    "quote": "The left-only constraint was also applied at fine-tuning, because removing it introduced a pre-train/fine-tune mismatch that degraded downstream performance.",
+    "page": 8,
+    "block": 7,
+    "anchor": "p8b7",
+    "section": "Effect of Pre-training Tasks"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RAQkkllidIepNzHa9gIL1F9hr8L7S8NocHS47zZKKttzI",
+   "assertion": {
+    "subject": "bidirectional attention in BERT",
+    "relation": "improves-on",
+    "object": "constrained left-context-only attention in GPT",
+    "qualifiers": {
+     "contrast": "every token in GPT attends only to its left context"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 3,
+    "section": "BERT"
+   },
+   "evidence": {
+    "quote": "Critically, however, the BERT Transformer uses bidirectional self-attention, while the GPT Transformer uses constrained self-attention where every token can only attend to context to its left.4",
+    "page": 3,
+    "block": 52,
+    "anchor": "p3b52",
+    "section": "BERT"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RAEcQDTMx_8PW5IDepNQT0VBVqh0t5ygrnIsmKu8Xpc0I",
+   "assertion": {
+    "subject": "standard conditional language models",
+    "relation": "has-limitation",
+    "object": "can only be trained left-to-right or right-to-left",
+    "qualifiers": {
+     "reason": "bidirectional conditioning lets a word indirectly see itself"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 4,
+    "section": "Pre-training BERT"
+   },
+   "evidence": {
+    "quote": "Unfortunately, standard conditional language models can only be trained left-to-right or right-to-left, since bidirectional conditioning would allow each word to indirectly “see itself”, and the model could trivially predict the target word in a multi-layered context.",
+    "page": 4,
+    "block": 5,
+    "anchor": "p4b5",
+    "section": "Pre-training BERT"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RASH8d0XTVAqNpnImZHrRnC-yeZWMFEa4UvctzcnPpAmE",
+   "assertion": {
+    "subject": "BERT pre-training",
+    "relation": "trained-on",
+    "object": "unlabeled text",
+    "qualifiers": {
+     "fine_tuning_data": "task-specific labeled data"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 3,
+    "section": "BERT"
+   },
+   "evidence": {
+    "quote": "During pre-training, the model is trained on unlabeled data over different pre-training tasks.",
+    "page": 3,
+    "block": 46,
+    "anchor": "p3b46",
+    "section": "BERT"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RAGzDKiSy2_jLEJk6s2agyCNJZgwI9lhKyTatwngWKoe8",
+   "assertion": {
+    "subject": "larger BERT model size",
+    "relation": "improves-on",
+    "object": "smaller BERT model size",
+    "qualifiers": {
+     "datasets": "four GLUE tasks",
+     "includes": "MRPC with 3,600 examples"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 8,
+    "section": "Effect of Model Size"
+   },
+   "evidence": {
+    "quote": "We can see that larger models lead to a strict accuracy improvement across all four datasets, even for MRPC which only has 3,600 labeled training examples, and is substantially different from the pre-training tasks.",
+    "page": 8,
+    "block": 14,
+    "anchor": "p8b14",
+    "section": "Effect of Model Size"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RAf6kpAQ8BEo_0fL7is9sJ4Y1RiZRJv8_APBbEIjwBW-0",
+   "assertion": {
+    "subject": "BERTBASE",
+    "relation": "reports-score",
+    "object": "110M parameters",
+    "qualifiers": {
+     "model": "BERTBASE",
+     "layers": "12",
+     "hidden": "768",
+     "heads": "12"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 3,
+    "section": "BERT"
+   },
+   "evidence": {
+    "quote": "We primarily report results on two model sizes: BERTBASE (L=12, H=768, A=12, Total Parameters=110M) and BERTLARGE (L=24, H=1024, A=16, Total Parameters=340M).",
+    "page": 3,
+    "block": 51,
+    "anchor": "p3b51",
+    "section": "BERT"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RArvpHn0V5hajIj1csEuJrBHD7tLt4NIsaIGC6nMPA6p0",
+   "assertion": {
+    "subject": "BERTLARGE",
+    "relation": "reports-score",
+    "object": "340M parameters",
+    "qualifiers": {
+     "model": "BERTLARGE",
+     "layers": "24",
+     "hidden": "1024",
+     "heads": "16"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 3,
+    "section": "BERT"
+   },
+   "evidence": {
+    "quote": "We primarily report results on two model sizes: BERTBASE (L=12, H=768, A=12, Total Parameters=110M) and BERTLARGE (L=24, H=1024, A=16, Total Parameters=340M).",
+    "page": 3,
+    "block": 51,
+    "anchor": "p3b51",
+    "section": "BERT"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RAo3Mt_6FMAoy-2iaSCUQh4cZtPqYCyyoeLY7k42rh7gs",
+   "assertion": {
+    "subject": "unsupervised pre-training with language models",
+    "relation": "part-of",
+    "object": "many language understanding systems",
+    "qualifiers": {
+     "evidence_scope": "empirical improvements reported by the paper"
+    },
+    "evidence_kind": "indirect",
+    "confidence": "medium",
+    "confidence_basis": "evidence_kind 'indirect' as recorded by the author"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 9,
+    "section": "Conclusion"
+   },
+   "evidence": {
+    "quote": "Recent empirical improvements due to transfer learning with language models have demonstrated that rich, unsupervised pre-training is an integral part of many language understanding systems.",
+    "page": 9,
+    "block": 19,
+    "anchor": "p9b19",
+    "section": "Conclusion"
+   }
+  }
+ ]
+}
