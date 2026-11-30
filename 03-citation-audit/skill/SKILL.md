@@ -47,6 +47,21 @@ python scripts/run_case.py --case /input/case.json --task /input/task.md \
 ```
 
 
+
+## Renumbering chain
+
+A numeric bibliography is a chain: merge two entries and every later number moves, and
+every in-text marker has to move with it. `renumber.py` builds that map explicitly and
+writes `renumbering.md`:
+
+- one row per entry with its printed number, its new number and the shift;
+- duplicate printed numbers (two entries carrying the same number);
+- in-text markers whose number points at a different entry than the one they resolve to;
+- a selftest that drops one entry and proves the 38 later entries each shift by exactly
+  one.
+
+For an author-year list the report states that there are no printed numbers to shift,
+rather than pretending to renumber something.
 ## Reviewer tables
 
 The case output carries two tables a reviewer can read without parsing JSON:
