@@ -228,17 +228,26 @@ def main(argv: list[str] | None = None) -> int:
         print("BUILD " + json.dumps({"status": "no_engine", "errors": None}, ensure_ascii=False))
         return 3
 
+    # a project with a bibliography needs BibTeX on the first round, not only when the log
+    # already shows an undefined citation: a fresh checkout has no .bbl to cite yet
+    tex_text = "".join(path.read_text(encoding="utf-8", errors="replace")
+                        for path in args.project.rglob("*.tex"))
+    needs_bibtex = (any(args.project.rglob("*.bib"))
+
+                    or "\\bibliography{" in tex_text)
     rounds = []
     for index in range(1, args.max_rounds + 1):
         static = static_repairs(args.project)
         first = run(engine, args.project)
         parsed = classify(first["log"])
         bib = None
-        if parsed["categories"] and ("undefined_citation" in parsed["categories"]
-                                     or "missing_file" in parsed["categories"]):
+        if needs_bibtex or (parsed["categories"] and (
+                "undefined_citation" in parsed["categories"]
+                or "missing_file" in parsed["categories"])):
             bib = run_bibtex(args.project)
             first = run(engine, args.project)
-            parsed = classify(first["log"])
+            second = run(engine, args.project)
+            parsed = classify(second["log"])
 
         repairs = list(static["actions"])
         packages = set()
