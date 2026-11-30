@@ -27,6 +27,22 @@ use.
 | **查得到、回得去** queryable and traceable | four queries run over the graph; every returned row carries its evidence anchor; the GraphML export is parsed and compared with the JSON |
 
 
+
+## What the case delivers
+
+The case directory holds the artifact a reader checks:
+
+- `graph.json`, `graph.graphml`, `queries.cypher` — the single-paper graph and the
+  queries that exercise it;
+- `batch/graph_batch_2papers.json` — the two-paper batch the run builds;
+- `batch/graph_batch.json` — the same batch after the third paper is added
+  incrementally;
+- `batch/update_report.json` — what the update changed: added nodes, added edges,
+  corroborated edges and the new batch id;
+- `batch/batch_qa.json` — the validation of the grown batch.
+
+Shipping the update report matters: a reader can see the batch id change and confirm
+that re-applying the same paper leaves it unchanged.
 ## Incremental update
 
 A batch is never finished. `incremental_update.py` adds one paper to a batch that already
