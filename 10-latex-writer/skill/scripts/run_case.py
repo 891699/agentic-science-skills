@@ -106,6 +106,9 @@ def main(argv: list[str] | None = None) -> int:
              f"- final status: {build.get('status')}",
              f"- final errors: {final.get('errors')}, unresolved: {final.get('unresolved')}",
              f"- PDF bytes: {final.get('pdf_bytes')}",
+             "- bibtex: " + (", ".join(f"round {r['round']} exit {r['bibtex'].get('exit')}"
+                                       for r in rounds if isinstance(r.get('bibtex'), dict)
+                                       and r['bibtex'].get('available')) or "not needed"),
              "", "| round | exit | seconds | errors | overfull | repairs |",
              "|---|---|---|---|---|---|"]
     for index, item in enumerate(rounds, start=1):
