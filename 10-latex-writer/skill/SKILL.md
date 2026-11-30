@@ -167,6 +167,14 @@ python scripts/build_loop.py --project project --max-rounds 3
 Illustrative only; the byte count belongs to the demo project.
 
 
+
+## Static checks report
+
+`checks.md` lists what the checker found before the loop and after it: the files it
+read, the packages that were loaded, the label and bibliography counts, and one row
+per finding with its category, severity, detail and the repair the loop applied.
+An empty `after` table means the loop cleared everything it could; anything left in it
+is a real limitation of the source, not something the loop hid.
 ## Compile report
 
 `compile_report.md` next to the PDF states what the loop did: one row per round with
