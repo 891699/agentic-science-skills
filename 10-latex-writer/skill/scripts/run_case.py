@@ -85,6 +85,7 @@ def main(argv: list[str] | None = None) -> int:
     build = load(args.project / "build_report.json", {})
     before = load(args.project.parent / "check_before.json", {})
     after = load(args.project.parent / "check_after.json", {})
+    checks = {"before": before, "after": after}
 
     source_files = {}
     for path in sorted(args.project.rglob("*.tex")):
@@ -136,6 +137,36 @@ def main(argv: list[str] | None = None) -> int:
     lines += ["", "Every repair listed above was applied by the compile loop, not by hand; the "
                   "loop stops once a round reports zero errors."]
     (args.out / "compile_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    # the static checks, rendered as a table: what was wrong before and after the loop
+    def render_checks(stage_name: str, stage: dict) -> list[str]:
+        findings = stage.get("findings") or []
+        out = [f"## {stage_name}", "",
+               f"- files: {', '.join(stage.get('files') or [])}",
+               f"- packages loaded: {', '.join(stage.get('packages') or []) or '-'}",
+               f"- labels: {stage.get('labels')}, bibliography entries: {stage.get('bib_entries')}",
+               f"- findings: {len(findings)}", ""]
+        if findings:
+            out += ["| category | where | severity | detail | repair |",
+                    "|---|---|---|---|---|"]
+            for item in findings:
+                detail = str(item.get("detail") or "").replace("|", "/")
+                repair = str(item.get("repair") or "-").replace("|", "/")
+                out.append(f"| {item.get('category')} | {item.get('where')} | "
+                           f"{item.get('severity')} | {detail} | {repair} |")
+            out.append("")
+        return out
+
+    check_lines = ["# Static checks", "",
+                   "What the checker found before the compile loop ran and what it found after.",
+                   ""]
+    for stage_name in ("before", "after"):
+        stage = checks.get(stage_name) or {}
+        if stage:
+            check_lines += render_checks(stage_name, stage)
+    check_lines.append("A finding that survives the loop is listed in the `after` table; an "
+                       "empty `after` table means the loop cleared everything it could.")
+    (args.out / "checks.md").write_text("\n".join(check_lines) + "\n", encoding="utf-8")
 
     (args.out / "build_report.json").write_text(json.dumps(build, ensure_ascii=False, indent=1),
                                                 encoding="utf-8")
