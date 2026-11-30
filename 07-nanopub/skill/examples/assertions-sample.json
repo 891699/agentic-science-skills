@@ -5,7 +5,7 @@
   "arxiv": "1810.04805",
   "version": "2"
  },
- "count": 18,
+ "count": 20,
  "assertions": [
   {
    "id": "A01",
@@ -277,6 +277,36 @@
    "evidence_kind": "indirect",
    "confidence": "medium",
    "section": "Conclusion"
+  },
+  {
+   "id": "A19",
+   "subject": "BERTBASE",
+   "relation": "reports-score",
+   "object": "12 layers, 768 hidden, 12 heads",
+   "qualifiers": {
+    "component": "model configuration",
+    "total_parameters": "110M"
+   },
+   "claim": "BERTBASE 的配置为 12 层、隐层 768、12 个注意力头，总参数 110M。",
+   "quote_id": "p3b51:s0",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "Model Architecture"
+  },
+  {
+   "id": "A20",
+   "subject": "BERT pre-training",
+   "relation": "requires-condition",
+   "object": "15% of WordPiece tokens masked per sequence",
+   "qualifiers": {
+    "mask_rate": "15%",
+    "unit": "tokens"
+   },
+   "claim": "预训练在每个序列中随机掩蔽 15% 的 WordPiece 词元，这是 MLM 目标成立的条件。",
+   "quote_id": "p4b7:s3",
+   "evidence_kind": "direct",
+   "confidence": "high",
+   "section": "Pre-training BERT"
   }
  ],
  "records_with_source": [
@@ -873,6 +903,72 @@
     "block": 19,
     "anchor": "p9b19",
     "section": "Conclusion"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RAtvdd1VOto38YeqA29eDnLIVhnChnOUT5zJZNOFTmfVE",
+   "assertion": {
+    "subject": "BERTBASE",
+    "relation": "reports-score",
+    "object": "12 layers, 768 hidden, 12 heads",
+    "qualifiers": {
+     "component": "model configuration",
+     "total_parameters": "110M"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 3,
+    "section": "BERT"
+   },
+   "evidence": {
+    "quote": "We primarily report results on two model sizes: BERTBASE (L=12, H=768, A=12, Total Parameters=110M) and BERTLARGE (L=24, H=1024, A=16, Total Parameters=340M).",
+    "page": 3,
+    "block": 51,
+    "anchor": "p3b51",
+    "section": "BERT"
+   }
+  },
+  {
+   "uri": "https://w3id.org/np/RA8xRQOLX_mfXWKcHbkp50vLzlxAMOCDiwSwTdBtj1V20",
+   "assertion": {
+    "subject": "BERT pre-training",
+    "relation": "requires-condition",
+    "object": "15% of WordPiece tokens masked per sequence",
+    "qualifiers": {
+     "mask_rate": "15%",
+     "unit": "tokens"
+    },
+    "evidence_kind": "direct",
+    "confidence": "high",
+    "confidence_basis": "the evidence sentence states this relation explicitly"
+   },
+   "source": {
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": "Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language {jacobdevlin,mingweichang,kentonl,kristout}@google.com",
+    "year": 2019,
+    "arxiv": "1810.04805",
+    "arxiv_version": "2",
+    "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+    "uri": "https://arxiv.org/abs/1810.04805",
+    "page": 4,
+    "section": "Pre-training BERT"
+   },
+   "evidence": {
+    "quote": "In all of our experiments, we mask 15% of all WordPiece tokens in each sequence at random.",
+    "page": 4,
+    "block": 7,
+    "anchor": "p4b7",
+    "section": "Pre-training BERT"
    }
   }
  ]
