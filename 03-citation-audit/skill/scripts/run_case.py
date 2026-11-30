@@ -143,6 +143,14 @@ def main(argv: list[str] | None = None) -> int:
         cite_lines.append(f"| {row.get('marker')} | {row.get('page') or ''} | "
                           f"{row.get('anchor') or ''} | unresolved |")
     (args.out / "citation_map.md").write_text("\n".join(cite_lines) + "\n", encoding="utf-8")
+
+    # numeric lists move as a chain: rebuild the map and ship it with the case
+    subprocess.run([sys.executable, str(HERE / "renumber.py"), "--work", str(args.work)],
+                   check=False, capture_output=True, text=True)
+    for name in ("renumbering.md", "renumbering.json"):
+        source = args.work / name
+        if source.exists():
+            shutil.copyfile(source, args.out / name)
     ctx = {
         "references": [{k: r.get(k) for k in ("id", "key", "authors", "surname", "year",
                                               "title", "venue", "doi", "arxiv", "anchor")}
