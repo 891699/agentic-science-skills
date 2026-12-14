@@ -1,0 +1,27 @@
+sample_id;metric;value;unit;date;site
+S-001;PM2.5;12,5;µg/m3;2021-01-03;Müritz
+S-002;PM2.5;ND;;2021-01-04;Müritz
+S-003;PM2.5;<0,01;mg/m3;2021-01-05;Oranienburg
+S-004;PM2.5;1.234,5;µg/m3;2021-01-06;Oranienburg
+S-005;PM2.5;-999;µg/m3;2021-01-07;Rangsdorf
+S-006;PM2.5;1,2E+1;µg/m3;07.01.2021;Rangsdorf
+S-007;PM2.5;12.5 ;µg/m3;2021/01/08;Rangsdorf
+S-025;PM2.5;0,0012;mg/m3;2021-01-09;Rangsdorf
+S-002;PM2.5;ND;;2021-01-04;Müritz 
+S-008;NO2;23,4;ppb;2021-01-03;Müritz
+S-009;NO2;n.d.;ppb;2021-01-04;Oranienburg
+S-010;NO2;—;ppb;2021-01-05;Oranienburg
+S-011;NO2;0,045;mg/m3;2021-01-06;Oranienburg
+S-012;NO2;1,2e-2;ppb;2021-01-07;Rangsdorf
+S-013;NO2;１２,５;ppb;Jan 8 2021;Rangsdorf
+S-014;pH;7,2;;2021-01-03;Müritz
+S-015;pH;15,2;;2021-01-04;Oranienburg
+S-016;pH;n/a;;2021-01-05;Oranienburg
+S-017;pH;7,4;;2021-01-06;Rangsdorf
+S-018;pH;7,2;;2021-01-03;Müritz
+S-019;SO2;1,5;µg/m3;2021-01-03;Müritz
+S-020;SO2;2,2;µg/m3;2021-01-04;Oranienburg
+S-021;SO2;99999;µg/m3;2021-01-05;Rangsdorf
+S-022;SO2;<LOD;µg/m3;2021-01-06;Rangsdorf
+S-023;SO2;3,0;µg/m3;2021-01-07;Müritz
+S-024;SO2;;µg/m3;2021-01-08;Müritz
