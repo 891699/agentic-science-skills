@@ -1,0 +1,123 @@
+{
+ "sample_id": {
+  "kind": "text",
+  "unit": "",
+  "rows": 26,
+  "missing": 0,
+  "missing_rate": 0.0,
+  "missing_categories": {},
+  "censored": 0,
+  "invalid": 0,
+  "out_of_range": 0,
+  "uncertain": 0,
+  "converted": 0,
+  "primary_key": true,
+  "source": "dictionary",
+  "bounds": {
+   "min": null,
+   "max": null
+  }
+ },
+ "metric": {
+  "kind": "text",
+  "unit": "",
+  "rows": 26,
+  "missing": 0,
+  "missing_rate": 0.0,
+  "missing_categories": {},
+  "censored": 0,
+  "invalid": 0,
+  "out_of_range": 0,
+  "uncertain": 0,
+  "converted": 0,
+  "primary_key": true,
+  "source": "dictionary",
+  "bounds": {
+   "min": null,
+   "max": null
+  }
+ },
+ "value": {
+  "kind": "numeric",
+  "unit": "",
+  "rows": 26,
+  "missing": 8,
+  "missing_rate": 0.3077,
+  "missing_categories": {
+   "not_detected": 3,
+   "missing_sentinel": 2,
+   "not_reported": 2,
+   "missing_empty": 1
+  },
+  "censored": 2,
+  "invalid": 0,
+  "out_of_range": 2,
+  "uncertain": 2,
+  "converted": 2,
+  "primary_key": false,
+  "source": "dictionary",
+  "bounds": {
+   "min": null,
+   "max": null
+  }
+ },
+ "unit": {
+  "kind": "text",
+  "unit": "",
+  "rows": 26,
+  "missing": 7,
+  "missing_rate": 0.2692,
+  "missing_categories": {
+   "missing_empty": 7
+  },
+  "censored": 0,
+  "invalid": 0,
+  "out_of_range": 0,
+  "uncertain": 0,
+  "converted": 0,
+  "primary_key": false,
+  "source": "dictionary",
+  "bounds": {
+   "min": null,
+   "max": null
+  }
+ },
+ "date": {
+  "kind": "date",
+  "unit": "",
+  "rows": 26,
+  "missing": 0,
+  "missing_rate": 0.0,
+  "missing_categories": {},
+  "censored": 0,
+  "invalid": 0,
+  "out_of_range": 0,
+  "uncertain": 0,
+  "converted": 0,
+  "primary_key": true,
+  "source": "dictionary",
+  "bounds": {
+   "min": null,
+   "max": null
+  }
+ },
+ "site": {
+  "kind": "text",
+  "unit": "",
+  "rows": 26,
+  "missing": 0,
+  "missing_rate": 0.0,
+  "missing_categories": {},
+  "censored": 0,
+  "invalid": 0,
+  "out_of_range": 0,
+  "uncertain": 0,
+  "converted": 0,
+  "primary_key": false,
+  "source": "dictionary",
+  "bounds": {
+   "min": null,
+   "max": null
+  }
+ }
+}
