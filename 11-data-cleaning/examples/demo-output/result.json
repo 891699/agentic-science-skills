@@ -1,0 +1,188 @@
+{
+ "schema": "data-cleaning/result/1.0",
+ "case_id": "demo-clean-001",
+ "status": "success",
+ "output_contract": {
+  "cleaned_table": "cleaned csv",
+  "quality_report": "report",
+  "issues": "field-level issue list",
+  "rules": "rules applied",
+  "uncertainty": "what could not be resolved"
+ },
+ "results": {
+  "cleaned_table": "cleaned.csv",
+  "quality_report": "report.md",
+  "issues": "issues.csv",
+  "rules": "rules.json",
+  "uncertainty": "uncertainty.json",
+  "field_report": "field_report.json",
+  "cell_status": "cell_status.csv",
+  "duplicates": "duplicates.csv",
+  "conversions": "conversions.csv",
+  "change_log": "change_log.jsonl",
+  "raw_snapshot": "raw/",
+  "log": "run.log"
+ },
+ "stats": {
+  "tables": 1,
+  "rows_before": 26,
+  "rows_after": 25,
+  "cells": 156,
+  "duplicates_dropped": 1,
+  "conversions": 2,
+  "columns": 6
+ },
+ "tables": [
+  {
+   "file": "measurements.csv",
+   "rows_before": 26,
+   "rows_after": 25,
+   "fields": 6,
+   "output": "."
+  }
+ ],
+ "sources": [
+  {
+   "name": "case.json",
+   "sha256": "1e9ab6e10d1bc3d43b2db29cd04fcbc903509cd245ade4d70aece4b5a89f9bb1",
+   "bytes": 307,
+   "path": "examples\\demo-input\\case.json"
+  },
+  {
+   "name": "measurements.csv",
+   "sha256": "04c83080e0f1191af9c5056b678ce5e86ff4e4d9604b8d3f6f2075812c53c248",
+   "bytes": 1111,
+   "path": "examples\\demo-input\\measurements.csv"
+  },
+  {
+   "name": "dictionary.csv",
+   "sha256": "b0330006915be5ccb90d8129c6893773d91bc35b62b4371a6abb95892535002a",
+   "bytes": 261,
+   "path": "examples\\demo-input\\dictionary.csv"
+  },
+  {
+   "name": "rules.json",
+   "sha256": "ff6c1372131167c27a124fea0aa1945e88ce8e3b9b40c70d04357b6218171001",
+   "bytes": 404,
+   "path": "examples\\demo-input\\rules.json"
+  },
+  {
+   "name": "case.json",
+   "sha256": "1e9ab6e10d1bc3d43b2db29cd04fcbc903509cd245ade4d70aece4b5a89f9bb1",
+   "bytes": 307,
+   "path": "examples\\demo-input\\case.json"
+  }
+ ],
+ "uncertainty": [
+  {
+   "kind": "missing",
+   "field": "unit",
+   "issue": "missing:missing_empty",
+   "count": 7,
+   "note": "left as-is; no imputation performed"
+  },
+  {
+   "kind": "missing",
+   "field": "value",
+   "issue": "missing:not_detected",
+   "count": 3,
+   "note": "left as-is; no imputation performed"
+  },
+  {
+   "kind": "missing",
+   "field": "value",
+   "issue": "missing:missing_sentinel",
+   "count": 2,
+   "note": "left as-is; no imputation performed"
+  },
+  {
+   "kind": "missing",
+   "field": "value",
+   "issue": "missing:not_reported",
+   "count": 2,
+   "note": "left as-is; no imputation performed"
+  },
+  {
+   "kind": "missing",
+   "field": "value",
+   "issue": "missing:missing_empty",
+   "count": 1,
+   "note": "left as-is; no imputation performed"
+  }
+ ],
+ "limits": [
+  "workorder/rules text was read but only structured rules are applied automatically; see report.md for the exact policy"
+ ],
+ "change_records": [
+  {
+   "kind": "format",
+   "file": "measurements.csv",
+   "detail": "decimal comma detected and parsed"
+  },
+  {
+   "kind": "deduplicate",
+   "file": "measurements.csv",
+   "groups": 1,
+   "dropped": 1
+  },
+  {
+   "kind": "unit_conversion",
+   "file": "measurements.csv",
+   "row": 3,
+   "field": "value",
+   "raw": "<0,01",
+   "from": "mg/m3",
+   "to": "µg/m3",
+   "factor": 1000.0000000000001,
+   "round_trip_ok": true
+  },
+  {
+   "kind": "unit_conversion",
+   "file": "measurements.csv",
+   "row": 8,
+   "field": "value",
+   "raw": "0,0012",
+   "from": "mg/m3",
+   "to": "µg/m3",
+   "factor": 1000.0000000000001,
+   "round_trip_ok": true
+  }
+ ],
+ "self_check": {
+  "status": "pass",
+  "checks": {
+   "row_count_reported": {
+    "ok": true,
+    "rows": 25,
+    "dropped_duplicates": 1
+   },
+   "missing_totals": {
+    "ok": true,
+    "total_missing": 15,
+    "fields": 6
+   },
+   "no_imputation": {
+    "ok": true,
+    "cells_with_value_but_not_ok": 0
+   },
+   "invalid": {
+    "count": 0
+   },
+   "censored": {
+    "count": 2
+   },
+   "out_of_range": {
+    "count": 2
+   }
+  },
+  "mismatches": [],
+  "rows": 25,
+  "cells": 156
+ },
+ "run": {
+  "started": "2026-12-14T23:19:32.253698",
+  "wall_s": 0.02,
+  "python": "3.14.7",
+  "tool": "data-cleaning-skill/1.0"
+ }
+}
