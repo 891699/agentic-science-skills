@@ -1,0 +1,2 @@
+key,kept_row,dropped_row,reason
+s-002|pm2.5|2021-01-04,2,9,same key; earlier row kept
