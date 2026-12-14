@@ -1,0 +1,39 @@
+{
+ "schema": "data-cleaning/uncertainty/1.0",
+ "items": [
+  {
+   "field": "unit",
+   "issue": "missing:missing_empty",
+   "count": 7,
+   "note": "left as-is; no imputation performed"
+  },
+  {
+   "field": "value",
+   "issue": "missing:not_detected",
+   "count": 3,
+   "note": "left as-is; no imputation performed"
+  },
+  {
+   "field": "value",
+   "issue": "missing:missing_sentinel",
+   "count": 2,
+   "note": "left as-is; no imputation performed"
+  },
+  {
+   "field": "value",
+   "issue": "missing:not_reported",
+   "count": 2,
+   "note": "left as-is; no imputation performed"
+  },
+  {
+   "field": "value",
+   "issue": "missing:missing_empty",
+   "count": 1,
+   "note": "left as-is; no imputation performed"
+  }
+ ],
+ "limits": [
+  "workorder/rules text was read but only structured rules are applied automatically; see report.md for the exact policy"
+ ],
+ "no_imputation": true
+}
