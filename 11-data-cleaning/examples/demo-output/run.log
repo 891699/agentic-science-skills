@@ -1,0 +1,3 @@
+23:19:32 case_id=demo-clean-001 input=examples\demo-input
+23:19:32 tables=['case.json', 'measurements.csv'] dictionaries=['dictionary.csv'] rules=['rules.json']
+23:19:32 cleaned measurements.csv: 26 -> 25 rows, 2 conversions, 1 duplicates dropped
