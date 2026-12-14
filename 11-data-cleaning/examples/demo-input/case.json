@@ -1,0 +1,11 @@
+{
+ "case_id": "demo-clean-001",
+ "output_contract": {
+  "cleaned_table": "cleaned csv",
+  "quality_report": "report",
+  "issues": "field-level issue list",
+  "rules": "rules applied",
+  "uncertainty": "what could not be resolved"
+ },
+ "note": "EXAMPLE ONLY: synthetic demo, not an official case"
+}
