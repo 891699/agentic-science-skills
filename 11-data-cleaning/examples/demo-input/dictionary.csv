@@ -1,0 +1,7 @@
+field,unit,type,min,max,primary_key,description
+sample_id,,text,,,yes,样品编号
+metric,,text,,,no,污染物或指标
+value,,numeric,,,no,测量值（单位随 metric 而定）
+unit,,text,,,no,单位
+date,,date,,,no,采样日期
+site,,text,,,no,站点
