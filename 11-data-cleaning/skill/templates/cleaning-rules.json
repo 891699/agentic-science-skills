@@ -1,0 +1,21 @@
+{
+  "_comment": "Fill in the rules for your case. Everything is optional; the skill falls back to the dictionary and to inference.",
+  "sentinels": ["-999", "9999"],
+  "primary_key": ["sample_id", "metric", "date"],
+  "units": {
+    "PM2.5": "µg/m3",
+    "NO2": "ppb",
+    "SO2": "µg/m3",
+    "pH": ""
+  },
+  "ranges": {
+    "PM2.5": {"min": 0, "max": 1000},
+    "NO2": {"min": 0, "max": 500},
+    "SO2": {"min": 0, "max": 500},
+    "pH": {"min": 0, "max": 14}
+  },
+  "_policy": {
+    "impute": false,
+    "note": "missing, sentinel-coded, invalid and censored cells are never filled in"
+  }
+}
