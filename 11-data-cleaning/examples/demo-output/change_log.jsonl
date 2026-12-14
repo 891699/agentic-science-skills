@@ -1,0 +1,4 @@
+{"kind": "format", "file": "measurements.csv", "detail": "decimal comma detected and parsed"}
+{"kind": "deduplicate", "file": "measurements.csv", "groups": 1, "dropped": 1}
+{"kind": "unit_conversion", "file": "measurements.csv", "row": 3, "field": "value", "raw": "<0,01", "from": "mg/m3", "to": "µg/m3", "factor": 1000.0000000000001, "round_trip_ok": true}
+{"kind": "unit_conversion", "file": "measurements.csv", "row": 8, "field": "value", "raw": "0,0012", "from": "mg/m3", "to": "µg/m3", "factor": 1000.0000000000001, "round_trip_ok": true}
