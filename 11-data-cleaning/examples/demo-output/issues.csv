@@ -1,0 +1,11 @@
+field,issue,count,rows,detail
+unit,missing:missing_empty,7,2;9;16;17;18;19;20,
+value,missing:not_detected,3,2;9;11,marker 'ND' classified as not_detected
+value,censored,2,3;24,bound only: <0.01
+value,out_of_range,2,4;17,"value 1234.5 outside the physical range [0, 1000]"
+value,missing:missing_sentinel,2,5;23,sentinel code '-999'
+value,missing:not_reported,2,12;18,marker '—' classified as not_reported
+value,unit_incompatible,2,13;14,dimension_mismatch
+value,uncertain,2,13;14, unit 'mg/m3' not convertible to 'ppb'
+date,ambiguous_date,1,6,ambiguous day/month order; kept day-first and flagged
+value,missing:missing_empty,1,26,
