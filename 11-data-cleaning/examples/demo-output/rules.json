@@ -1,0 +1,75 @@
+{
+ "schema": "data-cleaning/rules/1.0",
+ "policy": {
+  "impute": false,
+  "impute_note": "missing, sentinel-coded, invalid and censored cells keep their raw text and a category; nothing is filled in",
+  "duplicate_keeper": "fewer missing numeric cells, then the earlier row",
+  "unit_conversion": "same-dimension only, round-trip checked",
+  "per_metric_rules": true
+ },
+ "key_columns": [
+  "sample_id",
+  "metric",
+  "date"
+ ],
+ "metric_column": "metric",
+ "unit_column": "unit",
+ "decimal_comma": true,
+ "delimiter": ";",
+ "fields": {
+  "sample_id": {
+   "unit": "",
+   "min": null,
+   "max": null,
+   "kind": "text",
+   "primary_key": true,
+   "description": "样品编号",
+   "source": "dictionary"
+  },
+  "metric": {
+   "unit": "",
+   "min": null,
+   "max": null,
+   "kind": "text",
+   "primary_key": true,
+   "description": "污染物或指标",
+   "source": "dictionary"
+  },
+  "value": {
+   "unit": "",
+   "min": null,
+   "max": null,
+   "kind": "numeric",
+   "primary_key": false,
+   "description": "测量值（单位随 metric 而定）",
+   "source": "dictionary"
+  },
+  "unit": {
+   "unit": "",
+   "min": null,
+   "max": null,
+   "kind": "text",
+   "primary_key": false,
+   "description": "单位",
+   "source": "dictionary"
+  },
+  "date": {
+   "unit": "",
+   "min": null,
+   "max": null,
+   "kind": "date",
+   "primary_key": true,
+   "description": "采样日期",
+   "source": "dictionary"
+  },
+  "site": {
+   "unit": "",
+   "min": null,
+   "max": null,
+   "kind": "text",
+   "primary_key": false,
+   "description": "站点",
+   "source": "dictionary"
+  }
+ }
+}
