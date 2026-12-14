@@ -1,0 +1,35 @@
+{
+ "sentinel": [
+  "-999",
+  "9999"
+ ],
+ "primary_key": [
+  "sample_id",
+  "metric",
+  "date"
+ ],
+ "units": {
+  "NO2": "ppb",
+  "PM2.5": "µg/m3",
+  "SO2": "µg/m3",
+  "pH": ""
+ },
+ "ranges": {
+  "PM2.5": {
+   "min": 0,
+   "max": 1000
+  },
+  "NO2": {
+   "min": 0,
+   "max": 500
+  },
+  "SO2": {
+   "min": 0,
+   "max": 500
+  },
+  "pH": {
+   "min": 0,
+   "max": 14
+  }
+ }
+}
