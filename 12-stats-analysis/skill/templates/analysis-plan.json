@@ -1,0 +1,14 @@
+{
+  "_comment": "Fill in the rules for your case. Every key is optional; the skill falls back to column names and to inspection of the data.",
+  "group": "group",
+  "target": "",
+  "outcomes": ["score", "age"],
+  "pairs": [],
+  "alpha": 0.05,
+  "_policies": {
+    "impute": false,
+    "outliers": "flag and keep (IQR 1.5, z>3)",
+    "duplicates": "remove exact duplicates only when an id column exists",
+    "multiple_comparisons": "Holm"
+  }
+}
