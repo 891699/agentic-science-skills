@@ -1,0 +1,22 @@
+{
+ "design": "multi-group",
+ "group": "group",
+ "target": null,
+ "outcomes": [
+  "score",
+  "age"
+ ],
+ "categorical": [
+  "group",
+  "sex"
+ ],
+ "numeric": [
+  "score",
+  "age"
+ ],
+ "rule": "rules.group",
+ "levels": {
+  "group": 3,
+  "sex": 2
+ }
+}
