@@ -1,0 +1,6 @@
+field,unit,type,description
+sample_id,,text,样品编号
+group,,text,分组（Control/LowDose/HighDose）
+score,mg/L,numeric,主要结果指标
+age,years,numeric,年龄
+sex,,categorical,性别
