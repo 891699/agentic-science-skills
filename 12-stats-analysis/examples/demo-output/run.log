@@ -1,0 +1,5 @@
+11:55:57 case_id=demo-stats-001 input=examples\demo-input
+11:55:57 data files=['measurements.csv']
+11:55:57 main table measurements.csv: 91 rows, 5 columns
+11:55:57 removed 1 exact duplicate rows before analysis
+11:55:57 types={'sample_id': 'categorical', 'group': 'categorical', 'score': 'numeric', 'age': 'numeric', 'sex': 'categorical'}
