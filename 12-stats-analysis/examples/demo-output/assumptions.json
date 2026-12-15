@@ -1,0 +1,22 @@
+{
+ "score": {
+  "normal_ok": false,
+  "equal_var": true,
+  "levene_p": 0.7938993019712973,
+  "shapiro": {
+   "Control": 6.888245666722206e-09,
+   "HighDose": 0.3696153620448506,
+   "LowDose": 0.7597893994445396
+  }
+ },
+ "age": {
+  "normal_ok": true,
+  "equal_var": true,
+  "levene_p": 0.7494738020373548,
+  "shapiro": {
+   "Control": 0.07897723601423107,
+   "HighDose": 0.11009139115641664,
+   "LowDose": 0.1494604197178928
+  }
+ }
+}
