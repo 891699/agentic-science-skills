@@ -1,0 +1,10 @@
+{
+ "case_id": "demo-stats-001",
+ "output_contract": {
+  "descriptives": "desc",
+  "tests": "tests",
+  "interpretation": "interpretation",
+  "assumptions": "assumptions"
+ },
+ "note": "EXAMPLE ONLY synthetic demo, not an official case"
+}
