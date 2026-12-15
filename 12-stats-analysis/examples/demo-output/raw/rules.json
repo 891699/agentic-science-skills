@@ -1,0 +1,9 @@
+{
+ "group": "group",
+ "outcomes": [
+  "score",
+  "age"
+ ],
+ "alpha": 0.05,
+ "_note": "EXAMPLE ONLY synthetic rules"
+}
