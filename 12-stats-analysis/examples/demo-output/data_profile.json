@@ -1,0 +1,67 @@
+{
+ "missing": {
+  "sample_id": 0,
+  "group": 0,
+  "score": 5,
+  "age": 0,
+  "sex": 0
+ },
+ "duplicate_rows": 0,
+ "outlier_iqr": {
+  "score": [
+   46
+  ],
+  "age": [
+   37,
+   72,
+   86
+  ]
+ },
+ "outlier_z3": {
+  "score": [
+   46
+  ],
+  "age": []
+ },
+ "n_rows": 90,
+ "columns": 5,
+ "types": {
+  "sample_id": "categorical",
+  "group": "categorical",
+  "score": "numeric",
+  "age": "numeric",
+  "sex": "categorical"
+ },
+ "dictionary": {
+  "sample_id": {
+   "field": "sample_id",
+   "unit": "",
+   "type": "text",
+   "description": "样品编号"
+  },
+  "group": {
+   "field": "group",
+   "unit": "",
+   "type": "text",
+   "description": "分组（Control/LowDose/HighDose）"
+  },
+  "score": {
+   "field": "score",
+   "unit": "mg/L",
+   "type": "numeric",
+   "description": "主要结果指标"
+  },
+  "age": {
+   "field": "age",
+   "unit": "years",
+   "type": "numeric",
+   "description": "年龄"
+  },
+  "sex": {
+   "field": "sex",
+   "unit": "",
+   "type": "categorical",
+   "description": "性别"
+  }
+ }
+}
