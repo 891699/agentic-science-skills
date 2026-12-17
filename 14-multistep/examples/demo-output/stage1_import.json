@@ -1,0 +1,59 @@
+{
+ "file": "measurements.csv",
+ "rows": 76,
+ "columns": 4,
+ "sources": [
+  {
+   "name": "measurements.csv",
+   "bytes": 1991,
+   "sha256": "2b59f4c409dcdeed8d21b8191299134b6ae8fd5454b0628f72aae7adfcf86861"
+  },
+  {
+   "name": "dictionary.csv",
+   "bytes": 185,
+   "sha256": "3f5423bbab3a7cbc1e711fc94dc9b22d3963ea40397e75b1c9cc65502a56719a"
+  },
+  {
+   "name": "rules.json",
+   "bytes": 131,
+   "sha256": "aac5a0a050db5f712dae6cd7252b3778479663c921caa294fbc921d18a22b2d4"
+  }
+ ],
+ "dictionary_fields": [
+  "activity",
+  "group",
+  "sample_id",
+  "weight"
+ ],
+ "rules": {
+  "group": "group",
+  "outcomes": [
+   "activity",
+   "weight"
+  ],
+  "alpha": 0.05,
+  "_note": "EXAMPLE ONLY synthetic rules"
+ },
+ "types": {
+  "sample_id": "categorical",
+  "group": "categorical",
+  "activity": "numeric",
+  "weight": "numeric"
+ },
+ "missing": {
+  "sample_id": 0,
+  "group": 0,
+  "activity": 1,
+  "weight": 1
+ },
+ "duplicate_rows": 1,
+ "outlier_iqr": {
+  "activity": [
+   19,
+   21
+  ],
+  "weight": [
+   57
+  ]
+ }
+}
