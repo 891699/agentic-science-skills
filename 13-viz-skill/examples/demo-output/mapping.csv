@@ -1,0 +1,11 @@
+figure,element,field,transform,notes
+fig1_activity,x axis,group,group levels,categorical order preserved
+fig1_activity,y axis,activity,non-missing numeric values; unit = nmol/min,missing values excluded; no imputation
+fig1_activity,box,activity,Q1, median, Q3; whiskers 1.5×IQR,computed with numpy percentiles (linear interpolation)
+fig1_activity,points,activity,all non-missing observations,jitter ±0.12; seed 20250101
+fig1_activity,title p-value,test,ANOVA,p = 0.044770298147601494
+fig2_weight,x axis,group,group levels,categorical order preserved
+fig2_weight,y axis,weight,non-missing numeric values; unit = mg,missing values excluded; no imputation
+fig2_weight,box,weight,Q1, median, Q3; whiskers 1.5×IQR,computed with numpy percentiles (linear interpolation)
+fig2_weight,points,weight,all non-missing observations,jitter ±0.12; seed 20250101
+fig2_weight,title p-value,test,ANOVA,p = 0.3254713431894153
