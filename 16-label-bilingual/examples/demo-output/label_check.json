@@ -1,0 +1,40 @@
+[
+ {
+  "id": "L1",
+  "old": "Urin sample",
+  "new": "尿液样本",
+  "zh": "尿液样本",
+  "en": "Urine sample",
+  "language": "bilingual",
+  "status": "edited",
+  "lines": [
+   "尿液样本",
+   "Urine sample"
+  ],
+  "font_size": 26.60000000000001,
+  "fit": true,
+  "object": "line-1 label",
+  "language_ok": true,
+  "language_problems": [],
+  "note": ""
+ },
+ {
+  "id": "L2",
+  "old": "Concentration (mg/ml)",
+  "new": "浓度 (mg/mL)",
+  "zh": "浓度 (mg/mL)",
+  "en": "Concentration (mg/mL)",
+  "language": "bilingual",
+  "status": "edited",
+  "lines": [
+   "浓度 (mg/mL)",
+   "Concentration (mg/mL)"
+  ],
+  "font_size": 27.60000000000001,
+  "fit": true,
+  "object": "line-2 label",
+  "language_ok": true,
+  "language_problems": [],
+  "note": ""
+ }
+]
