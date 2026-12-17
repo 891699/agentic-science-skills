@@ -1,0 +1,5 @@
+15:33:01 case_id=demo-series-001 input=examples\demo-input
+15:33:01 style: palette=6 colours, font=Arial
+15:33:01 figures=['fig1_workflow.svg', 'fig2_workflow.svg'] assets=['qc_badge.svg']
+15:33:02 restyled fig1_workflow.svg -> fig1_workflow.unified.svg: style_ok=True preserved=True
+15:33:02 restyled fig2_workflow.svg -> fig2_workflow.unified.svg: style_ok=True preserved=True
