@@ -1,0 +1,20 @@
+{
+ "design": "multi-group",
+ "group": "group",
+ "target": null,
+ "outcomes": [
+  "activity",
+  "weight"
+ ],
+ "categorical": [
+  "group"
+ ],
+ "numeric": [
+  "activity",
+  "weight"
+ ],
+ "rule": "rules.group",
+ "levels": {
+  "group": 3
+ }
+}
