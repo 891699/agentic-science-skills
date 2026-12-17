@@ -1,0 +1,277 @@
+{
+ "checks": [
+  {
+   "item": "file_name",
+   "required": "figure2.pdf",
+   "measured": "figure2.pdf",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": "file_exists",
+   "required": true,
+   "measured": true,
+   "pass": true,
+   "detail": "16256 bytes"
+  },
+  {
+   "item": "format",
+   "required": "PDF",
+   "measured": "PDF",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": "file_readable",
+   "required": true,
+   "measured": true,
+   "pass": true,
+   "detail": "pages=1"
+  },
+  {
+   "item": "physical_size_in",
+   "required": "3.500 x 2.800",
+   "measured": "3.5 x 2.8",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": "resolution_dpi",
+   "required": 300,
+   "measured": "vector (dpi not applicable); embedded images=0",
+   "pass": true,
+   "detail": "a vector PDF has no fixed dpi; the check passes when no raster image is embedded, otherwise the embedded pixels would need their own dpi review"
+  },
+  {
+   "item": "transparency",
+   "required": false,
+   "measured": false,
+   "pass": true,
+   "detail": "transparency tokens in the PDF (/SMask, /ca, /CA, /ExtGState)"
+  },
+  {
+   "item": "font_installed",
+   "required": [
+    "DejaVu Sans"
+   ],
+   "measured": "DejaVu Sans",
+   "pass": true,
+   "detail": "the requested font must be found on this machine before it can be used"
+  },
+  {
+   "item": "font_family",
+   "required": [
+    "DejaVu Sans"
+   ],
+   "measured": [
+    "DTODWB+DejaVuSans",
+    "GXDUII+DejaVuSans"
+   ],
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": "font_embedded",
+   "required": true,
+   "measured": true,
+   "pass": true,
+   "detail": "font programs found in the file"
+  },
+  {
+   "item": "vector_content",
+   "required": true,
+   "measured": "vector ops present=True, raster images=0",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": "line_width_pt",
+   "required": {
+    "min": 0.5,
+    "max": 2.0,
+    "value": null
+   },
+   "measured": {
+    "min": 0.5,
+    "max": 2.0
+   },
+   "pass": true,
+   "detail": "6 artists adjusted"
+  },
+  {
+   "item": "content_complete",
+   "required": "no clipping, no missing glyphs",
+   "measured": {
+    "clipped": false,
+    "overshoot_in": {
+     "left": 0.0,
+     "bottom": 0.0,
+     "right": 0.0,
+     "top": 0.0
+    },
+    "missing_glyphs": []
+   },
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": "file_size",
+   "required": null,
+   "measured": 16256,
+   "pass": null,
+   "detail": ""
+  }
+ ],
+ "items": {
+  "file_name": {
+   "required": "figure2.pdf",
+   "measured": "figure2.pdf",
+   "pass": true
+  },
+  "file_exists": {
+   "required": true,
+   "measured": true,
+   "pass": true
+  },
+  "format": {
+   "required": "PDF",
+   "measured": "PDF",
+   "pass": true
+  },
+  "file_readable": {
+   "required": true,
+   "measured": true,
+   "pass": true
+  },
+  "physical_size_in": {
+   "required": "3.500 x 2.800",
+   "measured": "3.5 x 2.8",
+   "pass": true
+  },
+  "resolution_dpi": {
+   "required": 300,
+   "measured": "vector (dpi not applicable); embedded images=0",
+   "pass": true
+  },
+  "transparency": {
+   "required": false,
+   "measured": false,
+   "pass": true
+  },
+  "font_installed": {
+   "required": [
+    "DejaVu Sans"
+   ],
+   "measured": "DejaVu Sans",
+   "pass": true
+  },
+  "font_family": {
+   "required": [
+    "DejaVu Sans"
+   ],
+   "measured": [
+    "DTODWB+DejaVuSans",
+    "GXDUII+DejaVuSans"
+   ],
+   "pass": true
+  },
+  "font_embedded": {
+   "required": true,
+   "measured": true,
+   "pass": true
+  },
+  "vector_content": {
+   "required": true,
+   "measured": "vector ops present=True, raster images=0",
+   "pass": true
+  },
+  "line_width_pt": {
+   "required": {
+    "min": 0.5,
+    "max": 2.0,
+    "value": null
+   },
+   "measured": {
+    "min": 0.5,
+    "max": 2.0
+   },
+   "pass": true
+  },
+  "content_complete": {
+   "required": "no clipping, no missing glyphs",
+   "measured": {
+    "clipped": false,
+    "overshoot_in": {
+     "left": 0.0,
+     "bottom": 0.0,
+     "right": 0.0,
+     "top": 0.0
+    },
+    "missing_glyphs": []
+   },
+   "pass": true
+  },
+  "file_size": {
+   "required": null,
+   "measured": 16256,
+   "pass": null
+  }
+ },
+ "all_pass": true,
+ "measurements": {
+  "measure": "pdf",
+  "readable": true,
+  "header": "%PDF-1.4",
+  "pages": 1,
+  "width_pt": 252.0,
+  "height_pt": 201.6,
+  "width_in": 3.5,
+  "height_in": 2.8,
+  "fonts": [
+   "DTODWB+DejaVuSans",
+   "GXDUII+DejaVuSans"
+  ],
+  "embedded_fonts": true,
+  "colour_tokens": [],
+  "images": 0,
+  "transparency": false,
+  "opaque_background": true,
+  "compression": [
+   "FlateDecode"
+  ],
+  "text_ops": 16
+ },
+ "schema": "preflight/1.0",
+ "file": "figure2.pdf",
+ "generated_at": "2026-12-17T21:52:42.604249",
+ "requirements_file": "requirements_pdf.json",
+ "plot_script": "make_figure.py",
+ "notes": [
+  "preflight values are measured from the written file; no external application was launched to verify compatibility"
+ ],
+ "tools": {
+  "python": "3.14.7",
+  "matplotlib": "3.11.2",
+  "pillow": "12.3.0",
+  "font": "DejaVu Sans"
+ },
+ "raw_requirements": {
+  "_note": "EXAMPLE ONLY synthetic requirement",
+  "file_name": "figure2.pdf",
+  "format": "PDF",
+  "size": {
+   "width": 3.5,
+   "height": 2.8,
+   "unit": "in"
+  },
+  "dpi": 300,
+  "embed_fonts": true,
+  "vector": true,
+  "transparency": false,
+  "font": "DejaVu Sans",
+  "line_width": {
+   "min": 0.5,
+   "max": 2.0
+  }
+ }
+}
