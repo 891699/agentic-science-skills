@@ -1,0 +1,10 @@
+{
+ "status": "pass",
+ "checked": {
+  "numbers_in_report": 55,
+  "ledger_entries": 55,
+  "unsourced": [],
+  "unsourced_count": 0
+ },
+ "note": "numbers matching the ledger (or the allow-list of fixed constants) are considered traced"
+}
