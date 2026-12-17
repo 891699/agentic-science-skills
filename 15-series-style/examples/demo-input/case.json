@@ -1,0 +1,9 @@
+{
+ "case_id": "demo-series-001",
+ "output_contract": {
+  "figure": "unified figure files",
+  "style": "style config",
+  "asset": "asset map"
+ },
+ "note": "EXAMPLE ONLY synthetic demo, not an official case"
+}
