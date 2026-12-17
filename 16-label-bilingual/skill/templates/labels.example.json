@@ -1,0 +1,26 @@
+{
+  "_comment": "EXAMPLE ONLY. Label table: what to fix, the accurate text (one or both languages), and where the label sits.",
+  "labels": [
+    {
+      "id": "L1",
+      "old": "Urin sample",
+      "new": "Urine sample",
+      "zh": "尿液样本",
+      "en": "Urine sample",
+      "bbox": [94, 162, 246, 82],
+      "object": "first row label",
+      "anchor": "left"
+    },
+    {
+      "id": "L2",
+      "old": "Concentration (mg/ml)",
+      "new": "Concentration (mg/mL)",
+      "zh": "浓度 (mg/mL)",
+      "en": "Concentration (mg/mL)",
+      "bbox": [94, 217, 348, 82],
+      "object": "second row label",
+      "anchor": "left",
+      "font_size": 28
+    }
+  ]
+}
