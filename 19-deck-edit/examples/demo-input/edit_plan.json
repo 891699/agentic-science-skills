@@ -1,0 +1,53 @@
+{
+ "deck": {
+  "file_name": "deck.pptx",
+  "version": "v2",
+  "note": "group-meeting edit: tighter title, sharper gap wording, take-home slide"
+ },
+ "operations": [
+  {
+   "op": "set_title",
+   "slide": 2,
+   "text": "Gap: pore size and rate capability remain unlinked"
+  },
+  {
+   "op": "set_bullets",
+   "slide": 2,
+   "bullets": [
+    "Porous carbons offer open channels",
+    {
+     "text": "Pore-size / rate link is unsettled",
+     "level": 1
+    }
+   ]
+  },
+  {
+   "op": "set_notes",
+   "slide": 2,
+   "notes": "State the gap in one sentence; the introduction gives no mechanism. Transition: the authors test a resorcinol-formaldehyde carbon."
+  },
+  {
+   "op": "replace_text",
+   "slide": 1,
+   "old": "Paper presentation",
+   "new": "Group meeting notes"
+  },
+  {
+   "op": "set_figure",
+   "slide": 3,
+   "path": "figures/fig1.png",
+   "label": "Figure 1"
+  },
+  {
+   "op": "add_slide",
+   "after": 4,
+   "layout": "Title and Content",
+   "title": "Take-home: 12 nm pores give 312 mAh g-1 at 2 C",
+   "bullets": [
+    "Pore size controls rate capability",
+    "91% capacity retention after 500 cycles"
+   ],
+   "notes": "Close on the two numbers the audience should remember; invite questions about the kinetics claim."
+  }
+ ]
+}
