@@ -1,0 +1,36 @@
+{
+ "chart": "box_strip",
+ "reason": "multi-group design with a categorical grouping column and numeric outcomes: show the full distribution per group, not only a summary bar",
+ "rejected": [
+  {
+   "chart": "bar with only the mean",
+   "why": "hides the spread and the sample size; a bar length is read as a ratio and a truncated axis exaggerates it"
+  },
+  {
+   "chart": "pie chart",
+   "why": "the groups are not a composition of one whole"
+  },
+  {
+   "chart": "line chart",
+   "why": "the group levels have no order"
+  }
+ ],
+ "palette": [
+  "#0072B2",
+  "#E69F00",
+  "#009E73",
+  "#CC79A7",
+  "#56B4E9",
+  "#D55E00",
+  "#F0E442",
+  "#000000"
+ ],
+ "min_font_pt": 7.0,
+ "dpi": 300,
+ "formats": [
+  "png",
+  "pdf",
+  "svg"
+ ],
+ "cjk_font": true
+}
