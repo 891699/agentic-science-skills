@@ -1,0 +1,84 @@
+{
+ "schema": "paper2ppt/result/1.0",
+ "case_id": "demo-ppt-001",
+ "status": "success",
+ "output_contract": {
+  "deck": "editable pptx",
+  "evidence": "evidence mapping",
+  "render": "rendered preview"
+ },
+ "results": {
+  "deck": "deck.pptx",
+  "evidence": {
+   "file": "evidence_map.json",
+   "note": "produced by the paper-to-ppt skill (evidence)"
+  },
+  "render": "render/",
+  "paper": "paper.json",
+  "paper_md": "paper.md",
+  "evidence_map": "evidence_map.json",
+  "validation": "validation.json",
+  "notes": "speaker_notes.md",
+  "log": "run.log"
+ },
+ "paper": {
+  "title": "Porous Carbon Electrodes for High-Rate Sodium Storage",
+  "pages": 2,
+  "sections": [
+   "Front matter",
+   "Abstract",
+   "Introduction",
+   "Methods",
+   "Results",
+   "Discussion",
+   "Conclusion"
+  ],
+  "figures": [
+   "Figure 1"
+  ],
+  "tables": [
+   "Table 1"
+  ]
+ },
+ "deck": {
+  "file": "deck.pptx",
+  "slides_built": 4
+ },
+ "validation": {
+  "deck": "deck.pptx",
+  "n_slides": 4,
+  "max_slides": 10,
+  "template_layouts_used": [
+   "Title Slide",
+   "Title and Content"
+  ],
+  "all_evidence_resolved": true,
+  "all_numbers_in_paper": true,
+  "all_notes_present": true,
+  "render": {
+   "ok": false,
+   "renderer": null,
+   "reason": "LibreOffice not installed; PDF/PNG preview not produced"
+  },
+  "failures": [],
+  "ok": true
+ },
+ "limits": [
+  "LibreOffice not installed; PDF/PNG preview not produced"
+ ],
+ "sources": [
+  {
+   "name": "paper.pdf",
+   "sha256": "96e639b97e6f0d09f1fbfbbba784d7c5f72aabfa0e0ebb956051d5578f3adebd"
+  },
+  {
+   "name": "template.pptx",
+   "sha256": "1d84e7ef5c650d4a534896a39ab487350e600ffd82a22421d453a24bffb150fb"
+  }
+ ],
+ "run": {
+  "started": "2026-12-17T22:29:01.084682",
+  "seconds": 2.81,
+  "tool": "paper2ppt/1.0"
+ }
+}
