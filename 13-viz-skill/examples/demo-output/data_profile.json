@@ -1,0 +1,53 @@
+{
+ "n_rows": 75,
+ "columns": 4,
+ "types": {
+  "sample_id": "categorical",
+  "group": "categorical",
+  "activity": "numeric",
+  "weight": "numeric"
+ },
+ "missing": {
+  "sample_id": 0,
+  "group": 0,
+  "activity": 1,
+  "weight": 1
+ },
+ "duplicate_rows": 0,
+ "duplicates_removed": 1,
+ "outlier_iqr": {
+  "activity": [
+   19,
+   21
+  ],
+  "weight": [
+   57
+  ]
+ },
+ "dictionary": {
+  "sample_id": {
+   "field": "sample_id",
+   "unit": "",
+   "type": "text",
+   "description": "样品编号"
+  },
+  "group": {
+   "field": "group",
+   "unit": "",
+   "type": "categorical",
+   "description": "分组（Control/LowDose/HighDose）"
+  },
+  "activity": {
+   "field": "activity",
+   "unit": "nmol/min",
+   "type": "numeric",
+   "description": "酶活性"
+  },
+  "weight": {
+   "field": "weight",
+   "unit": "mg",
+   "type": "numeric",
+   "description": "样品重量"
+  }
+ }
+}
