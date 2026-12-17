@@ -1,0 +1,269 @@
+{
+ "checks": [
+  {
+   "item": "file_name",
+   "required": "figure2.eps",
+   "measured": "figure2.eps",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": "file_exists",
+   "required": true,
+   "measured": true,
+   "pass": true,
+   "detail": "33881 bytes"
+  },
+  {
+   "item": "format",
+   "required": "EPS",
+   "measured": "EPS",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": "file_readable",
+   "required": true,
+   "measured": true,
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": "physical_size_in",
+   "required": "3.500 x 2.800",
+   "measured": "3.5 x 2.806",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": "resolution_dpi",
+   "required": 300,
+   "measured": "vector (dpi not applicable)",
+   "pass": null,
+   "detail": "EPS is vector; dpi applies only to raster parts"
+  },
+  {
+   "item": "transparency",
+   "required": false,
+   "measured": false,
+   "pass": true,
+   "detail": "EPS has no alpha channel; transparency must be flattened"
+  },
+  {
+   "item": "font_installed",
+   "required": [
+    "DejaVu Sans"
+   ],
+   "measured": "DejaVu Sans",
+   "pass": true,
+   "detail": "the requested font must be found on this machine before it can be used"
+  },
+  {
+   "item": "font_family",
+   "required": [
+    "DejaVu Sans"
+   ],
+   "measured": [
+    "DejaVuSans-0"
+   ],
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": "font_embedded",
+   "required": true,
+   "measured": true,
+   "pass": true,
+   "detail": "font programs found in the file"
+  },
+  {
+   "item": "vector_content",
+   "required": true,
+   "measured": "vector ops present=True, raster images=0",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": "line_width_pt",
+   "required": {
+    "min": 0.5,
+    "max": 2.0,
+    "value": null
+   },
+   "measured": {
+    "min": 0.5,
+    "max": 2.0
+   },
+   "pass": true,
+   "detail": "6 artists adjusted"
+  },
+  {
+   "item": "content_complete",
+   "required": "no clipping, no missing glyphs",
+   "measured": {
+    "clipped": false,
+    "overshoot_in": {
+     "left": 0.0,
+     "bottom": 0.0,
+     "right": 0.0,
+     "top": 0.0
+    },
+    "missing_glyphs": []
+   },
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": "file_size",
+   "required": null,
+   "measured": 33881,
+   "pass": null,
+   "detail": ""
+  }
+ ],
+ "items": {
+  "file_name": {
+   "required": "figure2.eps",
+   "measured": "figure2.eps",
+   "pass": true
+  },
+  "file_exists": {
+   "required": true,
+   "measured": true,
+   "pass": true
+  },
+  "format": {
+   "required": "EPS",
+   "measured": "EPS",
+   "pass": true
+  },
+  "file_readable": {
+   "required": true,
+   "measured": true,
+   "pass": true
+  },
+  "physical_size_in": {
+   "required": "3.500 x 2.800",
+   "measured": "3.5 x 2.806",
+   "pass": true
+  },
+  "resolution_dpi": {
+   "required": 300,
+   "measured": "vector (dpi not applicable)",
+   "pass": null
+  },
+  "transparency": {
+   "required": false,
+   "measured": false,
+   "pass": true
+  },
+  "font_installed": {
+   "required": [
+    "DejaVu Sans"
+   ],
+   "measured": "DejaVu Sans",
+   "pass": true
+  },
+  "font_family": {
+   "required": [
+    "DejaVu Sans"
+   ],
+   "measured": [
+    "DejaVuSans-0"
+   ],
+   "pass": true
+  },
+  "font_embedded": {
+   "required": true,
+   "measured": true,
+   "pass": true
+  },
+  "vector_content": {
+   "required": true,
+   "measured": "vector ops present=True, raster images=0",
+   "pass": true
+  },
+  "line_width_pt": {
+   "required": {
+    "min": 0.5,
+    "max": 2.0,
+    "value": null
+   },
+   "measured": {
+    "min": 0.5,
+    "max": 2.0
+   },
+   "pass": true
+  },
+  "content_complete": {
+   "required": "no clipping, no missing glyphs",
+   "measured": {
+    "clipped": false,
+    "overshoot_in": {
+     "left": 0.0,
+     "bottom": 0.0,
+     "right": 0.0,
+     "top": 0.0
+    },
+    "missing_glyphs": []
+   },
+   "pass": true
+  },
+  "file_size": {
+   "required": null,
+   "measured": 33881,
+   "pass": null
+  }
+ },
+ "all_pass": true,
+ "measurements": {
+  "measure": "eps",
+  "readable": true,
+  "header": "%!PS-Adobe-3.0 EPSF-3.0",
+  "width_pt": 252.0,
+  "height_pt": 202.0,
+  "width_in": 3.5,
+  "height_in": 2.806,
+  "fonts": [
+   "DejaVuSans-0"
+  ],
+  "embedded_fonts": true,
+  "transparency": false,
+  "compression": "none",
+  "creator": "<re.Match object; span=(67, 122), match='%%Creator: Matplotlib v3.11.2, https://matplotlib>",
+  "text_show": 0
+ },
+ "schema": "preflight/1.0",
+ "file": "figure2.eps",
+ "generated_at": "2026-12-17T21:52:44.028248",
+ "requirements_file": "requirements_eps.json",
+ "plot_script": "make_figure.py",
+ "notes": [
+  "preflight values are measured from the written file; no external application was launched to verify compatibility"
+ ],
+ "tools": {
+  "python": "3.14.7",
+  "matplotlib": "3.11.2",
+  "pillow": "12.3.0",
+  "font": "DejaVu Sans"
+ },
+ "raw_requirements": {
+  "_note": "EXAMPLE ONLY synthetic requirement",
+  "file_name": "figure2.eps",
+  "format": "EPS",
+  "size": {
+   "width": 3.5,
+   "height": 2.8,
+   "unit": "in"
+  },
+  "dpi": 300,
+  "embed_fonts": true,
+  "vector": true,
+  "transparency": false,
+  "font": "DejaVu Sans",
+  "line_width": {
+   "min": 0.5,
+   "max": 2.0
+  }
+ }
+}
