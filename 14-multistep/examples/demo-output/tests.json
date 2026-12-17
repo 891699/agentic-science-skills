@@ -1,0 +1,342 @@
+{
+ "tests": [
+  {
+   "test": "one-way ANOVA",
+   "statistic": 3.246157109019721,
+   "df": [
+    2,
+    71
+   ],
+   "p": 0.044770298147601494,
+   "n": 74,
+   "k": 3,
+   "ss_between": 84.1568275135136,
+   "ss_within": 920.339736,
+   "eta_squared": 0.08378010495043514,
+   "omega_squared": 0.05723253623992397,
+   "outcome": "activity",
+   "groups": [
+    "Control",
+    "HighDose",
+    "LowDose"
+   ],
+   "method": "ANOVA",
+   "why": "Shapiro rejects normality but all groups are large (n>=20); ANOVA is robust",
+   "assumptions_ok": false,
+   "p_holm": 0.08954059629520299
+  },
+  {
+   "family": "posthoc",
+   "outcome": "activity",
+   "method": "pairwise Welch t + Holm",
+   "pairs": [
+    {
+     "test": "Welch t (unequal variance)",
+     "statistic": 2.0045667214428065,
+     "df": 29.192078903819937,
+     "p": 0.054362975188915606,
+     "difference": 2.4730000000000008,
+     "se": 1.2336830565659769,
+     "ci_difference": {
+      "low": -0.04944421518327413,
+      "high": 4.995444215183276,
+      "level": 0.95
+     },
+     "n": [
+      25,
+      24
+     ],
+     "means": [
+      12.868,
+      10.395
+     ],
+     "sds": [
+      2.1386346890793044,
+      5.668912172312366
+     ],
+     "equal_var": false,
+     "left": "Control",
+     "right": "HighDose",
+     "effect": {
+      "d": 0.5818913664795511,
+      "hedges_g": 0.5725562108675797,
+      "pooled_sd": 4.2499341671997595,
+      "ci": {
+       "low": -0.05289454399669535,
+       "high": 2.368973205286895,
+       "level": 0.95,
+       "method": "percentile bootstrap, B=2000, seed=20250101"
+      }
+     },
+     "p_holm": 0.10872595037783121
+    },
+    {
+     "test": "Welch t (unequal variance)",
+     "statistic": 3.5658697364558103,
+     "df": 45.94292453872311,
+     "p": 0.0008603814839559036,
+     "difference": 1.9596000000000018,
+     "se": 0.549543349821771,
+     "ci_difference": {
+      "low": 0.8533895246397563,
+      "high": 3.065810475360247,
+      "level": 0.95
+     },
+     "n": [
+      25,
+      25
+     ],
+     "means": [
+      12.868,
+      10.908399999999999
+     ],
+     "sds": [
+      2.1386346890793044,
+      1.7251634705151857
+     ],
+     "equal_var": false,
+     "left": "Control",
+     "right": "LowDose",
+     "effect": {
+      "d": 1.0085802685903162,
+      "hedges_g": 0.992738693690992,
+      "pooled_sd": 1.9429291460747267,
+      "ci": {
+       "low": 0.5017410295933898,
+       "high": 1.6288844342754738,
+       "level": 0.95,
+       "method": "percentile bootstrap, B=2000, seed=20250101"
+      }
+     },
+     "p_holm": 0.002581144451867711
+    },
+    {
+     "test": "Welch t (unequal variance)",
+     "statistic": -0.4251738167252064,
+     "df": 27.066459063745594,
+     "p": 0.6740713041721518,
+     "difference": -0.513399999999999,
+     "se": 1.2075061534934874,
+     "ci_difference": {
+      "low": -2.9907133527431107,
+      "high": 1.9639133527431127,
+      "level": 0.95
+     },
+     "n": [
+      24,
+      25
+     ],
+     "means": [
+      10.395,
+      10.908399999999999
+     ],
+     "sds": [
+      5.668912172312366,
+      1.7251634705151857
+     ],
+     "equal_var": false,
+     "left": "HighDose",
+     "right": "LowDose",
+     "effect": {
+      "d": -0.12362595360046916,
+      "hedges_g": -0.12164264953201244,
+      "pooled_sd": 4.152849665040324,
+      "ci": {
+       "low": -1.4028119203696563,
+       "high": 0.3383441278095465,
+       "level": 0.95,
+       "method": "percentile bootstrap, B=2000, seed=20250101"
+      }
+     },
+     "p_holm": 0.6740713041721518
+    }
+   ],
+   "note": "follow-up after a significant omnibus test"
+  },
+  {
+   "test": "one-way ANOVA",
+   "statistic": 1.1404153477629282,
+   "df": [
+    2,
+    71
+   ],
+   "p": 0.3254713431894153,
+   "n": 74,
+   "k": 3,
+   "ss_between": 64.4889459459459,
+   "ss_within": 2007.4769999999999,
+   "eta_squared": 0.031124520203686935,
+   "omega_squared": 0.0037806617521143515,
+   "outcome": "weight",
+   "groups": [
+    "Control",
+    "HighDose",
+    "LowDose"
+   ],
+   "method": "ANOVA",
+   "why": "all groups pass Shapiro and Levene",
+   "assumptions_ok": true,
+   "p_holm": 0.3254713431894153
+  }
+ ],
+ "descriptives": {
+  "activity": {
+   "Control": {
+    "n": 25,
+    "missing": 0,
+    "mean": 12.868,
+    "sd": 2.1386346890793044,
+    "sem": 0.4277269378158609,
+    "median": 12.86,
+    "q1": 11.83,
+    "q3": 14.0,
+    "min": 8.72,
+    "max": 17.94,
+    "skew": 0.19923384035874553,
+    "kurtosis_excess": 0.37525165172512986,
+    "iqr": 2.17,
+    "ci_mean": {
+     "low": 11.985214988272286,
+     "high": 13.750785011727714,
+     "level": 0.95,
+     "df": 24,
+     "method": "Student t"
+    }
+   },
+   "HighDose": {
+    "n": 24,
+    "missing": 1,
+    "mean": 10.395,
+    "sd": 5.668912172312366,
+    "sem": 1.1571618515681539,
+    "median": 9.34,
+    "q1": 8.1325,
+    "q3": 10.235,
+    "min": 5.78,
+    "max": 35.5,
+    "skew": 4.062610094280242,
+    "kurtosis_excess": 18.347994486182134,
+    "iqr": 2.102499999999999,
+    "ci_mean": {
+     "low": 8.00122832926694,
+     "high": 12.788771670733059,
+     "level": 0.95,
+     "df": 23,
+     "method": "Student t"
+    }
+   },
+   "LowDose": {
+    "n": 25,
+    "missing": 0,
+    "mean": 10.908399999999999,
+    "sd": 1.7251634705151857,
+    "sem": 0.34503269410303716,
+    "median": 10.73,
+    "q1": 10.32,
+    "q3": 12.26,
+    "min": 7.28,
+    "max": 13.69,
+    "skew": -0.5434635335434368,
+    "kurtosis_excess": -0.30290289466603904,
+    "iqr": 1.9399999999999995,
+    "ci_mean": {
+     "low": 10.196287518926098,
+     "high": 11.620512481073899,
+     "level": 0.95,
+     "df": 24,
+     "method": "Student t"
+    }
+   }
+  },
+  "weight": {
+   "Control": {
+    "n": 25,
+    "missing": 0,
+    "mean": 71.744,
+    "sd": 4.776163034626575,
+    "sem": 0.955232606925315,
+    "median": 72.2,
+    "q1": 68.6,
+    "q3": 74.5,
+    "min": 63.2,
+    "max": 83.9,
+    "skew": 0.3745743905569041,
+    "kurtosis_excess": 0.45942029965869313,
+    "iqr": 5.900000000000006,
+    "ci_mean": {
+     "low": 69.77249679654665,
+     "high": 73.71550320345335,
+     "level": 0.95,
+     "df": 24,
+     "method": "Student t"
+    }
+   },
+   "HighDose": {
+    "n": 24,
+    "missing": 1,
+    "mean": 71.52499999999999,
+    "sd": 5.660484692720381,
+    "sem": 1.1554415994999803,
+    "median": 72.0,
+    "q1": 68.225,
+    "q3": 74.2,
+    "min": 55.8,
+    "max": 81.8,
+    "skew": -0.46685308660081337,
+    "kurtosis_excess": 1.6816526957963744,
+    "iqr": 5.9750000000000085,
+    "ci_mean": {
+     "low": 69.1347869417996,
+     "high": 73.91521305820038,
+     "level": 0.95,
+     "df": 23,
+     "method": "Student t"
+    }
+   },
+   "LowDose": {
+    "n": 25,
+    "missing": 0,
+    "mean": 69.672,
+    "sd": 5.488815901449053,
+    "sem": 1.0977631802898107,
+    "median": 68.4,
+    "q1": 64.7,
+    "q3": 73.7,
+    "min": 62.1,
+    "max": 79.6,
+    "skew": 0.4946582252494313,
+    "kurtosis_excess": -0.8556946366974643,
+    "iqr": 9.0,
+    "ci_mean": {
+     "low": 67.40632815119164,
+     "high": 71.93767184880835,
+     "level": 0.95,
+     "df": 24,
+     "method": "Student t"
+    }
+   }
+  }
+ },
+ "assumptions": {
+  "activity": {
+   "normal_ok": false,
+   "equal_var": true,
+   "levene_p": 0.4021033269180105,
+   "shapiro": {
+    "Control": 0.9344141436500605,
+    "HighDose": 7.798326044759101e-08,
+    "LowDose": 0.19148369129417042
+   }
+  },
+  "weight": {
+   "normal_ok": true,
+   "equal_var": true,
+   "levene_p": 0.7723260109370731,
+   "shapiro": {
+    "Control": 0.8780776217479564,
+    "HighDose": 0.19340858735840577,
+    "LowDose": 0.08803397317746092
+   }
+  }
+ }
+}
