@@ -1,0 +1,5 @@
+raw_name,standard_name,type,unit,in_dictionary,description,non_missing
+sample_id,sample_id,categorical,,yes,样品编号,76
+group,group,categorical,,yes,分组（Control/LowDose/HighDose）,76
+activity,activity,numeric,nmol/min,yes,酶活性,75
+weight,weight,numeric,mg,yes,样品重量,75
