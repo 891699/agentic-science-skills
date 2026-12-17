@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "slide plan",
+  "type": "object",
+  "properties": {
+    "deck": {
+      "type": "object",
+      "properties": {
+        "title": {"type": "string"},
+        "language": {"type": "string"},
+        "max_slides": {"type": "integer"},
+        "file_name": {"type": "string"}
+      }
+    },
+    "slides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "layout": {"type": "string"},
+          "title": {"type": "string"},
+          "subtitle": {"type": "string"},
+          "bullets": {
+            "type": "array",
+            "items": {"oneOf": [{"type": "string"},
+                                 {"type": "object", "properties": {"text": {"type": "string"},
+                                                                   "level": {"type": "integer"}}}]}
+          },
+          "figure": {
+            "type": "object",
+            "properties": {"path": {"type": "string"}, "label": {"type": "string"},
+                           "crop": {"type": "array", "items": {"type": "number"}}}
+          },
+          "notes": {"type": "string"},
+          "evidence": {
+            "type": "array",
+            "items": {"type": "object",
+                      "properties": {"type": {"enum": ["text", "figure", "table"]},
+                                     "page": {"type": "integer"},
+                                     "quote": {"type": "string"},
+                                     "label": {"type": "string"}}}
+          }
+        },
+        "required": ["title"]
+      }
+    }
+  },
+  "required": ["slides"]
+}
