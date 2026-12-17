@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "figure-series asset map",
+  "type": "object",
+  "properties": {
+    "schema": {"type": "string"},
+    "note": {"type": "string"},
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "asset": {"type": "string"},
+          "sha256": {"type": "string"},
+          "bytes": {"type": "integer"},
+          "used_in": {"type": "array", "items": {"type": "string"}},
+          "role": {"type": "string"},
+          "prompt": {"type": "string"},
+          "seed": {"type": "integer"},
+          "model": {"type": "string"}
+        },
+        "required": ["asset", "sha256"]
+      }
+    }
+  },
+  "required": ["assets"]
+}
