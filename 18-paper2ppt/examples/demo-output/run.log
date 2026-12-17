@@ -1,0 +1,8 @@
+$ extract_paper.py examples\demo-input\paper.pdf examples\demo-output -> exit 0
+{"pages": 2, "sections": 7, "figures": 1, "tables": 1, "words": 198, "title": "Porous Carbon Electrodes for High-Rate Sodium Storage"}
+E:\python\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+$ build_deck.py examples\demo-input\slide_plan.json examples\demo-output\paper.json examples\demo-input\template.pptx examples\demo-output -> exit 0
+{"deck": "deck.pptx", "slides_built": 4, "template": "template.pptx", "truncated": 0}
+$ verify_deck.py examples\demo-output\deck.pptx examples\demo-output\paper.json examples\demo-input\slide_plan.json examples\demo-output -> exit 0
+{"slides": 4, "ok": true, "failures": [], "render": "none", "render_ok": false}
