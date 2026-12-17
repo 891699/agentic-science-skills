@@ -1,0 +1,14 @@
+{
+  "_comment": "Optional rules for the analysis step. Every key can be omitted; the chain falls back to column names and to inspection of the data.",
+  "group": "group",
+  "target": "",
+  "outcomes": ["activity", "weight"],
+  "pairs": [],
+  "alpha": 0.05,
+  "_policies": {
+    "impute": false,
+    "outliers": "flag, keep",
+    "duplicates": "remove exact duplicates only when an id column exists",
+    "multiple_comparisons": "Holm"
+  }
+}
