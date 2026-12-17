@@ -1,5 +1,5 @@
 {"step": "import", "status": "ok", "seconds": 0.01, "outputs": ["examples\\demo-output\\field_mapping.csv", "examples\\demo-output\\stage1_import.json"]}
 {"step": "clean", "status": "ok", "seconds": 0.0, "outputs": ["examples\\demo-output\\cleaned.csv", "examples\\demo-output\\cleaning_report.json"]}
-{"step": "analyze", "status": "ok", "seconds": 0.17, "outputs": ["examples\\demo-output\\tests.json", "examples\\demo-output\\descriptives.csv", "examples\\demo-output\\analysis_plan.json"]}
-{"step": "visualize", "status": "ok", "seconds": 0.99, "outputs": ["examples\\demo-output\\caption.md", "examples\\demo-output\\figure_spec.json"]}
-{"step": "report", "status": "ok", "seconds": 0.0, "outputs": ["examples\\demo-output\\report.md", "examples\\demo-output\\numbers_ledger.csv"]}
+{"step": "analyze", "status": "ok", "seconds": 0.42, "outputs": ["examples\\demo-output\\tests.json", "examples\\demo-output\\descriptives.csv", "examples\\demo-output\\analysis_plan.json"]}
+{"step": "visualize", "status": "ok", "seconds": 1.43, "outputs": ["examples\\demo-output\\caption.md", "examples\\demo-output\\figure_spec.json"]}
+{"step": "report", "status": "ok", "seconds": 0.11, "outputs": ["examples\\demo-output\\report.md", "examples\\demo-output\\numbers_ledger.csv", "examples\\demo-output\\SUMMARY.md"]}
