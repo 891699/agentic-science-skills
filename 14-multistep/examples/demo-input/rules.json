@@ -1,0 +1,9 @@
+{
+ "group": "group",
+ "outcomes": [
+  "activity",
+  "weight"
+ ],
+ "alpha": 0.05,
+ "_note": "EXAMPLE ONLY synthetic rules"
+}
