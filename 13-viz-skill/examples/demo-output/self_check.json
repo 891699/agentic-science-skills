@@ -1,0 +1,147 @@
+{
+ "status": "pass",
+ "n_checks": 28,
+ "failed": [],
+ "checks": [
+  {
+   "check": "plotted_values:activity:Control",
+   "ok": true,
+   "detail": "n 25 vs 25, mean 12.868 vs 12.868"
+  },
+  {
+   "check": "plotted_values:activity:HighDose",
+   "ok": true,
+   "detail": "n 24 vs 24, mean 10.395000000000001 vs 10.395000000000001"
+  },
+  {
+   "check": "plotted_values:activity:LowDose",
+   "ok": true,
+   "detail": "n 25 vs 25, mean 10.908399999999999 vs 10.908399999999999"
+  },
+  {
+   "check": "export:png",
+   "ok": true,
+   "detail": "55973 bytes"
+  },
+  {
+   "check": "export:pdf",
+   "ok": true,
+   "detail": "15640 bytes"
+  },
+  {
+   "check": "export:svg",
+   "ok": true,
+   "detail": "25713 bytes"
+  },
+  {
+   "check": "dpi>=300",
+   "ok": true,
+   "detail": "PNG exported at 300 dpi"
+  },
+  {
+   "check": "vector_present",
+   "ok": true,
+   "detail": "pdf and svg written"
+  },
+  {
+   "check": "min_font>=7pt",
+   "ok": true,
+   "detail": "7.0 pt"
+  },
+  {
+   "check": "caption_defines_n",
+   "ok": true,
+   "detail": "caption states the sample size"
+  },
+  {
+   "check": "caption_defines_encoding",
+   "ok": true,
+   "detail": "caption defines box/whisker/colour/linetype"
+  },
+  {
+   "check": "caption_has_source",
+   "ok": true,
+   "detail": "caption names the source file"
+  },
+  {
+   "check": "chart_not_pie",
+   "ok": true,
+   "detail": "pie charts are not used for unordered categories"
+  },
+  {
+   "check": "plotted_values:weight:Control",
+   "ok": true,
+   "detail": "n 25 vs 25, mean 71.744 vs 71.744"
+  },
+  {
+   "check": "plotted_values:weight:HighDose",
+   "ok": true,
+   "detail": "n 24 vs 24, mean 71.52499999999999 vs 71.52499999999999"
+  },
+  {
+   "check": "plotted_values:weight:LowDose",
+   "ok": true,
+   "detail": "n 25 vs 25, mean 69.672 vs 69.672"
+  },
+  {
+   "check": "export:png",
+   "ok": true,
+   "detail": "56037 bytes"
+  },
+  {
+   "check": "export:pdf",
+   "ok": true,
+   "detail": "14419 bytes"
+  },
+  {
+   "check": "export:svg",
+   "ok": true,
+   "detail": "25618 bytes"
+  },
+  {
+   "check": "dpi>=300",
+   "ok": true,
+   "detail": "PNG exported at 300 dpi"
+  },
+  {
+   "check": "vector_present",
+   "ok": true,
+   "detail": "pdf and svg written"
+  },
+  {
+   "check": "min_font>=7pt",
+   "ok": true,
+   "detail": "7.0 pt"
+  },
+  {
+   "check": "caption_defines_n",
+   "ok": true,
+   "detail": "caption states the sample size"
+  },
+  {
+   "check": "caption_defines_encoding",
+   "ok": true,
+   "detail": "caption defines box/whisker/colour/linetype"
+  },
+  {
+   "check": "caption_has_source",
+   "ok": true,
+   "detail": "caption names the source file"
+  },
+  {
+   "check": "chart_not_pie",
+   "ok": true,
+   "detail": "pie charts are not used for unordered categories"
+  },
+  {
+   "check": "palette_grayscale",
+   "ok": true,
+   "detail": "close pairs: [[1, 4, 0.011], [2, 3, 0.036], [2, 5, 0.035]]"
+  },
+  {
+   "check": "min_font",
+   "ok": true,
+   "detail": "7.0 pt"
+  }
+ ]
+}
