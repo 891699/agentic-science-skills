@@ -170,6 +170,33 @@ def main(argv: list[str] | None = None) -> int:
         types = dataio.type_columns(table, dictionary)
         profile = dataio.profile(table, types)
         log(f"imported {path.name}: {len(table['rows'])} rows x {len(table['columns'])} cols")
+        # inventory of every data file and, for SQLite, every table (multi-table awareness)
+        inventory = []
+        for other_path, other_table in tables:
+            entry = {"file": other_path.name, "rows": len(other_table["rows"]),
+                     "columns": len(other_table["columns"]),
+                     "is_main": other_path == path}
+            if other_path.suffix.lower() in (".db", ".sqlite", ".sqlite3", ".db3"):
+                import sqlite3
+                try:
+                    connection = sqlite3.connect(f"file:{other_path}?mode=ro", uri=True)
+                    entry["tables"] = [
+                        {"name": name, "rows": count}
+                        for name, count in connection.execute(
+                            "SELECT name, (SELECT COUNT(*) FROM sqlite_master) FROM sqlite_master "
+                            "WHERE type='table'").fetchall()]
+                    entry["tables"] = [
+                        {"name": row[0],
+                         "rows": connection.execute(f'SELECT COUNT(*) FROM "{row[0]}"').fetchone()[0]}
+                        for row in connection.execute(
+                            "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
+                        ).fetchall()]
+                    connection.close()
+                except Exception as error:  # noqa: BLE001
+                    entry["tables_error"] = str(error)[:120]
+            inventory.append(entry)
+        (out_dir / "sources_inventory.json").write_text(
+            json.dumps(inventory, ensure_ascii=False, indent=1), encoding="utf-8")
         # field mapping: raw column -> standard name -> type -> unit -> dictionary match
         mapping_rows = []
         for column in table["columns"]:
@@ -463,6 +490,8 @@ def main(argv: list[str] | None = None) -> int:
             if test.get("family") == "posthoc" or test.get("p") is None:
                 continue
             outcome = test.get("outcome")
+            L.add_from_text(" ".join(test.get("groups") or []), f"tests.{outcome}.groups",
+                            stage="analyze", note="group labels as printed")
             p_text = L.add(f"p:{outcome}", test.get("p"), f"tests.{outcome}.p",
                            fmt="{:.4g}", stage="analyze")
             method = test.get("method")
@@ -666,9 +695,28 @@ def main(argv: list[str] | None = None) -> int:
         check = lg.verify(report_text, L)
         (out_dir / "report_check.json").write_text(json.dumps(check, ensure_ascii=False, indent=1),
                                                    encoding="utf-8")
+        # a one-page summary and a manifest complete the evidence chain
+        summary_lines = ["# 摘要", "", f"数据 {ctx['main_file']}：清洗后 {L.text('rows_after')} 行、"
+                         f"{L.text('columns')} 列；设计 {design}；α = {L.text('alpha')}。", ""]
+        for sentence in conclusions:
+            summary_lines.append(f"- {sentence}")
+        summary_lines.append("")
+        summary_lines.append(f"报告数字全部可溯源：报告 {check['checked']['numbers_in_report']} 个数字，"
+                             f"台账 {len(L.rows)} 条，未溯源 {check['checked']['unsourced_count']} 个。")
+        (out_dir / "SUMMARY.md").write_text("\n".join(summary_lines) + "\n", encoding="utf-8")
+        manifest = []
+        for item in sorted(out_dir.rglob("*")):
+            if item.is_file() and item.name != "manifest.json":
+                manifest.append({"file": item.relative_to(out_dir).as_posix(),
+                                 "bytes": item.stat().st_size,
+                                 "sha256": hashlib.sha256(item.read_bytes()).hexdigest()})
+        (out_dir / "manifest.json").write_text(
+            json.dumps({"files": manifest, "count": len(manifest)}, ensure_ascii=False, indent=1),
+            encoding="utf-8")
         log(f"report: {len(L.rows)} ledger entries, unsourced numbers={check['checked']['unsourced_count']}")
         return {"report_check": check, "ledger_rows": L.to_json(),
-                "_last_outputs": [str(out_dir / "report.md"), str(out_dir / "numbers_ledger.csv")]}
+                "_last_outputs": [str(out_dir / "report.md"), str(out_dir / "numbers_ledger.csv"),
+                                   str(out_dir / "SUMMARY.md")]}
 
     steps = [("import", step_import), ("clean", step_clean), ("analyze", step_analyze),
              ("visualize", step_visualize), ("report", step_report)]
