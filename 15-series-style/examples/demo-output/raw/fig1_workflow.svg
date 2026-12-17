@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240" viewBox="0 0 480 240">
+  <rect x="20" y="40" width="140" height="60" rx="6" fill="#ff6666" stroke="#990000" stroke-width="3"/>
+  <text x="90" y="75" font-family="Times New Roman" font-size="14" fill="#ffffff" text-anchor="middle">Data collection</text>
+  <rect x="220" y="40" width="140" height="60" rx="6" fill="#6699ff" stroke="#000099" stroke-width="3"/>
+  <text x="290" y="75" font-family="Times New Roman" font-size="14" fill="#ffffff" text-anchor="middle">Cleaning</text>
+  <line x1="160" y1="70" x2="220" y2="70" stroke="#990000" stroke-width="3"/>
+  <text x="190" y="58" font-family="Times New Roman" font-size="10" fill="#333333" text-anchor="middle">n=120</text>
+</svg>
