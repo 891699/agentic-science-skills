@@ -1,0 +1,47 @@
+{
+ "figures": 2,
+ "style_ok": true,
+ "content_preserved": true,
+ "series_consistency": {
+  "ok": true,
+  "fonts": [
+   "Arial"
+  ],
+  "sizes": [
+   9.0,
+   10.0,
+   12.0
+  ],
+  "strokes": [
+   0.8,
+   2.0
+  ],
+  "palette_share": 1.0,
+  "palette_used": [
+   "#0072b2",
+   "#009e73",
+   "#56b4e9",
+   "#cc79a7",
+   "#d55e00"
+  ]
+ },
+ "ok": true,
+ "figures_detail": [
+  {
+   "figure": "fig1_workflow.svg",
+   "output_svg": "fig1_workflow.unified.svg",
+   "output_png": null,
+   "style_ok": true,
+   "preserved_ok": true,
+   "problems": []
+  },
+  {
+   "figure": "fig2_workflow.svg",
+   "output_svg": "fig2_workflow.unified.svg",
+   "output_png": null,
+   "style_ok": true,
+   "preserved_ok": true,
+   "problems": []
+  }
+ ]
+}
