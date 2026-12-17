@@ -1,0 +1,130 @@
+{
+ "schema": "multistep-analysis/result/1.0",
+ "case_id": "demo-chain-001",
+ "status": "success",
+ "output_contract": {
+  "report": "report",
+  "cleaned": "cleaned table",
+  "figure": "figures",
+  "numbers": "number ledger"
+ },
+ "results": {
+  "report": "report.md",
+  "cleaned": "cleaned.csv",
+  "figure": {
+   "file": "figures/",
+   "note": "produced by the multi-step skill (figure)"
+  },
+  "numbers": {
+   "file": "numbers_ledger.csv",
+   "note": "produced by the multi-step skill (numbers)"
+  },
+  "cleaning_report": "cleaning_report.json",
+  "field_mapping": "field_mapping.csv",
+  "analysis_plan": "analysis_plan.json",
+  "tests": "tests.json",
+  "descriptives": "descriptives.csv",
+  "assumptions": "assumptions.json",
+  "figures": "figures/",
+  "caption": "caption.md",
+  "mapping": "mapping.csv",
+  "figure_spec": "figure_spec.json",
+  "numbers_ledger": "numbers_ledger.csv",
+  "report_check": "report_check.json",
+  "steps": "steps.jsonl",
+  "data_profile": "data_profile.json",
+  "raw": "raw/",
+  "log": "run.log"
+ },
+ "steps": [
+  {
+   "step": "import",
+   "status": "ok",
+   "seconds": 0.01,
+   "outputs": [
+    "examples\\demo-output\\field_mapping.csv",
+    "examples\\demo-output\\stage1_import.json"
+   ]
+  },
+  {
+   "step": "clean",
+   "status": "ok",
+   "seconds": 0.0,
+   "outputs": [
+    "examples\\demo-output\\cleaned.csv",
+    "examples\\demo-output\\cleaning_report.json"
+   ]
+  },
+  {
+   "step": "analyze",
+   "status": "ok",
+   "seconds": 0.17,
+   "outputs": [
+    "examples\\demo-output\\tests.json",
+    "examples\\demo-output\\descriptives.csv",
+    "examples\\demo-output\\analysis_plan.json"
+   ]
+  },
+  {
+   "step": "visualize",
+   "status": "ok",
+   "seconds": 0.99,
+   "outputs": [
+    "examples\\demo-output\\caption.md",
+    "examples\\demo-output\\figure_spec.json"
+   ]
+  },
+  {
+   "step": "report",
+   "status": "ok",
+   "seconds": 0.0,
+   "outputs": [
+    "examples\\demo-output\\report.md",
+    "examples\\demo-output\\numbers_ledger.csv"
+   ]
+  }
+ ],
+ "report_check": {
+  "status": "pass",
+  "checked": {
+   "numbers_in_report": 55,
+   "ledger_entries": 55,
+   "unsourced": [],
+   "unsourced_count": 0
+  },
+  "note": "numbers matching the ledger (or the allow-list of fixed constants) are considered traced"
+ },
+ "analysis_summary": {
+  "design": "multi-group",
+  "tests": 3,
+  "figures": 2,
+  "ledger_entries": 55
+ },
+ "limits": [
+  "未插补缺失值",
+  "异常值标记并保留",
+  "相关/回归不作因果解释"
+ ],
+ "sources": [
+  {
+   "name": "measurements.csv",
+   "bytes": 1991,
+   "sha256": "2b59f4c409dcdeed8d21b8191299134b6ae8fd5454b0628f72aae7adfcf86861"
+  },
+  {
+   "name": "dictionary.csv",
+   "bytes": 185,
+   "sha256": "3f5423bbab3a7cbc1e711fc94dc9b22d3963ea40397e75b1c9cc65502a56719a"
+  },
+  {
+   "name": "rules.json",
+   "bytes": 131,
+   "sha256": "aac5a0a050db5f712dae6cd7252b3778479663c921caa294fbc921d18a22b2d4"
+  }
+ ],
+ "run": {
+  "started": "2026-12-17T12:17:39.738448",
+  "wall_s": 1.18,
+  "tool": "multistep-skill/1.0"
+ }
+}
