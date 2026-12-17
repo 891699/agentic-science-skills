@@ -1,0 +1,6 @@
+$ extract_paper.py examples\demo-input\paper.md examples\demo-output -> exit 0
+{"pages": 1, "sections": 1, "figures": 1, "tables": 1, "words": 239, "title": "Porous Carbon Electrodes for High-Rate Sodium Storage"}
+$ deck_edit.py examples\demo-input\starting_deck.pptx examples\demo-input\edit_plan.json examples\demo-output --template examples\demo-input\template.pptx -> exit 0
+{"ok": true, "version": "v2", "operations_ok": 6, "operations_total": 6, "slides": 5, "error": null}
+$ verify_deck.py examples\demo-output\deck.pptx examples\demo-output\paper.json examples\demo-input\slide_plan.json examples\demo-output --template examples\demo-input\template.pptx -> exit 0
+{"slides": 5, "ok": true, "failures": [], "render": "none", "render_ok": false, "template": "template.pptx"}
