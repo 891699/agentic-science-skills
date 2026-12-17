@@ -1,0 +1,51 @@
+{
+ "schema": "export-artwork/result/1.0",
+ "case_id": "demo-input",
+ "status": "success",
+ "output_contract": null,
+ "results": {},
+ "files": [
+  {
+   "name": "figure2.eps",
+   "bytes": 33881
+  },
+  {
+   "name": "preflight.json",
+   "bytes": 5349
+  }
+ ],
+ "preflight": {
+  "file": "preflight.json",
+  "all_pass": true,
+  "checks": 14,
+  "failed": []
+ },
+ "requirements": {
+  "file_name": "figure2.eps",
+  "format": "eps",
+  "width_in": 3.5,
+  "height_in": 2.8,
+  "dpi": 300,
+  "colour": null,
+  "compression": null,
+  "fonts": [
+   "DejaVu Sans"
+  ],
+  "transparency": false,
+  "line_width": {
+   "min": 0.5,
+   "max": 2.0,
+   "value": null
+  },
+  "max_bytes": null
+ },
+ "limits": [],
+ "notes": [
+  "preflight values are measured from the written file; no external application was launched to verify compatibility"
+ ],
+ "run": {
+  "started": "2026-12-17T21:52:43.282539",
+  "seconds": 0.75,
+  "tool": "export-artwork/1.0"
+ }
+}
