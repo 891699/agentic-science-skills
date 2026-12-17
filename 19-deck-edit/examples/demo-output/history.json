@@ -1,0 +1,115 @@
+[
+ {
+  "version": "v0",
+  "file": "versions/v0.pptx",
+  "sha256": "fa65249f3c0babd1b429b62e8ff48b6197ca95cbac4391f58b70839fb466d37a",
+  "slides": 4,
+  "timestamp": "2026-12-17T22:54:12.006199",
+  "note": "input deck (before edits)",
+  "operations": [],
+  "diff": {
+   "slides_before": 4,
+   "slides_after": 4,
+   "changed": []
+  }
+ },
+ {
+  "version": "v2",
+  "file": "versions/v2.pptx",
+  "sha256": "079ec405447c80c0dda03940007140633e57d5ee29274e67937df6f78debc269",
+  "slides": 5,
+  "timestamp": "2026-12-17T22:54:12.072778",
+  "note": "group-meeting edit: tighter title, sharper gap wording, take-home slide",
+  "operations": [
+   {
+    "op": "set_title",
+    "detail": {
+     "slide": 2,
+     "text_len": 50
+    }
+   },
+   {
+    "op": "set_bullets",
+    "detail": {
+     "slide": 2,
+     "bullets": 2
+    }
+   },
+   {
+    "op": "set_notes",
+    "detail": {
+     "slide": 2,
+     "notes_len": 130
+    }
+   },
+   {
+    "op": "replace_text",
+    "detail": {
+     "hits": 1,
+     "old": "Paper presentation",
+     "new": "Group meeting notes"
+    }
+   },
+   {
+    "op": "set_figure",
+    "detail": {
+     "slide": 3,
+     "removed": 1,
+     "figure": "fig1.png"
+    }
+   },
+   {
+    "op": "add_slide",
+    "detail": {
+     "title": "Take-home: 12 nm pores give 312 mAh g-1 at 2 C"
+    }
+   }
+  ],
+  "diff": {
+   "slides_before": 4,
+   "slides_after": 5,
+   "changed": [
+    {
+     "slide": 1,
+     "changes": [
+      {
+       "field": "body",
+       "before": "Paper presentation",
+       "after": "Group meeting notes"
+      }
+     ]
+    },
+    {
+     "slide": 2,
+     "changes": [
+      {
+       "field": "title",
+       "before": "Gap: pore size and rate capability are not linked yet",
+       "after": "Gap: pore size and rate capability remain unlinked"
+      },
+      {
+       "field": "body",
+       "before": "Porous carbons offer open channels The pore-size / rate relationship is unsettled",
+       "after": "Porous carbons offer open channels Pore-size / rate link is unsettled"
+      },
+      {
+       "field": "notes",
+       "before": "Explain the gap; transition to the synthesis.",
+       "after": "State the gap in one sentence; the introduction gives no mechanism. Transition: the authors test a resorcinol-formaldehyde carbon."
+      }
+     ]
+    },
+    {
+     "slide": 5,
+     "changes": [
+      {
+       "field": "slide",
+       "before": null,
+       "after": "Take-home: 12 nm pores give 312 mAh g-1 at 2 C"
+      }
+     ]
+    }
+   ]
+  }
+ }
+]
