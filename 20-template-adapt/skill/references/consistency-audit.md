@@ -1,0 +1,40 @@
+# Consistency and export audit
+
+`audit_layout.py` answers "is the series of slides uniformly laid out, and does the export
+match the source?".
+
+## Per slide
+
+| check | how |
+|---|---|
+| title is a template placeholder | `slide.shapes.title.is_placeholder` |
+| free text boxes | shapes with text that are not placeholders (should be 0) |
+| title size on ladder | from paragraph/run font size (explicit set by the adapter) |
+| body size on ladder | same, from the first body paragraph |
+| footer / slide number present | placeholder kinds FOOTER / SLIDE_NUMBER when the template defines them |
+| shapes inside the slide | bounding boxes within the slide with a 0.2 in margin |
+| picture aspect ratio | `shape.width/shape.height` vs `shape.image.size` ratio (tolerance 3 %) |
+| layout belongs to the template | layout name in the template's layout names |
+
+## Series level
+
+`title_sizes` and `body_sizes` sets across all slides; `ok` is false when any slide has a
+problem (missing placeholder, size off the ladder, footer missing, shape outside, stretched
+picture, layout not in the template).
+
+## Export agreement (when `render/deck.pdf` exists)
+
+- page count == slide count;
+- page size == slide size (pt, ±2 pt);
+- every slide title (first 40 characters, whitespace-normalised) appears in the text
+  extracted from its PDF page;
+- the set of fonts used in the PDF is listed (`pdf_fonts`).
+
+Without a renderer the audit reports `render_audit.checked = false` and the validation
+record carries the reason in `limits` — no claim of a render is made.
+
+## Where to look
+
+`layout_audit.json` (per-slide details, problems, render audit), `validation.json` (template
+audit, overflow, evidence, numbers, notes), `layout_report.json` (which layout and sizes the
+adapter chose and why), `evidence_map.json` (evidence per slide).
