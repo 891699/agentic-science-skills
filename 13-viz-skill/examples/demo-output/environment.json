@@ -1,0 +1,7 @@
+{
+ "python": "3.14.7",
+ "matplotlib": "3.11.2",
+ "numpy": "2.5.3",
+ "seed": 20250101,
+ "cjk_font": "Microsoft YaHei"
+}
