@@ -1,0 +1,140 @@
+{
+ "deck": "deck.pptx",
+ "source": "paper.pdf",
+ "slides": [
+  {
+   "slide": 1,
+   "title": "Porous Carbon Electrodes for High-Rate Sodium Storage",
+   "bullets_chars": 18,
+   "pictures": 0,
+   "notes_chars": 138,
+   "notes_ok": true,
+   "evidence": [
+    {
+     "type": "text",
+     "given": {
+      "type": "text",
+      "page": 1,
+      "quote": "Sodium-ion batteries need electrodes that store sodium quickly."
+     },
+     "resolved": true,
+     "source": {
+      "page": 1,
+      "quote": "Sodium-ion batteries need electrodes that store sodium quickly."
+     }
+    }
+   ],
+   "evidence_ok": true,
+   "numbers_unknown": [],
+   "numbers_ok": true,
+   "layout": "Title Slide"
+  },
+  {
+   "slide": 2,
+   "title": "Gap: pore size and rate capability are not linked yet",
+   "bullets_chars": 81,
+   "pictures": 0,
+   "notes_chars": 126,
+   "notes_ok": true,
+   "evidence": [
+    {
+     "type": "text",
+     "given": {
+      "type": "text",
+      "page": 1,
+      "quote": "the relationship between pore size and rate capability is not settled"
+     },
+     "resolved": true,
+     "source": {
+      "page": 1,
+      "quote": "the relationship between pore size and rate capability is not settled"
+     }
+    }
+   ],
+   "evidence_ok": true,
+   "numbers_unknown": [],
+   "numbers_ok": true,
+   "layout": "Title and Content"
+  },
+  {
+   "slide": 3,
+   "title": "Result: 312 mAh g-1 at 2 C, 91% after 500 cycles",
+   "bullets_chars": 82,
+   "pictures": 1,
+   "notes_chars": 180,
+   "notes_ok": true,
+   "evidence": [
+    {
+     "type": "figure",
+     "given": {
+      "type": "figure",
+      "label": "Figure 1"
+     },
+     "resolved": true,
+     "source": {
+      "label": "Figure 1",
+      "caption": "Rate capability of the porous carbon electrode. Specific capacity (mAh g-1) versus C-rate.",
+      "page": 1
+     }
+    },
+    {
+     "type": "text",
+     "given": {
+      "type": "text",
+      "page": 2,
+      "quote": "At 2 C the electrode delivered 312 mAh g-1"
+     },
+     "resolved": true,
+     "source": {
+      "page": 2,
+      "quote": "At 2 C the electrode delivered 312 mAh g-1"
+     }
+    }
+   ],
+   "evidence_ok": true,
+   "numbers_unknown": [],
+   "numbers_ok": true,
+   "layout": "Title and Content"
+  },
+  {
+   "slide": 4,
+   "title": "Mechanism and limitations",
+   "bullets_chars": 103,
+   "pictures": 0,
+   "notes_chars": 101,
+   "notes_ok": true,
+   "evidence": [
+    {
+     "type": "text",
+     "given": {
+      "type": "text",
+      "page": 2,
+      "quote": "The 12 nm pores shorten the sodium diffusion length."
+     },
+     "resolved": true,
+     "source": {
+      "page": 2,
+      "quote": "The 12 nm pores shorten the sodium diffusion length."
+     }
+    },
+    {
+     "type": "table",
+     "given": {
+      "type": "table",
+      "label": "Table 1"
+     },
+     "resolved": true,
+     "source": {
+      "label": "Table 1",
+      "caption": "Comparison of cycling stability of reported carbon anodes.",
+      "page": 2
+     }
+    }
+   ],
+   "evidence_ok": true,
+   "numbers_unknown": [],
+   "numbers_ok": true,
+   "layout": "Title and Content"
+  }
+ ]
+}
