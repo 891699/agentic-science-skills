@@ -1,0 +1,23 @@
+{
+  "_comment": "Theme values used by scripts/style.py. Change them here to match a journal's requirements.",
+  "single_column_in": 3.5,
+  "double_column_in": 7.0,
+  "min_font_pt": 7.0,
+  "base_font_pt": 8.0,
+  "tick_font_pt": 7.0,
+  "dpi": 300,
+  "formats": ["png", "pdf", "svg"],
+  "pdf_fonttype": 42,
+  "palette": [
+    "#0072B2",
+    "#E69F00",
+    "#009E73",
+    "#CC79A7",
+    "#56B4E9",
+    "#D55E00",
+    "#F0E442",
+    "#000000"
+  ],
+  "markers": ["o", "s", "^", "D", "v", "P", "X", "*"],
+  "font_stack": ["DejaVu Sans", "Arial", "Helvetica"]
+}
