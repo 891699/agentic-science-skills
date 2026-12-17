@@ -75,7 +75,7 @@ ledger from the same meta objects that produced the figures.
 
 ## Outputs (under `--out`)
 
-`result.json` · `report.md` · `cleaned.csv` · `cleaning_report.json` · `field_mapping.csv` ·
+`result.json` · `report.md` · `SUMMARY.md`（一页摘要）· `manifest.json`（文件清单 + sha256）· `sources_inventory.json`（数据文件与 SQLite 表清单）· `cleaned.csv` · `cleaning_report.json` · `field_mapping.csv` ·
 `data_profile.json` · `analysis_plan.json` · `tests.json` / `tests.csv` ·
 `assumptions.json` · `descriptives.csv` · `figures/*.png|pdf|svg` · `caption.md` ·
 `mapping.csv` · `figure_spec.json` · `numbers_ledger.csv` / `.json` · `report_check.json` ·
@@ -83,6 +83,26 @@ ledger from the same meta objects that produced the figures.
 
 `result.json` maps every `output_contract` field name to an artifact and also lists the
 canonical names above.
+
+## After the run
+
+1. Read `result.json`: `status` (`success` / `partial` / `failed`), `results` (artifact
+   paths), `steps` (what ran, what was cached or skipped, any failure) and `report_check`.
+2. Check `report_check.checked.unsourced_count`; if it is not 0 the report contains a
+   number that is not in the ledger — say so instead of presenting the report as verified.
+3. Present `SUMMARY.md` (one page) and point to `report.md` for the full text, `figures/`
+   for the figures and `caption.md` for their captions.
+4. Copy or point to `/app/output/result.json` (it already carries `case_id` and every
+   `output_contract` field name mapped to its artifact).
+5. If `status` is not `success`, report the failed step and `limits` verbatim; do not fill
+   in what the chain could not compute.
+
+## Multi-table and SQLite inputs
+
+`sources_inventory.json` lists every data file with its row/column count, marks the main
+table, and for a SQLite database lists every table with row counts. The analysis runs on
+the largest table; other tables stay visible in the inventory so a reviewer sees what was
+not used (a join is not guessed — state it as a limit if the task needs one).
 
 ## Policies
 
