@@ -1,0 +1,26 @@
+{
+ "n_rows": 75,
+ "columns": 4,
+ "types": {
+  "sample_id": "categorical",
+  "group": "categorical",
+  "activity": "numeric",
+  "weight": "numeric"
+ },
+ "missing": {
+  "sample_id": 0,
+  "group": 0,
+  "activity": 1,
+  "weight": 1
+ },
+ "duplicate_rows": 1,
+ "outlier_iqr": {
+  "activity": [
+   19,
+   21
+  ],
+  "weight": [
+   57
+  ]
+ }
+}
