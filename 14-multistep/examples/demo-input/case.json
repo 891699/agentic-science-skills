@@ -1,0 +1,10 @@
+{
+ "case_id": "demo-chain-001",
+ "output_contract": {
+  "report": "report",
+  "cleaned": "cleaned table",
+  "figure": "figures",
+  "numbers": "number ledger"
+ },
+ "note": "EXAMPLE ONLY synthetic demo, not an official case"
+}
