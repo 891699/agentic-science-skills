@@ -1,0 +1,11 @@
+{
+ "case_id": "demo-deck-001",
+ "language": "en",
+ "output_contract": {
+  "deck": "editable pptx",
+  "evidence": "evidence map",
+  "version": "version history",
+  "render": "rendered preview"
+ },
+ "note": "EXAMPLE ONLY synthetic demo, not an official case"
+}
