@@ -1,0 +1,13 @@
+{
+  "_note": "EXAMPLE ONLY synthetic requirement",
+  "file_name": "figure2.tiff",
+  "format": "TIFF",
+  "size": {"width": 3.5, "height": 2.8, "unit": "in"},
+  "dpi": 300,
+  "color_mode": "RGB",
+  "compression": "LZW",
+  "font": "DejaVu Sans",
+  "transparency": false,
+  "line_width": {"min": 0.5, "max": 2.0},
+  "max_file_size_kb": 3000
+}
