@@ -1,0 +1,13 @@
+{
+ "schema": "figure-series/asset-map/1.0",
+ "note": "asset -> hash -> figures that use it; reuse this map when adding figures",
+ "assets": [
+  {
+   "asset": "assets/qc_badge.svg",
+   "sha256": "961967cdcc638286d435bb39b467397fbdf7b106bf3e8d1a36c22a96968fc93c",
+   "bytes": 305,
+   "used_in": [],
+   "role": "provided asset (embedded or referenced as-is)"
+  }
+ ]
+}
