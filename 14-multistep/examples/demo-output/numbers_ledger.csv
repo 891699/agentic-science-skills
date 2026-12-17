@@ -1,0 +1,56 @@
+key,value,text,source,stage,note
+alpha,0.05,0.05,rules.alpha (default 0.05),analyze,
+rows_after,75,75,cleaning.rows_after,clean,
+columns,4,4,import.columns,import,
+p:activity,0.044770298147601494,0.04477,tests.activity.p,analyze,
+p:weight,0.3254713431894153,0.3255,tests.weight.p,analyze,
+non_missing:sample_id,76,76,types.sample_id.non_missing,import,
+non_missing:group,76,76,types.group.non_missing,import,
+non_missing:activity,75,75,types.activity.non_missing,import,
+non_missing:weight,75,75,types.weight.non_missing,import,
+rows_before,76,76,cleaning.rows_before,clean,
+rows_clean,75,75,cleaning.rows_after,clean,
+dup_removed,1,1,cleaning.duplicates_removed,clean,
+missing_cells,2,2,cleaning.missing_cells,clean,
+sentinel_cells,0,0,cleaning.sentinel_cells,clean,
+outlier:activity,2,2,cleaning.outlier_counts_iqr.activity,clean,
+outlier:weight,1,1,cleaning.outlier_counts_iqr.weight,clean,
+n:activity,74,74,descriptives.activity.n,analyze,
+miss:activity,1,1,descriptives.activity.missing,analyze,
+mean:activity,11.403918918918919,11.4,descriptives.activity.mean,analyze,
+sd:activity,3.7094779817981656,3.709,descriptives.activity.sd,analyze,
+median:activity,10.75,10.75,descriptives.activity.median,analyze,
+ci_low:activity,10.544502571969153,10.54,descriptives.activity.ci_mean.low,analyze,
+ci_high:activity,12.263335265868685,12.26,descriptives.activity.ci_mean.high,analyze,
+n:weight,74,74,descriptives.weight.n,analyze,
+miss:weight,1,1,descriptives.weight.missing,analyze,
+mean:weight,70.97297297297297,70.97,descriptives.weight.mean,analyze,
+sd:weight,5.3275787324022215,5.328,descriptives.weight.sd,analyze,
+median:weight,71.1,71.1,descriptives.weight.median,analyze,
+ci_low:weight,69.73867308637035,69.74,descriptives.weight.ci_mean.low,analyze,
+ci_high:weight,72.20727285957558,72.21,descriptives.weight.ci_mean.high,analyze,
+stat:activity,3.246157109019721,3.246,tests.activity.statistic,analyze,
+ptab:activity,0.044770298147601494,0.04477,tests.activity.p,analyze,
+holm:activity,0.08954059629520299,0.08954,tests.activity.p_holm,analyze,
+stat:weight,1.1404153477629282,1.14,tests.weight.statistic,analyze,
+ptab:weight,0.3254713431894153,0.3255,tests.weight.p,analyze,
+holm:weight,0.3254713431894153,0.3255,tests.weight.p_holm,analyze,
+caption.fig1_activity:1,1.0,1,caption.fig1_activity,visualize,caption generated from the same analysis meta
+caption.fig1_activity:3,3.0,3,caption.fig1_activity,visualize,caption generated from the same analysis meta
+caption.fig1_activity:1.5,1.5,1.5,caption.fig1_activity,visualize,caption generated from the same analysis meta
+caption.fig1_activity:25,25.0,25,caption.fig1_activity,visualize,caption generated from the same analysis meta
+caption.fig1_activity:24,24.0,24,caption.fig1_activity,visualize,caption generated from the same analysis meta
+caption.fig1_activity:0.0448,0.0448,0.0448,caption.fig1_activity,visualize,caption generated from the same analysis meta
+caption.fig1_activity:0.0895,0.0895,0.0895,caption.fig1_activity,visualize,caption generated from the same analysis meta
+caption.fig1_activity:0.084,0.084,0.084,caption.fig1_activity,visualize,caption generated from the same analysis meta
+caption.fig2_weight:1,1.0,1,caption.fig2_weight,visualize,caption generated from the same analysis meta
+caption.fig2_weight:3,3.0,3,caption.fig2_weight,visualize,caption generated from the same analysis meta
+caption.fig2_weight:1.5,1.5,1.5,caption.fig2_weight,visualize,caption generated from the same analysis meta
+caption.fig2_weight:25,25.0,25,caption.fig2_weight,visualize,caption generated from the same analysis meta
+caption.fig2_weight:24,24.0,24,caption.fig2_weight,visualize,caption generated from the same analysis meta
+caption.fig2_weight:0.3255,0.3255,0.3255,caption.fig2_weight,visualize,caption generated from the same analysis meta
+caption.fig2_weight:0.031,0.031,0.031,caption.fig2_weight,visualize,caption generated from the same analysis meta
+env:python,3.14.7,3.14.7,environment.python,run,
+env:numpy,2.5.3,2.5.3,environment.numpy,run,
+env:matplotlib,3.11.2,3.11.2,environment.matplotlib,run,
+env:seed,20250101,20250101,environment.seed,run,
