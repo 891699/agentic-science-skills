@@ -1,0 +1,35 @@
+{
+ "labels": [
+  {
+   "id": "L1",
+   "old": "Urin sample",
+   "new": "尿液样本\nUrine sample",
+   "zh": "尿液样本",
+   "en": "Urine sample",
+   "bbox": [
+    94,
+    162,
+    174,
+    82
+   ],
+   "object": "line-1 label",
+   "anchor": "left"
+  },
+  {
+   "id": "L2",
+   "old": "Concentration (mg/ml)",
+   "new": "浓度 (mg/mL)\nConcentration (mg/mL)",
+   "zh": "浓度 (mg/mL)",
+   "en": "Concentration (mg/mL)",
+   "bbox": [
+    94,
+    222,
+    311,
+    82
+   ],
+   "object": "line-2 label",
+   "anchor": "left"
+  }
+ ],
+ "_note": "EXAMPLE ONLY synthetic labels"
+}
