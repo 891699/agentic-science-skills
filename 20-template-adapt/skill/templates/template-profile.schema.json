@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "template profile",
+  "type": "object",
+  "properties": {
+    "template": {"type": "string"},
+    "slide_width_in": {"type": "number"},
+    "slide_height_in": {"type": "number"},
+    "layout_count": {"type": "integer"},
+    "layouts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"}, "index": {"type": "integer"},
+          "placeholders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "idx": {"type": "integer"}, "type": {"type": "string"},
+                "name": {"type": "string"},
+                "left_in": {"type": "number"}, "top_in": {"type": "number"},
+                "width_in": {"type": "number"}, "height_in": {"type": "number"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "major": {"type": "object"}, "minor": {"type": "object"},
+        "colours": {"type": "object"}
+      }
+    },
+    "roles": {"type": "object", "additionalProperties": {"type": "array"}},
+    "master_count": {"type": "integer"}
+  },
+  "required": ["slide_width_in", "slide_height_in", "layouts"]
+}
