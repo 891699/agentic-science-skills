@@ -58,7 +58,7 @@
   {
    "step": "analyze",
    "status": "ok",
-   "seconds": 0.17,
+   "seconds": 0.42,
    "outputs": [
     "examples\\demo-output\\tests.json",
     "examples\\demo-output\\descriptives.csv",
@@ -68,7 +68,7 @@
   {
    "step": "visualize",
    "status": "ok",
-   "seconds": 0.99,
+   "seconds": 1.43,
    "outputs": [
     "examples\\demo-output\\caption.md",
     "examples\\demo-output\\figure_spec.json"
@@ -77,10 +77,11 @@
   {
    "step": "report",
    "status": "ok",
-   "seconds": 0.0,
+   "seconds": 0.11,
    "outputs": [
     "examples\\demo-output\\report.md",
-    "examples\\demo-output\\numbers_ledger.csv"
+    "examples\\demo-output\\numbers_ledger.csv",
+    "examples\\demo-output\\SUMMARY.md"
    ]
   }
  ],
@@ -123,8 +124,8 @@
   }
  ],
  "run": {
-  "started": "2026-12-17T12:17:39.738448",
-  "wall_s": 1.18,
+  "started": "2026-12-17T14:48:12.134810",
+  "wall_s": 1.97,
   "tool": "multistep-skill/1.0"
  }
 }
