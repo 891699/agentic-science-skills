@@ -1,0 +1,30 @@
+{
+  "_comment": "Preflight report shape written by export_artwork.py. Each item: required / measured / pass; all_pass aggregates the applicable items.",
+  "schema": "preflight/1.0",
+  "file": "figure2.tiff",
+  "generated_at": "2025-01-01T00:00:00",
+  "checks": [
+    {"item": "format", "required": "TIFF", "measured": "TIFF", "pass": true},
+    {"item": "physical_size_in", "required": "3.500 x 2.800", "measured": "3.5 x 2.8",
+     "pass": true},
+    {"item": "resolution_dpi", "required": 300, "measured": [300.0, 300.0], "pass": true},
+    {"item": "color_mode", "required": "rgb", "measured": "RGB", "pass": true},
+    {"item": "compression", "required": "lzw", "measured": "tiff_lzw", "pass": true},
+    {"item": "transparency", "required": false, "measured": false, "pass": true},
+    {"item": "file_size", "required": "<= 3072000 bytes", "measured": 91904, "pass": true}
+  ],
+  "items": {
+    "format": {"required": "TIFF", "measured": "TIFF", "pass": true},
+    "physical_size_in": {"required": "3.500 x 2.800", "measured": "3.5 x 2.8", "pass": true},
+    "resolution_dpi": {"required": 300, "measured": [300.0, 300.0], "pass": true},
+    "color_mode": {"required": "rgb", "measured": "RGB", "pass": true},
+    "compression": {"required": "lzw", "measured": "tiff_lzw", "pass": true},
+    "transparency": {"required": false, "measured": false, "pass": true},
+    "file_size": {"required": "<= 3072000 bytes", "measured": 91904, "pass": true}
+  },
+  "all_pass": true,
+  "measurements": {"measure": "tiff", "pixels": [1050, 840], "dpi": [300.0, 300.0],
+                   "mode": "RGB", "compression": "tiff_lzw", "alpha": false},
+  "notes": ["preflight values are measured from the written file; no external application was launched to verify compatibility"],
+  "tools": {"python": "3.12", "matplotlib": "3.9", "pillow": "11"}
+}
