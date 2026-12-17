@@ -1,0 +1,88 @@
+{
+ "deck": {
+  "title": "Porous Carbon Electrodes for High-Rate Sodium Storage",
+  "language": "en",
+  "max_slides": 10,
+  "file_name": "deck.pptx"
+ },
+ "slides": [
+  {
+   "id": "S1",
+   "layout": "Title Slide",
+   "title": "Porous Carbon Electrodes for High-Rate Sodium Storage",
+   "subtitle": "Paper presentation",
+   "notes": "Open with the storage problem: sodium ions must move fast. The paper asks whether pore size controls rate capability. One slide per claim.",
+   "evidence": [
+    {
+     "type": "text",
+     "page": 1,
+     "quote": "Sodium-ion batteries need electrodes that store sodium quickly."
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "layout": "Title and Content",
+   "title": "Gap: pore size and rate capability are not linked yet",
+   "bullets": [
+    "Porous carbons offer open channels",
+    "The pore-size / rate relationship is unsettled"
+   ],
+   "notes": "Explain the gap; the introduction gives no mechanism. Transition: the authors test this with a resorcinol-formaldehyde carbon.",
+   "evidence": [
+    {
+     "type": "text",
+     "page": 1,
+     "quote": "the relationship between pore size and rate capability is not settled"
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "layout": "Title and Content",
+   "title": "Result: 312 mAh g-1 at 2 C, 91% after 500 cycles",
+   "bullets": [
+    "At 2 C: 312 mAh g-1",
+    "Retention: 91% after 500 cycles",
+    "Capacity at 0.2 C: 418 mAh g-1"
+   ],
+   "figure": {
+    "path": "figures/fig1.png",
+    "label": "Figure 1"
+   },
+   "notes": "Read the figure left to right (C-rate rising). Emphasise that the 2 C value and the 500-cycle retention come from the same cell. If asked, the 0.2 C value is the low-rate baseline.",
+   "evidence": [
+    {
+     "type": "figure",
+     "label": "Figure 1"
+    },
+    {
+     "type": "text",
+     "page": 2,
+     "quote": "At 2 C the electrode delivered 312 mAh g-1"
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "layout": "Title and Content",
+   "title": "Mechanism and limitations",
+   "bullets": [
+    "12 nm pores shorten the sodium diffusion length",
+    "Rate is limited by surface kinetics, not bulk diffusion"
+   ],
+   "notes": "This is the authors' interpretation, not a direct measurement of surface kinetics. Say so when asked.",
+   "evidence": [
+    {
+     "type": "text",
+     "page": 2,
+     "quote": "The 12 nm pores shorten the sodium diffusion length."
+    },
+    {
+     "type": "table",
+     "label": "Table 1"
+    }
+   ]
+  }
+ ]
+}
