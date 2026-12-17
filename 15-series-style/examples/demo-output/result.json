@@ -1,0 +1,147 @@
+{
+ "schema": "figure-series/result/1.0",
+ "case_id": "demo-series-001",
+ "status": "success",
+ "output_contract": {
+  "figure": "unified figure files",
+  "style": "style config",
+  "asset": "asset map"
+ },
+ "results": {
+  "figure": {
+   "file": "figures/",
+   "note": "produced by the figure-series skill (figure)"
+  },
+  "style": "style.json",
+  "asset": {
+   "file": "asset_map.json",
+   "note": "produced by the figure-series skill (asset)"
+  },
+  "figures": "figures/",
+  "asset_map": "asset_map.json",
+  "validation": "validation.json",
+  "report": "report.md",
+  "raw": "raw/",
+  "log": "run.log"
+ },
+ "figures": [
+  {
+   "figure": "fig1_workflow.svg",
+   "svg": "fig1_workflow.unified.svg",
+   "png": null
+  },
+  {
+   "figure": "fig2_workflow.svg",
+   "svg": "fig2_workflow.unified.svg",
+   "png": null
+  }
+ ],
+ "style": {
+  "palette": [
+   "#0072b2",
+   "#e69f00",
+   "#009e73",
+   "#cc79a7",
+   "#56b4e9",
+   "#d55e00"
+  ],
+  "font_family": [
+   "Arial",
+   "Helvetica",
+   "DejaVu Sans"
+  ],
+  "font_sizes": {
+   "title": 12.0,
+   "label": 10.0,
+   "tick": 9.0,
+   "small": 8.0
+  },
+  "stroke_widths": {
+   "thin": 0.8,
+   "normal": 1.2,
+   "thick": 2.0
+  },
+  "text_color": "#1a1a1a",
+  "background": "#ffffff",
+  "edge_color": "#333333",
+  "line_style": "solid",
+  "panel_label_size": 12.0,
+  "corner_radius": 6.0,
+  "icon_size": 48.0,
+  "source": "default, style-requirements.json:palette, style-requirements.json:font, style-requirements.json:sizes, style-requirements.json:strokes, style-requirements.json:text_color, style-requirements.json:background, style-requirements.json:edge_color"
+ },
+ "validation": {
+  "figures": 2,
+  "style_ok": true,
+  "content_preserved": true,
+  "series_consistency": {
+   "ok": true,
+   "fonts": [
+    "Arial"
+   ],
+   "sizes": [
+    9.0,
+    10.0,
+    12.0
+   ],
+   "strokes": [
+    0.8,
+    2.0
+   ],
+   "palette_share": 1.0,
+   "palette_used": [
+    "#0072b2",
+    "#009e73",
+    "#56b4e9",
+    "#cc79a7",
+    "#d55e00"
+   ]
+  },
+  "ok": true,
+  "figures_detail": [
+   {
+    "figure": "fig1_workflow.svg",
+    "output_svg": "fig1_workflow.unified.svg",
+    "output_png": null,
+    "style_ok": true,
+    "preserved_ok": true,
+    "problems": []
+   },
+   {
+    "figure": "fig2_workflow.svg",
+    "output_svg": "fig2_workflow.unified.svg",
+    "output_png": null,
+    "style_ok": true,
+    "preserved_ok": true,
+    "problems": []
+   }
+  ]
+ },
+ "asset_map": "asset_map.json",
+ "sources": [
+  {
+   "name": "fig1_workflow.svg",
+   "bytes": 793,
+   "sha256": "e2e01463f13e9c030ed9eaea3f802e1dd4b979f2cfc7df9e4913306c865a4a5f"
+  },
+  {
+   "name": "fig2_workflow.svg",
+   "bytes": 781,
+   "sha256": "5d180fbd7df5c010c391cfae2cceb798706b7cea8ef151981970e9b16a6eaf1e"
+  },
+  {
+   "name": "qc_badge.svg",
+   "bytes": 305,
+   "sha256": "961967cdcc638286d435bb39b467397fbdf7b106bf3e8d1a36c22a96968fc93c"
+  }
+ ],
+ "limits": [
+  "fig1_workflow.svg: no SVG rasteriser installed (cairosvg, rsvg-convert, inkscape); the editable SVG is the deliverable, PNG preview not produced",
+  "fig2_workflow.svg: no SVG rasteriser installed (cairosvg, rsvg-convert, inkscape); the editable SVG is the deliverable, PNG preview not produced"
+ ],
+ "run": {
+  "started": "2026-12-17T15:33:02.037781",
+  "wall_s": 0.18,
+  "tool": "figure-series-skill/1.0"
+ }
+}
