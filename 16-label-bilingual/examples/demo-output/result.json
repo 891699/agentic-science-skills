@@ -1,0 +1,101 @@
+{
+ "schema": "label-correction/result/1.0",
+ "case_id": "demo-labels-001",
+ "status": "success",
+ "output_contract": {
+  "image": "corrected image",
+  "label_check": "label check table"
+ },
+ "results": {
+  "image": {
+   "file": "updated/",
+   "note": "produced by the label-correction skill (image)"
+  },
+  "label_check": "label_check.json",
+  "updated": "updated/",
+  "validation": "validation.json",
+  "report": "report.md",
+  "raw": "raw/",
+  "log": "run.log"
+ },
+ "language": "bilingual",
+ "font": "msyh.ttc",
+ "figures": [
+  {
+   "input": "figure_png.png",
+   "output": "figure_png.corrected.png"
+  },
+  {
+   "input": "figure_svg.svg",
+   "output": "figure_svg.corrected.svg"
+  }
+ ],
+ "labels": [
+  {
+   "id": "L1",
+   "old": "Urin sample",
+   "new": "尿液样本",
+   "zh": "尿液样本",
+   "en": "Urine sample",
+   "language": "bilingual",
+   "status": "edited",
+   "lines": [
+    "尿液样本",
+    "Urine sample"
+   ],
+   "font_size": 26.60000000000001,
+   "fit": true,
+   "object": "line-1 label",
+   "language_ok": true,
+   "language_problems": [],
+   "note": ""
+  },
+  {
+   "id": "L2",
+   "old": "Concentration (mg/ml)",
+   "new": "浓度 (mg/mL)",
+   "zh": "浓度 (mg/mL)",
+   "en": "Concentration (mg/mL)",
+   "language": "bilingual",
+   "status": "edited",
+   "lines": [
+    "浓度 (mg/mL)",
+    "Concentration (mg/mL)"
+   ],
+   "font_size": 27.60000000000001,
+   "fit": true,
+   "object": "line-2 label",
+   "language_ok": true,
+   "language_problems": [],
+   "note": ""
+  }
+ ],
+ "validation": {
+  "labels_total": 2,
+  "labels_edited_ok": 2,
+  "unresolved": [],
+  "all_fit": true,
+  "content_preserved": true,
+  "language": "bilingual",
+  "font": "msyh.ttc",
+  "ok": true
+ },
+ "sources": [
+  {
+   "name": "figure_png.png",
+   "sha256": "bc7a99b285ecc60c18dd729d58dd272f2a170b2cbf89868657eea961d92ae198",
+   "bytes": 14584
+  },
+  {
+   "name": "figure_svg.svg",
+   "sha256": "7d90f8250bf20362b72ed91303d0c94dc357ea7f1bcdd623df4742007a08711d",
+   "bytes": 606
+  }
+ ],
+ "limits": [],
+ "run": {
+  "started": "2026-12-17T16:03:35.210425",
+  "wall_s": 0.2,
+  "tool": "label-skill/1.0"
+ }
+}
