@@ -1,0 +1,442 @@
+[
+ {
+  "key": "alpha",
+  "value": 0.05,
+  "text": "0.05",
+  "source": "rules.alpha (default 0.05)",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "rows_after",
+  "value": 75,
+  "text": "75",
+  "source": "cleaning.rows_after",
+  "stage": "clean",
+  "note": ""
+ },
+ {
+  "key": "columns",
+  "value": 4,
+  "text": "4",
+  "source": "import.columns",
+  "stage": "import",
+  "note": ""
+ },
+ {
+  "key": "p:activity",
+  "value": 0.044770298147601494,
+  "text": "0.04477",
+  "source": "tests.activity.p",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "p:weight",
+  "value": 0.3254713431894153,
+  "text": "0.3255",
+  "source": "tests.weight.p",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "non_missing:sample_id",
+  "value": 76,
+  "text": "76",
+  "source": "types.sample_id.non_missing",
+  "stage": "import",
+  "note": ""
+ },
+ {
+  "key": "non_missing:group",
+  "value": 76,
+  "text": "76",
+  "source": "types.group.non_missing",
+  "stage": "import",
+  "note": ""
+ },
+ {
+  "key": "non_missing:activity",
+  "value": 75,
+  "text": "75",
+  "source": "types.activity.non_missing",
+  "stage": "import",
+  "note": ""
+ },
+ {
+  "key": "non_missing:weight",
+  "value": 75,
+  "text": "75",
+  "source": "types.weight.non_missing",
+  "stage": "import",
+  "note": ""
+ },
+ {
+  "key": "rows_before",
+  "value": 76,
+  "text": "76",
+  "source": "cleaning.rows_before",
+  "stage": "clean",
+  "note": ""
+ },
+ {
+  "key": "rows_clean",
+  "value": 75,
+  "text": "75",
+  "source": "cleaning.rows_after",
+  "stage": "clean",
+  "note": ""
+ },
+ {
+  "key": "dup_removed",
+  "value": 1,
+  "text": "1",
+  "source": "cleaning.duplicates_removed",
+  "stage": "clean",
+  "note": ""
+ },
+ {
+  "key": "missing_cells",
+  "value": 2,
+  "text": "2",
+  "source": "cleaning.missing_cells",
+  "stage": "clean",
+  "note": ""
+ },
+ {
+  "key": "sentinel_cells",
+  "value": 0,
+  "text": "0",
+  "source": "cleaning.sentinel_cells",
+  "stage": "clean",
+  "note": ""
+ },
+ {
+  "key": "outlier:activity",
+  "value": 2,
+  "text": "2",
+  "source": "cleaning.outlier_counts_iqr.activity",
+  "stage": "clean",
+  "note": ""
+ },
+ {
+  "key": "outlier:weight",
+  "value": 1,
+  "text": "1",
+  "source": "cleaning.outlier_counts_iqr.weight",
+  "stage": "clean",
+  "note": ""
+ },
+ {
+  "key": "n:activity",
+  "value": 74,
+  "text": "74",
+  "source": "descriptives.activity.n",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "miss:activity",
+  "value": 1,
+  "text": "1",
+  "source": "descriptives.activity.missing",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "mean:activity",
+  "value": 11.403918918918919,
+  "text": "11.4",
+  "source": "descriptives.activity.mean",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "sd:activity",
+  "value": 3.7094779817981656,
+  "text": "3.709",
+  "source": "descriptives.activity.sd",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "median:activity",
+  "value": 10.75,
+  "text": "10.75",
+  "source": "descriptives.activity.median",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "ci_low:activity",
+  "value": 10.544502571969153,
+  "text": "10.54",
+  "source": "descriptives.activity.ci_mean.low",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "ci_high:activity",
+  "value": 12.263335265868685,
+  "text": "12.26",
+  "source": "descriptives.activity.ci_mean.high",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "n:weight",
+  "value": 74,
+  "text": "74",
+  "source": "descriptives.weight.n",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "miss:weight",
+  "value": 1,
+  "text": "1",
+  "source": "descriptives.weight.missing",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "mean:weight",
+  "value": 70.97297297297297,
+  "text": "70.97",
+  "source": "descriptives.weight.mean",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "sd:weight",
+  "value": 5.3275787324022215,
+  "text": "5.328",
+  "source": "descriptives.weight.sd",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "median:weight",
+  "value": 71.1,
+  "text": "71.1",
+  "source": "descriptives.weight.median",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "ci_low:weight",
+  "value": 69.73867308637035,
+  "text": "69.74",
+  "source": "descriptives.weight.ci_mean.low",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "ci_high:weight",
+  "value": 72.20727285957558,
+  "text": "72.21",
+  "source": "descriptives.weight.ci_mean.high",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "stat:activity",
+  "value": 3.246157109019721,
+  "text": "3.246",
+  "source": "tests.activity.statistic",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "ptab:activity",
+  "value": 0.044770298147601494,
+  "text": "0.04477",
+  "source": "tests.activity.p",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "holm:activity",
+  "value": 0.08954059629520299,
+  "text": "0.08954",
+  "source": "tests.activity.p_holm",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "stat:weight",
+  "value": 1.1404153477629282,
+  "text": "1.14",
+  "source": "tests.weight.statistic",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "ptab:weight",
+  "value": 0.3254713431894153,
+  "text": "0.3255",
+  "source": "tests.weight.p",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "holm:weight",
+  "value": 0.3254713431894153,
+  "text": "0.3255",
+  "source": "tests.weight.p_holm",
+  "stage": "analyze",
+  "note": ""
+ },
+ {
+  "key": "caption.fig1_activity:1",
+  "value": 1.0,
+  "text": "1",
+  "source": "caption.fig1_activity",
+  "stage": "visualize",
+  "note": "caption generated from the same analysis meta"
+ },
+ {
+  "key": "caption.fig1_activity:3",
+  "value": 3.0,
+  "text": "3",
+  "source": "caption.fig1_activity",
+  "stage": "visualize",
+  "note": "caption generated from the same analysis meta"
+ },
+ {
+  "key": "caption.fig1_activity:1.5",
+  "value": 1.5,
+  "text": "1.5",
+  "source": "caption.fig1_activity",
+  "stage": "visualize",
+  "note": "caption generated from the same analysis meta"
+ },
+ {
+  "key": "caption.fig1_activity:25",
+  "value": 25.0,
+  "text": "25",
+  "source": "caption.fig1_activity",
+  "stage": "visualize",
+  "note": "caption generated from the same analysis meta"
+ },
+ {
+  "key": "caption.fig1_activity:24",
+  "value": 24.0,
+  "text": "24",
+  "source": "caption.fig1_activity",
+  "stage": "visualize",
+  "note": "caption generated from the same analysis meta"
+ },
+ {
+  "key": "caption.fig1_activity:0.0448",
+  "value": 0.0448,
+  "text": "0.0448",
+  "source": "caption.fig1_activity",
+  "stage": "visualize",
+  "note": "caption generated from the same analysis meta"
+ },
+ {
+  "key": "caption.fig1_activity:0.0895",
+  "value": 0.0895,
+  "text": "0.0895",
+  "source": "caption.fig1_activity",
+  "stage": "visualize",
+  "note": "caption generated from the same analysis meta"
+ },
+ {
+  "key": "caption.fig1_activity:0.084",
+  "value": 0.084,
+  "text": "0.084",
+  "source": "caption.fig1_activity",
+  "stage": "visualize",
+  "note": "caption generated from the same analysis meta"
+ },
+ {
+  "key": "caption.fig2_weight:1",
+  "value": 1.0,
+  "text": "1",
+  "source": "caption.fig2_weight",
+  "stage": "visualize",
+  "note": "caption generated from the same analysis meta"
+ },
+ {
+  "key": "caption.fig2_weight:3",
+  "value": 3.0,
+  "text": "3",
+  "source": "caption.fig2_weight",
+  "stage": "visualize",
+  "note": "caption generated from the same analysis meta"
+ },
+ {
+  "key": "caption.fig2_weight:1.5",
+  "value": 1.5,
+  "text": "1.5",
+  "source": "caption.fig2_weight",
+  "stage": "visualize",
+  "note": "caption generated from the same analysis meta"
+ },
+ {
+  "key": "caption.fig2_weight:25",
+  "value": 25.0,
+  "text": "25",
+  "source": "caption.fig2_weight",
+  "stage": "visualize",
+  "note": "caption generated from the same analysis meta"
+ },
+ {
+  "key": "caption.fig2_weight:24",
+  "value": 24.0,
+  "text": "24",
+  "source": "caption.fig2_weight",
+  "stage": "visualize",
+  "note": "caption generated from the same analysis meta"
+ },
+ {
+  "key": "caption.fig2_weight:0.3255",
+  "value": 0.3255,
+  "text": "0.3255",
+  "source": "caption.fig2_weight",
+  "stage": "visualize",
+  "note": "caption generated from the same analysis meta"
+ },
+ {
+  "key": "caption.fig2_weight:0.031",
+  "value": 0.031,
+  "text": "0.031",
+  "source": "caption.fig2_weight",
+  "stage": "visualize",
+  "note": "caption generated from the same analysis meta"
+ },
+ {
+  "key": "env:python",
+  "value": "3.14.7",
+  "text": "3.14.7",
+  "source": "environment.python",
+  "stage": "run",
+  "note": ""
+ },
+ {
+  "key": "env:numpy",
+  "value": "2.5.3",
+  "text": "2.5.3",
+  "source": "environment.numpy",
+  "stage": "run",
+  "note": ""
+ },
+ {
+  "key": "env:matplotlib",
+  "value": "3.11.2",
+  "text": "3.11.2",
+  "source": "environment.matplotlib",
+  "stage": "run",
+  "note": ""
+ },
+ {
+  "key": "env:seed",
+  "value": 20250101,
+  "text": "20250101",
+  "source": "environment.seed",
+  "stage": "run",
+  "note": ""
+ }
+]
