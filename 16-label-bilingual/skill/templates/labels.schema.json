@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "label correction table",
+  "type": "object",
+  "properties": {
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "old": {"type": "string"},
+          "new": {"type": "string"},
+          "zh": {"type": "string"},
+          "en": {"type": "string"},
+          "bbox": {"type": ["array", "object"], "description": "[x,y,w,h] in pixels or 0-1 fractions"},
+          "object": {"type": "string", "description": "object or location description"},
+          "anchor": {"enum": ["left", "center", "right"]},
+          "font_size": {"type": "number"},
+          "color": {"type": "array"},
+          "background": {"type": "array"},
+          "language": {"enum": ["zh", "en", "bilingual"]},
+          "note": {"type": "string"}
+        },
+        "required": ["id", "old"]
+      }
+    }
+  },
+  "required": ["labels"]
+}
