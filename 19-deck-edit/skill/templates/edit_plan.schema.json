@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "deck edit plan",
+  "type": "object",
+  "properties": {
+    "deck": {
+      "type": "object",
+      "properties": {"file_name": {"type": "string"}, "version": {"type": "string"},
+                     "note": {"type": "string"}, "base_file": {"type": "string"}}
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "op": {"enum": ["set_title", "set_bullets", "set_notes", "replace_text",
+                          "set_figure", "add_slide", "delete_slide", "duplicate_slide",
+                          "move_slide", "rollback"]},
+          "slide": {"type": ["integer", "string"]},
+          "text": {"type": "string"},
+          "bullets": {"type": "array"},
+          "notes": {"type": "string"},
+          "old": {"type": "string"},
+          "new": {"type": "string"},
+          "path": {"type": "string"},
+          "crop": {"type": "array", "items": {"type": "number"}},
+          "after": {"type": "integer"},
+          "layout": {"type": "string"},
+          "title": {"type": "string"},
+          "figure": {"type": "object"},
+          "to": {"type": "integer"},
+          "version": {"type": "string"}
+        },
+        "required": ["op"]
+      }
+    }
+  },
+  "required": ["operations"]
+}
