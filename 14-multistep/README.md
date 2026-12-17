@@ -41,7 +41,7 @@ traceback 摘录，`result.json.status` 降为 `partial`（import 失败则 `fai
 无 CJK 字体 → 中文标签降级 ASCII 并记限制；matplotlib 缺失 → 仍输出报告与选型并记限制；
 回归奇异 → 跳过回归图并继续。
 
-**产出**：`result.json`（`case_id`、`output_contract` 字段映射、steps、report_check）、
+**产出**：`result.json`（`case_id`、`output_contract` 字段映射、steps、report_check）、`SUMMARY.md`（一页摘要）、`manifest.json`（全部产物 sha256）、`sources_inventory.json`（数据文件与 SQLite 表清单）、
 `report.md`（9 节）、`cleaned.csv`、`field_mapping.csv`、`tests.json`/`tests.csv`、
 `analysis_plan.json`、`descriptives.csv`、`assumptions.json`、`figures/`、`caption.md`、
 `mapping.csv`、`numbers_ledger.csv`、`report_check.json`、`steps.jsonl`、`checkpoints/`、
