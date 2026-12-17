@@ -1,0 +1,9 @@
+{
+ "case_id": "demo-viz-001",
+ "output_contract": {
+  "figures": "image files",
+  "caption": "figure captions",
+  "mapping": "visual element to data field"
+ },
+ "note": "EXAMPLE ONLY synthetic demo, not an official case"
+}
