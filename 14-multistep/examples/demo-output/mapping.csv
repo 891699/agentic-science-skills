@@ -1,0 +1,7 @@
+figure,element,field,transform,notes
+fig1_activity,x axis,group,group levels,n printed under each label
+fig1_activity,y axis,activity,unit=nmol/min,
+fig1_activity,box/points,activity,Q1/median/Q3/1.5×IQR; all points,
+fig2_weight,x axis,group,group levels,n printed under each label
+fig2_weight,y axis,weight,unit=mg,
+fig2_weight,box/points,weight,Q1/median/Q3/1.5×IQR; all points,
