@@ -1,0 +1,5 @@
+field,unit,type,description
+sample_id,,text,样品编号
+group,,categorical,分组（Control/LowDose/HighDose）
+activity,nmol/min,numeric,酶活性
+weight,mg,numeric,样品重量
