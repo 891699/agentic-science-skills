@@ -1,0 +1,19 @@
+{
+ "deck": "deck.pptx",
+ "n_slides": 4,
+ "max_slides": 10,
+ "template_layouts_used": [
+  "Title Slide",
+  "Title and Content"
+ ],
+ "all_evidence_resolved": true,
+ "all_numbers_in_paper": true,
+ "all_notes_present": true,
+ "render": {
+  "ok": false,
+  "renderer": null,
+  "reason": "LibreOffice not installed; PDF/PNG preview not produced"
+ },
+ "failures": [],
+ "ok": true
+}
