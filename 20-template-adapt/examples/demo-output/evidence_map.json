@@ -1,0 +1,182 @@
+{
+ "deck": "deck.pptx",
+ "source": "paper.pdf",
+ "slides": [
+  {
+   "slide": 1,
+   "title": "Porous Carbon Electrodes for High-Rate Sodium Storage",
+   "pictures": 0,
+   "text_boxes": 0,
+   "placeholders": 4,
+   "layout": "Title Slide",
+   "notes_chars": 58,
+   "notes_ok": true,
+   "evidence": [
+    {
+     "type": "text",
+     "given": {
+      "type": "text",
+      "page": 1,
+      "quote": "Sodium-ion batteries need electrodes that store sodium quickly."
+     },
+     "resolved": true,
+     "source": {
+      "page": 1,
+      "quote": "Sodium-ion batteries need electrodes that store sodium quickly."
+     }
+    }
+   ],
+   "evidence_ok": true,
+   "numbers_unknown": [],
+   "numbers_ok": true,
+   "overflow_risk": false,
+   "overflow_detail": []
+  },
+  {
+   "slide": 2,
+   "title": "Gap: pore size and rate capability are not linked yet",
+   "pictures": 0,
+   "text_boxes": 0,
+   "placeholders": 4,
+   "layout": "Title and Content",
+   "notes_chars": 45,
+   "notes_ok": true,
+   "evidence": [
+    {
+     "type": "text",
+     "given": {
+      "type": "text",
+      "page": 1,
+      "quote": "the relationship between pore size and rate capability is not settled"
+     },
+     "resolved": true,
+     "source": {
+      "page": 1,
+      "quote": "the relationship between pore size and rate capability is not settled"
+     }
+    }
+   ],
+   "evidence_ok": true,
+   "numbers_unknown": [],
+   "numbers_ok": true,
+   "overflow_risk": false,
+   "overflow_detail": []
+  },
+  {
+   "slide": 3,
+   "title": "Result: 312 mAh g-1 at 2 C, 91% after 500 cycles",
+   "pictures": 1,
+   "text_boxes": 0,
+   "placeholders": 4,
+   "layout": "Title and Content",
+   "notes_chars": 46,
+   "notes_ok": true,
+   "evidence": [
+    {
+     "type": "figure",
+     "given": {
+      "type": "figure",
+      "label": "Figure 1"
+     },
+     "resolved": true,
+     "source": {
+      "label": "Figure 1",
+      "caption": "Rate capability of the porous carbon electrode. Specific capacity (mAh g-1) versus C-rate.",
+      "page": 1
+     }
+    },
+    {
+     "type": "text",
+     "given": {
+      "type": "text",
+      "page": 2,
+      "quote": "At 2 C the electrode delivered 312 mAh g-1"
+     },
+     "resolved": true,
+     "source": {
+      "page": 2,
+      "quote": "At 2 C the electrode delivered 312 mAh g-1"
+     }
+    }
+   ],
+   "evidence_ok": true,
+   "numbers_unknown": [],
+   "numbers_ok": true,
+   "overflow_risk": false,
+   "overflow_detail": []
+  },
+  {
+   "slide": 4,
+   "title": "Mechanism and limitations",
+   "pictures": 0,
+   "text_boxes": 0,
+   "placeholders": 4,
+   "layout": "Title and Content",
+   "notes_chars": 74,
+   "notes_ok": true,
+   "evidence": [
+    {
+     "type": "text",
+     "given": {
+      "type": "text",
+      "page": 2,
+      "quote": "The 12 nm pores shorten the sodium diffusion length."
+     },
+     "resolved": true,
+     "source": {
+      "page": 2,
+      "quote": "The 12 nm pores shorten the sodium diffusion length."
+     }
+    },
+    {
+     "type": "table",
+     "given": {
+      "type": "table",
+      "label": "Table 1"
+     },
+     "resolved": true,
+     "source": {
+      "label": "Table 1",
+      "caption": "Comparison of cycling stability of reported carbon anodes.",
+      "page": 2
+     }
+    }
+   ],
+   "evidence_ok": true,
+   "numbers_unknown": [],
+   "numbers_ok": true,
+   "overflow_risk": false,
+   "overflow_detail": []
+  },
+  {
+   "slide": 5,
+   "title": "Take-home: 12 nm pores give 312 mAh g-1 at 2 C",
+   "pictures": 0,
+   "text_boxes": 0,
+   "placeholders": 4,
+   "layout": "Title and Content",
+   "notes_chars": 97,
+   "notes_ok": true,
+   "evidence": [
+    {
+     "type": "text",
+     "given": {
+      "type": "text",
+      "page": 2,
+      "quote": "Porous carbon electrodes with 12 nm pores combine fast kinetics with stable cycling."
+     },
+     "resolved": true,
+     "source": {
+      "page": 2,
+      "quote": "Porous carbon electrodes with 12 nm pores combine fast kinetics with stable cycling."
+     }
+    }
+   ],
+   "evidence_ok": true,
+   "numbers_unknown": [],
+   "numbers_ok": true,
+   "overflow_risk": false,
+   "overflow_detail": []
+  }
+ ]
+}
