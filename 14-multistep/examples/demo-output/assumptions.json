@@ -1,0 +1,22 @@
+{
+ "activity": {
+  "normal_ok": false,
+  "equal_var": true,
+  "levene_p": 0.4021033269180105,
+  "shapiro": {
+   "Control": 0.9344141436500605,
+   "HighDose": 7.798326044759101e-08,
+   "LowDose": 0.19148369129417042
+  }
+ },
+ "weight": {
+  "normal_ok": true,
+  "equal_var": true,
+  "levene_p": 0.7723260109370731,
+  "shapiro": {
+   "Control": 0.8780776217479564,
+   "HighDose": 0.19340858735840577,
+   "LowDose": 0.08803397317746092
+  }
+ }
+}
