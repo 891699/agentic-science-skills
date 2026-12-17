@@ -1,0 +1,29 @@
+{
+ "palette": [
+  "#0072B2",
+  "#E69F00",
+  "#009E73",
+  "#CC79A7",
+  "#56B4E9",
+  "#D55E00"
+ ],
+ "font_family": [
+  "Arial",
+  "Helvetica",
+  "DejaVu Sans"
+ ],
+ "font_sizes": {
+  "title": 12,
+  "label": 10,
+  "tick": 9,
+  "small": 8
+ },
+ "stroke_widths": {
+  "thin": 0.8,
+  "normal": 1.2,
+  "thick": 2.0
+ },
+ "text_color": "#1a1a1a",
+ "background": "#ffffff",
+ "edge_color": "#333333"
+}
