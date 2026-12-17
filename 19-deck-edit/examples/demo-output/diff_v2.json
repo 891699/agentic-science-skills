@@ -1,0 +1,46 @@
+{
+ "slides_before": 4,
+ "slides_after": 5,
+ "changed": [
+  {
+   "slide": 1,
+   "changes": [
+    {
+     "field": "body",
+     "before": "Paper presentation",
+     "after": "Group meeting notes"
+    }
+   ]
+  },
+  {
+   "slide": 2,
+   "changes": [
+    {
+     "field": "title",
+     "before": "Gap: pore size and rate capability are not linked yet",
+     "after": "Gap: pore size and rate capability remain unlinked"
+    },
+    {
+     "field": "body",
+     "before": "Porous carbons offer open channels The pore-size / rate relationship is unsettled",
+     "after": "Porous carbons offer open channels Pore-size / rate link is unsettled"
+    },
+    {
+     "field": "notes",
+     "before": "Explain the gap; transition to the synthesis.",
+     "after": "State the gap in one sentence; the introduction gives no mechanism. Transition: the authors test a resorcinol-formaldehyde carbon."
+    }
+   ]
+  },
+  {
+   "slide": 5,
+   "changes": [
+    {
+     "field": "slide",
+     "before": null,
+     "after": "Take-home: 12 nm pores give 312 mAh g-1 at 2 C"
+    }
+   ]
+  }
+ ]
+}
