@@ -1,0 +1,189 @@
+{
+ "schema": "template-adapt/result/1.0",
+ "case_id": "demo-deck-001",
+ "status": "success",
+ "output_contract": {
+  "deck": "editable pptx",
+  "evidence": "evidence map",
+  "version": "version history",
+  "render": "rendered preview"
+ },
+ "results": {
+  "deck": "deck.pptx",
+  "evidence": {
+   "file": "evidence_map.json",
+   "note": "produced by the template adaptation skill (evidence)"
+  },
+  "version": {
+   "file": "report.md",
+   "note": "produced by the template adaptation skill (version)"
+  },
+  "render": "render/",
+  "template_profile": "template_profile.json",
+  "layout_report": "layout_report.json",
+  "layout_audit": "layout_audit.json",
+  "evidence_map": "evidence_map.json",
+  "validation": "validation.json",
+  "report": "report.md",
+  "paper": "paper.json",
+  "log": "run.log"
+ },
+ "inputs": {
+  "paper": "paper.pdf",
+  "template": "template.pptx",
+  "starting_deck": null,
+  "plan": "slide_plan.json"
+ },
+ "deck": {
+  "file": "deck.pptx",
+  "slides": 5,
+  "layouts": [
+   "Title Slide",
+   "Title and Content"
+  ]
+ },
+ "validation": {
+  "deck": "deck.pptx",
+  "n_slides": 5,
+  "max_slides": 10,
+  "layouts_used": [
+   "Title Slide",
+   "Title and Content"
+  ],
+  "template_audit": {
+   "template": "template.pptx",
+   "masters_unchanged": true,
+   "layouts_unchanged": true,
+   "theme_unchanged": true,
+   "layout_count_template": 22,
+   "slide_size_matches": true,
+   "slide_size_in": [
+    10.0,
+    7.5
+   ],
+   "layouts_used_exist_in_template": true,
+   "theme_fonts": [
+    "Calibri"
+   ],
+   "theme_fonts_missing": [],
+   "explicit_run_fonts": []
+  },
+  "all_evidence_resolved": true,
+  "all_numbers_in_paper": true,
+  "all_notes_present": true,
+  "overflow_slides": [],
+  "render": {
+   "ok": false,
+   "renderer": null,
+   "reason": "LibreOffice not installed; PDF/PNG preview not produced"
+  },
+  "failures": [],
+  "ok": true
+ },
+ "layout_audit": {
+  "deck": "deck.pptx",
+  "slides": 5,
+  "title_sizes": [
+   32.0,
+   40.0
+  ],
+  "body_sizes": [
+   20.0,
+   28.0
+  ],
+  "template_footer_expected": true,
+  "template_slide_number_expected": true,
+  "slides_detail": [
+   {
+    "slide": 1,
+    "layout": "Title Slide",
+    "title_is_placeholder": true,
+    "title_size_pt": 40.0,
+    "text_boxes_outside_placeholders": 0,
+    "placeholders": 4,
+    "body_size_pt": 20.0,
+    "footer": true,
+    "slide_number": true,
+    "pictures": []
+   },
+   {
+    "slide": 2,
+    "layout": "Title and Content",
+    "title_is_placeholder": true,
+    "title_size_pt": 32.0,
+    "text_boxes_outside_placeholders": 0,
+    "placeholders": 4,
+    "body_size_pt": 28.0,
+    "footer": true,
+    "slide_number": true,
+    "pictures": []
+   },
+   {
+    "slide": 3,
+    "layout": "Title and Content",
+    "title_is_placeholder": true,
+    "title_size_pt": 32.0,
+    "text_boxes_outside_placeholders": 0,
+    "placeholders": 4,
+    "body_size_pt": 28.0,
+    "footer": true,
+    "slide_number": true,
+    "pictures": [
+     {
+      "shape": "Picture 3",
+      "aspect_preserved": true,
+      "source_aspect": 1.5625,
+      "placed_aspect": 1.5625
+     }
+    ]
+   },
+   {
+    "slide": 4,
+    "layout": "Title and Content",
+    "title_is_placeholder": true,
+    "title_size_pt": 40.0,
+    "text_boxes_outside_placeholders": 0,
+    "placeholders": 4,
+    "body_size_pt": 28.0,
+    "footer": true,
+    "slide_number": true,
+    "pictures": []
+   },
+   {
+    "slide": 5,
+    "layout": "Title and Content",
+    "title_is_placeholder": true,
+    "title_size_pt": 32.0,
+    "text_boxes_outside_placeholders": 0,
+    "placeholders": 4,
+    "body_size_pt": 28.0,
+    "footer": true,
+    "slide_number": true,
+    "pictures": []
+   }
+  ],
+  "render_audit": {
+   "checked": false
+  },
+  "problems": [],
+  "ok": true
+ },
+ "limits": [
+  "LibreOffice not installed; PDF/PNG preview not produced"
+ ],
+ "sources": [
+  {
+   "name": "paper.pdf",
+   "sha256": "96e639b97e6f0d09f1fbfbbba784d7c5f72aabfa0e0ebb956051d5578f3adebd"
+  },
+  {
+   "name": "template.pptx",
+   "sha256": "1d84e7ef5c650d4a534896a39ab487350e600ffd82a22421d453a24bffb150fb"
+  }
+ ],
+ "run": {
+  "started": "2026-12-17T23:20:17.432512",
+  "seconds": 3.57,
+  "tool": "template-adapt/1.0"
+ }
+}
