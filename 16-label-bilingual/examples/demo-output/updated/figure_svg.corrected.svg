@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+  <rect x="60" y="120" width="700" height="300" fill="#eaf3fb" stroke="#333333" stroke-width="1.5" />
+  <text x="100" y="180" font-family="Arial" font-size="26px" fill="#111111" data-edited="1" data-lines="尿液样本|Urine sample"><tspan x="100" dy="0" text-anchor="start">尿液样本</tspan><tspan x="100" dy="33.8" text-anchor="start">Urine sample</tspan></text>
+  <text x="100" y="230" font-family="Arial" font-size="26px" fill="#111111" data-edited="1" data-lines="浓度 (mg/mL)|Concentration (mg/mL)"><tspan x="100" dy="0" text-anchor="start">浓度 (mg/mL)</tspan><tspan x="100" dy="33.8" text-anchor="start">Concentration (mg/mL)</tspan></text>
+  <line x1="80" y1="300" x2="700" y2="260" stroke="#0072B2" stroke-width="2" />
+  <text x="100" y="360" font-family="Arial" font-size="22" fill="#111111">Fig. 2</text>
+</svg>
