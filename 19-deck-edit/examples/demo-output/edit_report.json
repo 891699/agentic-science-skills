@@ -1,0 +1,68 @@
+{
+ "deck_in": "starting_deck.pptx",
+ "deck_out": "deck.pptx",
+ "version": "v2",
+ "operations": [
+  {
+   "index": 0,
+   "op": "set_title",
+   "ok": true,
+   "detail": {
+    "slide": 2,
+    "text_len": 50
+   }
+  },
+  {
+   "index": 1,
+   "op": "set_bullets",
+   "ok": true,
+   "detail": {
+    "slide": 2,
+    "bullets": 2
+   }
+  },
+  {
+   "index": 2,
+   "op": "set_notes",
+   "ok": true,
+   "detail": {
+    "slide": 2,
+    "notes_len": 130
+   }
+  },
+  {
+   "index": 3,
+   "op": "replace_text",
+   "ok": true,
+   "detail": {
+    "hits": 1,
+    "old": "Paper presentation",
+    "new": "Group meeting notes"
+   }
+  },
+  {
+   "index": 4,
+   "op": "set_figure",
+   "ok": true,
+   "detail": {
+    "slide": 3,
+    "removed": 1,
+    "figure": "fig1.png"
+   }
+  },
+  {
+   "index": 5,
+   "op": "add_slide",
+   "ok": true,
+   "detail": {
+    "title": "Take-home: 12 nm pores give 312 mAh g-1 at 2 C"
+   }
+  }
+ ],
+ "ok": true,
+ "versions": [
+  "v0",
+  "v2"
+ ],
+ "slides": 5
+}
