@@ -1,0 +1,15 @@
+{
+  "_comment": "EXAMPLE ONLY. Every key can be omitted; the exporter falls back to defaults. Aliases are listed in references/requirements-map.md.",
+  "file_name": "figure2.tiff",
+  "format": "TIFF",
+  "size": {"width": 3.5, "height": 2.8, "unit": "in"},
+  "dpi": 300,
+  "color_mode": "RGB",
+  "compression": "LZW",
+  "font": "DejaVu Sans",
+  "embed_fonts": true,
+  "transparency": false,
+  "line_width": {"min": 0.5, "max": 2.0},
+  "max_file_size_kb": 3000,
+  "vector": false
+}
