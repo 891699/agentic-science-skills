@@ -1,0 +1,23 @@
+{
+  "_comment": "EXAMPLE ONLY. Figure to be added or replaced. Coordinates are fractions of the canvas (0-1); 'color' indexes the style palette.",
+  "figures": [
+    {
+      "name": "fig3_overview",
+      "title": "Overview of the workflow",
+      "width": 5.5,
+      "height": 3.2,
+      "nodes": [
+        {"id": "a", "label": "Sample", "x": 0.08, "y": 0.62, "w": 0.25, "h": 0.18, "color": 0},
+        {"id": "b", "label": "Measure", "x": 0.38, "y": 0.62, "w": 0.25, "h": 0.18, "color": 1},
+        {"id": "c", "label": "Analyse", "x": 0.68, "y": 0.62, "w": 0.25, "h": 0.18, "color": 2}
+      ],
+      "edges": [
+        {"from": "a", "to": "b"},
+        {"from": "b", "to": "c"}
+      ],
+      "notes": [
+        {"x": 0.05, "y": 0.05, "text": "n = 2 per group (example)"}
+      ]
+    }
+  ]
+}
