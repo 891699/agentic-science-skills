@@ -1,0 +1,73 @@
+{
+ "source": "paper.pdf",
+ "title": "Porous Carbon Electrodes for High-Rate Sodium Storage",
+ "n_pages": 2,
+ "pages": [
+  {
+   "page": 1,
+   "text": "Porous Carbon Electrodes for High-Rate Sodium Storage\nAbstract\nSodium-ion batteries need electrodes that store sodium quickly. We report a porous carbon with\na specific capacity of 312 mAh g-1 at 2 C and a capacity retention of 91% after 500 cycles.\n1. Introduction\nFast charging requires short diffusion paths. Porous carbons offer high surface area and\nopen channels, but the relationship between pore size and rate capability is not settled.\n2. Methods\nThe carbon was synthesised from a resorcinol-formaldehyde resin. Pore size was measured by\nnitrogen sorption; the mean pore size was 12 nm. Cells were tested between 0.01 and 2.0 V.\nFigure 1. Rate capability of the porous carbon electrode. Specific capacity (mAh g-1) versus C-rate.\n",
+   "width": 595.0,
+   "height": 842.0
+  },
+  {
+   "page": 2,
+   "text": "3. Results\nAt 2 C the electrode delivered 312 mAh g-1, and it retained 91% of its capacity after 500\ncycles. The capacity at 0.2 C was 418 mAh g-1.\nTable 1. Comparison of cycling stability of reported carbon anodes.\n4. Discussion\nThe 12 nm pores shorten the sodium diffusion length. The rate capability is therefore limited\nby the surface kinetics rather than by bulk diffusion.\n5. Conclusion\nPorous carbon electrodes with 12 nm pores combine fast kinetics with stable cycling.\n",
+   "width": 595.0,
+   "height": 842.0
+  }
+ ],
+ "sections": [
+  {
+   "title": "Front matter",
+   "page": 1,
+   "text": "Porous Carbon Electrodes for High-Rate Sodium Storage"
+  },
+  {
+   "title": "Abstract",
+   "page": 1,
+   "text": "Sodium-ion batteries need electrodes that store sodium quickly. We report a porous carbon with\na specific capacity of 312 mAh g-1 at 2 C and a capacity retention of 91% after 500 cycles."
+  },
+  {
+   "title": "Introduction",
+   "page": 1,
+   "text": "Fast charging requires short diffusion paths. Porous carbons offer high surface area and\nopen channels, but the relationship between pore size and rate capability is not settled."
+  },
+  {
+   "title": "Methods",
+   "page": 1,
+   "text": "The carbon was synthesised from a resorcinol-formaldehyde resin. Pore size was measured by\nnitrogen sorption; the mean pore size was 12 nm. Cells were tested between 0.01 and 2.0 V.\nFigure 1. Rate capability of the porous carbon electrode. Specific capacity (mAh g-1) versus C-rate."
+  },
+  {
+   "title": "Results",
+   "page": 2,
+   "text": "At 2 C the electrode delivered 312 mAh g-1, and it retained 91% of its capacity after 500\ncycles. The capacity at 0.2 C was 418 mAh g-1.\nTable 1. Comparison of cycling stability of reported carbon anodes."
+  },
+  {
+   "title": "Discussion",
+   "page": 2,
+   "text": "The 12 nm pores shorten the sodium diffusion length. The rate capability is therefore limited\nby the surface kinetics rather than by bulk diffusion."
+  },
+  {
+   "title": "Conclusion",
+   "page": 2,
+   "text": "Porous carbon electrodes with 12 nm pores combine fast kinetics with stable cycling."
+  }
+ ],
+ "figures": [
+  {
+   "kind": "figure",
+   "label": "Figure 1",
+   "caption": "Rate capability of the porous carbon electrode. Specific capacity (mAh g-1) versus C-rate.",
+   "page": 1
+  }
+ ],
+ "tables": [
+  {
+   "kind": "table",
+   "label": "Table 1",
+   "caption": "Comparison of cycling stability of reported carbon anodes.",
+   "page": 2
+  }
+ ],
+ "words": 198
+}
