@@ -1,0 +1,10 @@
+{
+ "case_id": "demo-labels-001",
+ "language": "bilingual",
+ "font_family": "Arial",
+ "output_contract": {
+  "image": "corrected image",
+  "label_check": "label check table"
+ },
+ "note": "EXAMPLE ONLY synthetic demo, not an official case"
+}
