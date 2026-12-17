@@ -1,0 +1,90 @@
+{
+ "chart": "box_strip",
+ "reason": "multi-group design with a categorical grouping column and numeric outcomes: show the full distribution per group, not only a summary bar",
+ "rejected": [
+  {
+   "chart": "bar with only the mean",
+   "why": "hides the spread and the sample size; a bar length is read as a ratio and a truncated axis exaggerates it"
+  },
+  {
+   "chart": "pie chart",
+   "why": "the groups are not a composition of one whole"
+  },
+  {
+   "chart": "line chart",
+   "why": "the group levels have no order"
+  }
+ ],
+ "x": "group",
+ "y": [
+  "activity",
+  "weight"
+ ],
+ "annotate": "n per group, omnibus test and p, effect size in the caption",
+ "style": {
+  "palette": [
+   "#0072B2",
+   "#E69F00",
+   "#009E73",
+   "#CC79A7",
+   "#56B4E9",
+   "#D55E00",
+   "#F0E442",
+   "#000000"
+  ],
+  "markers": [
+   "o",
+   "s",
+   "^",
+   "D",
+   "v",
+   "P",
+   "X",
+   "*"
+  ],
+  "single_column_in": 3.5,
+  "double_column_in": 7.0,
+  "min_font_pt": 7.0,
+  "base_font_pt": 8.0,
+  "tick_font_pt": 7.0,
+  "dpi": 300,
+  "formats": [
+   "png",
+   "pdf",
+   "svg"
+  ],
+  "pdf_fonttype": 42,
+  "font_stack": [
+   "DejaVu Sans",
+   "Arial",
+   "Helvetica",
+   "Noto Sans CJK SC",
+   "Noto Sans CJK JP",
+   "Source Han Sans SC",
+   "Microsoft YaHei",
+   "SimHei",
+   "WenQuanYi Micro Hei",
+   "PingFang SC",
+   "Heiti SC",
+   "Arial Unicode MS"
+  ]
+ },
+ "design": "multi-group",
+ "group": "group",
+ "target": null,
+ "outcomes": [
+  "activity",
+  "weight"
+ ],
+ "cjk_font": "Microsoft YaHei",
+ "palette": [
+  "#0072B2",
+  "#E69F00",
+  "#009E73",
+  "#CC79A7",
+  "#56B4E9",
+  "#D55E00",
+  "#F0E442",
+  "#000000"
+ ]
+}
