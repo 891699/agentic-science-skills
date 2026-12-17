@@ -1,0 +1,5 @@
+16:03:35 case_id=demo-labels-001 language=bilingual input=examples\demo-input
+16:03:35 labels=2 glossary=3 figures=['figure_png.png', 'figure_svg.svg']
+16:03:35 font=msyh.ttc
+16:03:35 raster figure_png.png: edited=2 changed=9868 outside=0
+16:03:35 svg figure_svg.svg: 2 labels edited, unchanged=True
