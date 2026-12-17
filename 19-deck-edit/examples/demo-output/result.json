@@ -1,0 +1,105 @@
+{
+ "schema": "deck-skill/result/1.0",
+ "case_id": "demo-deck-001",
+ "status": "success",
+ "output_contract": {
+  "deck": "editable pptx",
+  "evidence": "evidence map",
+  "version": "version history",
+  "render": "rendered preview"
+ },
+ "results": {
+  "deck": "deck.pptx",
+  "evidence": {
+   "file": "evidence_map.json",
+   "note": "produced by the deck skill (evidence)"
+  },
+  "version": {
+   "file": "history.json",
+   "note": "produced by the deck skill (version)"
+  },
+  "render": "render/",
+  "history": "history.json",
+  "versions": "versions/",
+  "evidence_map": "evidence_map.json",
+  "validation": "validation.json",
+  "report": "report.md",
+  "paper": "paper.json",
+  "log": "run.log"
+ },
+ "inputs": {
+  "paper": "paper.md",
+  "template": "template.pptx",
+  "starting_deck": "starting_deck.pptx",
+  "slide_plan": "slide_plan.json",
+  "edit_plan": "edit_plan.json"
+ },
+ "deck": {
+  "file": "deck.pptx",
+  "slides": 5,
+  "versions": [
+   "v0",
+   "v2"
+  ]
+ },
+ "validation": {
+  "deck": "deck.pptx",
+  "n_slides": 5,
+  "max_slides": 10,
+  "layouts_used": [
+   "Title Slide",
+   "Title and Content"
+  ],
+  "template_audit": {
+   "template": "template.pptx",
+   "masters_unchanged": true,
+   "layouts_unchanged": true,
+   "theme_unchanged": true,
+   "layout_count_template": 22,
+   "slide_size_matches": true,
+   "slide_size_in": [
+    10.0,
+    7.5
+   ],
+   "layouts_used_exist_in_template": true,
+   "theme_fonts": [
+    "Calibri"
+   ],
+   "theme_fonts_missing": [],
+   "explicit_run_fonts": []
+  },
+  "all_evidence_resolved": true,
+  "all_numbers_in_paper": true,
+  "all_notes_present": true,
+  "overflow_slides": [],
+  "render": {
+   "ok": false,
+   "renderer": null,
+   "reason": "LibreOffice not installed; PDF/PNG preview not produced"
+  },
+  "failures": [],
+  "ok": true
+ },
+ "limits": [
+  "LibreOffice not installed; PDF/PNG preview not produced"
+ ],
+ "sources": [
+  {
+   "name": "paper.md",
+   "sha256": "a4ca6e6e5237acc2ab49e7aaac7559e95cbc36d48c5b361311b804154c2d6952"
+  },
+  {
+   "name": "template.pptx",
+   "sha256": "1d84e7ef5c650d4a534896a39ab487350e600ffd82a22421d453a24bffb150fb"
+  },
+  {
+   "name": "starting_deck.pptx",
+   "sha256": "fa65249f3c0babd1b429b62e8ff48b6197ca95cbac4391f58b70839fb466d37a"
+  }
+ ],
+ "run": {
+  "started": "2026-12-17T22:54:11.625479",
+  "seconds": 1.14,
+  "tool": "deck-skill/1.0"
+ }
+}
