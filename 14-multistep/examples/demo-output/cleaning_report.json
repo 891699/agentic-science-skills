@@ -1,0 +1,19 @@
+{
+ "rows_before": 76,
+ "rows_after": 75,
+ "duplicates_removed": 1,
+ "id_columns": [
+  "sample_id"
+ ],
+ "missing_cells": 2,
+ "sentinel_cells": 0,
+ "outlier_counts_iqr": {
+  "activity": 2,
+  "weight": 1
+ },
+ "policy": {
+  "impute": false,
+  "duplicates": "removed only when an id column exists",
+  "outliers": "flagged, kept"
+ }
+}
