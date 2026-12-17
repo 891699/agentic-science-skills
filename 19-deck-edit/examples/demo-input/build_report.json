@@ -1,0 +1,35 @@
+{
+ "deck": "starting_deck.pptx",
+ "slides_built": 4,
+ "slides_planned": 4,
+ "truncated": 0,
+ "template": "template.pptx",
+ "records": [
+  {
+   "slide": 1,
+   "title": "Porous Carbon Electrodes for High-Rate Sodium Storage",
+   "subtitle": true
+  },
+  {
+   "slide": 2,
+   "title": "Gap: pore size and rate capability are not linked yet",
+   "layout": "Title and Content",
+   "bullets": 2,
+   "figure": false
+  },
+  {
+   "slide": 3,
+   "title": "Result: 312 mAh g-1 at 2 C, 91% after 500 cycles",
+   "layout": "Title and Content",
+   "bullets": 3,
+   "figure": true
+  },
+  {
+   "slide": 4,
+   "title": "Mechanism and limitations",
+   "layout": "Title and Content",
+   "bullets": 2,
+   "figure": false
+  }
+ ]
+}
