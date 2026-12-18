@@ -10,7 +10,13 @@ required / measured / pass 与 all_pass，并如实说明做不到的项目。
 
 ## 好作品
 
-**入口**（平台约定的调用方式）：
+**入口**：
+
+```bash
+python3 /skills/weekly-skill/scripts/run_case.py --input /input --out /app/output
+```
+
+（自动发现要求 JSON 与 `make_figure` 脚本后调用导出器；也支持题面约定的直接调用：）
 
 ```bash
 python3 /skills/weekly-skill/scripts/export_artwork.py <requirements.json> <plot_script.py> <output_dir>
@@ -21,25 +27,25 @@ python3 /skills/weekly-skill/scripts/export_artwork.py <requirements.json> <plot
 
 **流程**：
 
-1. **读取要求**：`file_name`、`format`（TIFF/PDF/EPS）、物理尺寸（in/mm/cm 或 `{width,height,unit}`）、
+1. **自动发现**：`run_case.py` 在 /input 中识别要求 JSON（含包装）与定义 `make_figure` 的脚本，再调用导出器；
+2. **读取要求**：`file_name`、`format`（TIFF/PDF/EPS）、物理尺寸（in/mm/cm 或 `{width,height,unit}`）、
    `dpi`、`color_mode`、`compression`、`font`、`embed_fonts`、`transparency`、`line_width`
    （数值或 `{min,max}`）、`max_file_size_kb`/`max_file_size`、`vector`、`bit_depth`；
    兼容常见别名与单位后缀（"300 dpi"、"2 MB"）。
-2. **导出前准备**：按物理尺寸 `set_size_inches` 并 `tight_layout`（防止文字被裁）；对每个
+3. **导出前准备**：按物理尺寸 `set_size_inches` 并 `tight_layout`（防止文字被裁）；对每个
    文本施加要求的字体并检查缺字；按 min/max 夹取或设置线宽；灰度要求时转换文字/线/色块颜色；
    用 tight bbox 对比页面判断是否真的裁切。
-3. **导出**：TIFF 经 Pillow 控制模式（RGB/RGBA/L/LA/CMYK）、压缩（LZW/Deflate/PackBits/JPEG/
+4. **导出**：TIFF 经 Pillow 控制模式（RGB/RGBA/L/LA/CMYK）、压缩（LZW/Deflate/PackBits/JPEG/
    None）与 dpi；PDF 用 `pdf.fonttype=42` 嵌入 TrueType，可透明背景；EPS 用 `ps.fonttype=42`
    （EPS 无 alpha，透明会被压平并如实说明）。
-4. **预检（全部实测）**：
+5. **预检（全部实测）**：
    - TIFF：用 Pillow 读回——像素、dpi、物理尺寸、模式、压缩、alpha；
    - PDF：读文件——`%PDF` 头、页数、MediaBox（pt）、`/BaseFont` 字体、`/FontFile*` 是否嵌入、
      颜色空间 token、图像 XObject 数、**页面背景路径后的算符是 `f`（不透明）还是 `n`（透明）**、
      解压内容流数 `BT` 文本块；
    - EPS：读 PostScript——`%%BoundingBox`、字体、`setrgbcolor`/`setgray`、透明算符。
-5. **输出**：`preflight.json`（`checks` 列表 + `items` 字典，逐项 `required/measured/pass`，
-   `all_pass`，`measurements` 原始实测值，`notes`，`tools`）、`result.json`（`case_id`、
-   `output_contract` 字段映射、文件列表、预检摘要、限制）、命令行一行 JSON 摘要。
+5. **输出**：`preflight.json`（`checks` 列表 + `items` 字典，逐项 `required/measured/pass`；每项同时平铺在顶层同名键，并提供 `size`/`dpi`/`font`/`line_width`/`max_file_size` 别名；
+   `all_pass`，`measurements` 原始实测值，`notes`，`tools`）、`result.json`（`case_id`、`output_contract` 字段映射及顶层同名字段、文件列表、预检摘要、限制）、命令行一行 JSON 摘要。
 
 **如实报告规则**：矢量 PDF/EPS 没有固定 dpi——报告写"vector (dpi not applicable)"，只有在
 未嵌入位图时才通过；请求的字体缺失 → `font_installed` 失败并记入 limits（即使已用回退字体完成
