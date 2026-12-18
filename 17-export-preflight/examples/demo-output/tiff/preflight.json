@@ -227,6 +227,128 @@
    "required": "<= 3072000 bytes",
    "measured": 91904,
    "pass": true
+  },
+  "size": {
+   "required": "3.500 x 2.800",
+   "measured": "3.5 x 2.8",
+   "pass": true
+  },
+  "physical_size": {
+   "required": "3.500 x 2.800",
+   "measured": "3.5 x 2.8",
+   "pass": true
+  },
+  "dimensions": {
+   "required": "3.500 x 2.800",
+   "measured": "3.5 x 2.8",
+   "pass": true
+  },
+  "resolution": {
+   "required": 300,
+   "measured": [
+    "300.0",
+    "300.0"
+   ],
+   "pass": true
+  },
+  "dpi": {
+   "required": 300,
+   "measured": [
+    "300.0",
+    "300.0"
+   ],
+   "pass": true
+  },
+  "ppi": {
+   "required": 300,
+   "measured": [
+    "300.0",
+    "300.0"
+   ],
+   "pass": true
+  },
+  "color": {
+   "required": "rgb",
+   "measured": "RGB",
+   "pass": true
+  },
+  "colour": {
+   "required": "rgb",
+   "measured": "RGB",
+   "pass": true
+  },
+  "colorspace": {
+   "required": "rgb",
+   "measured": "RGB",
+   "pass": true
+  },
+  "color_space": {
+   "required": "rgb",
+   "measured": "RGB",
+   "pass": true
+  },
+  "font": {
+   "required": [
+    "DejaVu Sans"
+   ],
+   "measured": "raster (glyphs baked into pixels)",
+   "pass": null
+  },
+  "fonts": {
+   "required": [
+    "DejaVu Sans"
+   ],
+   "measured": "raster (glyphs baked into pixels)",
+   "pass": null
+  },
+  "font_embed": {
+   "required": true,
+   "measured": false,
+   "pass": null
+  },
+  "embed_fonts": {
+   "required": true,
+   "measured": false,
+   "pass": null
+  },
+  "line_width": {
+   "required": {
+    "min": 0.5,
+    "max": 2.0,
+    "value": null
+   },
+   "measured": {
+    "min": 0.5,
+    "max": 2.0
+   },
+   "pass": true
+  },
+  "linewidth": {
+   "required": {
+    "min": 0.5,
+    "max": 2.0,
+    "value": null
+   },
+   "measured": {
+    "min": 0.5,
+    "max": 2.0
+   },
+   "pass": true
+  },
+  "max_file_size": {
+   "required": "<= 3072000 bytes",
+   "measured": 91904,
+   "pass": true
+  },
+  "file_size_limit": {
+   "required": "<= 3072000 bytes",
+   "measured": 91904,
+   "pass": true
+  },
+  "max_size": {
+   "required": "<= 3072000 bytes",
+   "measured": 91904,
+   "pass": true
   }
  },
  "all_pass": true,
@@ -251,7 +373,7 @@
  },
  "schema": "preflight/1.0",
  "file": "figure2.tiff",
- "generated_at": "2026-12-17T21:52:41.572310",
+ "generated_at": "2026-12-18T20:46:36.435140",
  "requirements_file": "requirements_tiff.json",
  "plot_script": "make_figure.py",
  "notes": [
@@ -282,5 +404,225 @@
    "max": 2.0
   },
   "max_file_size_kb": 3000
+ },
+ "file_name": {
+  "required": "figure2.tiff",
+  "measured": "figure2.tiff",
+  "pass": true
+ },
+ "file_exists": {
+  "required": true,
+  "measured": true,
+  "pass": true
+ },
+ "format": {
+  "required": "TIFF",
+  "measured": "TIFF",
+  "pass": true
+ },
+ "file_readable": {
+  "required": true,
+  "measured": true,
+  "pass": true
+ },
+ "physical_size_in": {
+  "required": "3.500 x 2.800",
+  "measured": "3.5 x 2.8",
+  "pass": true
+ },
+ "resolution_dpi": {
+  "required": 300,
+  "measured": [
+   "300.0",
+   "300.0"
+  ],
+  "pass": true
+ },
+ "color_mode": {
+  "required": "rgb",
+  "measured": "RGB",
+  "pass": true
+ },
+ "compression": {
+  "required": "lzw",
+  "measured": "tiff_lzw",
+  "pass": true
+ },
+ "transparency": {
+  "required": false,
+  "measured": false,
+  "pass": true
+ },
+ "font_installed": {
+  "required": [
+   "DejaVu Sans"
+  ],
+  "measured": "DejaVu Sans",
+  "pass": true
+ },
+ "font_family": {
+  "required": [
+   "DejaVu Sans"
+  ],
+  "measured": "raster (glyphs baked into pixels)",
+  "pass": null
+ },
+ "font_embedded": {
+  "required": true,
+  "measured": false,
+  "pass": null
+ },
+ "line_width_pt": {
+  "required": {
+   "min": 0.5,
+   "max": 2.0,
+   "value": null
+  },
+  "measured": {
+   "min": 0.5,
+   "max": 2.0
+  },
+  "pass": true
+ },
+ "content_complete": {
+  "required": "no clipping, no missing glyphs",
+  "measured": {
+   "clipped": false,
+   "overshoot_in": {
+    "left": 0.0,
+    "bottom": 0.0,
+    "right": 0.0,
+    "top": 0.0
+   },
+   "missing_glyphs": []
+  },
+  "pass": true
+ },
+ "file_size": {
+  "required": "<= 3072000 bytes",
+  "measured": 91904,
+  "pass": true
+ },
+ "size": {
+  "required": "3.500 x 2.800",
+  "measured": "3.5 x 2.8",
+  "pass": true
+ },
+ "physical_size": {
+  "required": "3.500 x 2.800",
+  "measured": "3.5 x 2.8",
+  "pass": true
+ },
+ "dimensions": {
+  "required": "3.500 x 2.800",
+  "measured": "3.5 x 2.8",
+  "pass": true
+ },
+ "resolution": {
+  "required": 300,
+  "measured": [
+   "300.0",
+   "300.0"
+  ],
+  "pass": true
+ },
+ "dpi": {
+  "required": 300,
+  "measured": [
+   "300.0",
+   "300.0"
+  ],
+  "pass": true
+ },
+ "ppi": {
+  "required": 300,
+  "measured": [
+   "300.0",
+   "300.0"
+  ],
+  "pass": true
+ },
+ "color": {
+  "required": "rgb",
+  "measured": "RGB",
+  "pass": true
+ },
+ "colour": {
+  "required": "rgb",
+  "measured": "RGB",
+  "pass": true
+ },
+ "colorspace": {
+  "required": "rgb",
+  "measured": "RGB",
+  "pass": true
+ },
+ "color_space": {
+  "required": "rgb",
+  "measured": "RGB",
+  "pass": true
+ },
+ "font": {
+  "required": [
+   "DejaVu Sans"
+  ],
+  "measured": "raster (glyphs baked into pixels)",
+  "pass": null
+ },
+ "fonts": {
+  "required": [
+   "DejaVu Sans"
+  ],
+  "measured": "raster (glyphs baked into pixels)",
+  "pass": null
+ },
+ "font_embed": {
+  "required": true,
+  "measured": false,
+  "pass": null
+ },
+ "embed_fonts": {
+  "required": true,
+  "measured": false,
+  "pass": null
+ },
+ "line_width": {
+  "required": {
+   "min": 0.5,
+   "max": 2.0,
+   "value": null
+  },
+  "measured": {
+   "min": 0.5,
+   "max": 2.0
+  },
+  "pass": true
+ },
+ "linewidth": {
+  "required": {
+   "min": 0.5,
+   "max": 2.0,
+   "value": null
+  },
+  "measured": {
+   "min": 0.5,
+   "max": 2.0
+  },
+  "pass": true
+ },
+ "max_file_size": {
+  "required": "<= 3072000 bytes",
+  "measured": 91904,
+  "pass": true
+ },
+ "file_size_limit": {
+  "required": "<= 3072000 bytes",
+  "measured": 91904,
+  "pass": true
+ },
+ "max_size": {
+  "required": "<= 3072000 bytes",
+  "measured": 91904,
+  "pass": true
  }
 }
