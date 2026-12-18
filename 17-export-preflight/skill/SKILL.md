@@ -5,6 +5,20 @@ description: Export a matplotlib figure to TIFF, PDF or EPS exactly to a require
 
 # Export and file check
 
+**Preferred entry point (auto-discovery):**
+
+```bash
+python3 /skills/weekly-skill/scripts/run_case.py --input /input --out /app/output
+```
+
+`run_case.py` finds the requirements JSON and the plot script in `--input` (the `*.json` with
+export keys such as `file_name`/`format`/`dpi`/`size` — a `{"requirements": {...}}` wrapper is
+unwrapped too — and the `*.py` defining `make_figure`), calls `export_artwork.py` with the
+three arguments below, and makes sure `result.json` carries `case_id` and every
+`output_contract` field.
+
+**Direct call (as specified in the task):**
+
 `export_artwork.py` is the entry point the platform calls:
 
 ```bash
@@ -73,9 +87,18 @@ writes `preflight.json` (per item: `required`, `measured`, `pass`; overall `all_
 | file | content |
 |---|---|
 | `<file_name>` | the exported figure (TIFF/PDF/EPS) |
-| `preflight.json` | checks / items with required, measured, pass; `all_pass`; raw measurements; tools; notes |
+| `preflight.json` | `checks` (list) and `items` (dict) with required, measured, pass — each item is **also at the top level** under its name (plus aliases `size`, `dpi`, `font`, `line_width`, `max_file_size`); `all_pass`; raw `measurements`; tools; notes; echoed requirements |
 | `result.json` | `case_id`, `status`, `results` (contract fields), files, preflight summary, requirement echo, limits |
 | stdout | one-line JSON summary `{status, exported, all_pass, checks, failed, limits}` |
+
+## Requirement keys read
+
+`file_name`, `format` (TIFF/PDF/EPS), `size`/`width`/`height` (+ `unit` or `width_mm`),
+`dpi`/`resolution`, `color_mode`, `compression`, `font`/`fonts`, `embed_fonts`,
+`transparency`, `line_width` (number or `{min,max}`), `max_file_size_kb`/`max_file_size_mb`/
+`max_file_size`, `vector`, `bit_depth`, `background`. Aliases and nested
+`{"requirements": {...}}` wrappers are accepted; unknown keys stay in the echoed
+`raw_requirements` so nothing is silently dropped.
 
 ## Failure handling
 
