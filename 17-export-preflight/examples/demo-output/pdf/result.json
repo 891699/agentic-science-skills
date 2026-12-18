@@ -11,7 +11,7 @@
   },
   {
    "name": "preflight.json",
-   "bytes": 5560
+   "bytes": 10927
   }
  ],
  "preflight": {
@@ -44,8 +44,10 @@
   "preflight values are measured from the written file; no external application was launched to verify compatibility"
  ],
  "run": {
-  "started": "2026-12-17T21:52:42.245594",
-  "seconds": 0.36,
+  "started": "2026-12-18T20:46:37.099763",
+  "seconds": 0.48,
   "tool": "export-artwork/1.0"
- }
+ },
+ "preflight_file": "preflight.json",
+ "all_pass": true
 }
