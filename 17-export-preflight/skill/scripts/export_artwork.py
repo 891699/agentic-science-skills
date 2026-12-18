@@ -225,7 +225,18 @@ def parse_limit_bytes(req: dict) -> int | None:
     return int(amount)
 
 
+WRAPPERS = ("requirements", "requirement", "spec", "specification", "config", "export",
+            "artwork", "params", "settings")
+
+
 def parse_requirements(req: dict) -> dict:
+    raw_original = req
+    if isinstance(req, dict):
+        for wrapper in WRAPPERS:
+            inner = req.get(wrapper)
+            if isinstance(inner, dict):
+                req = {**req, **inner}
+                break
     file_name = _first(req, "file_name", "filename", "output_file", "output_name", "name")
     fmt = normalise_format(_first(req, "format", "file_format", "output_format", "type"))
     if not fmt and file_name:
@@ -246,7 +257,7 @@ def parse_requirements(req: dict) -> dict:
         "line_width": parse_line_width(req), "max_bytes": parse_limit_bytes(req),
         "vector": parse_bool(vector), "background": background,
         "bit_depth": int(bit_depth) if isinstance(bit_depth, (int, float)) else None,
-        "raw": req,
+        "raw": raw_original,
     }
 
 
@@ -722,11 +733,25 @@ def run_preflight(path: Path, req: dict, fmt: str, fig_info: dict, dpi_used: int
 
     all_items = [item for item in checks if item["pass"] is not None]
     all_pass = all(item["pass"] for item in all_items) if all_items else False
-    return {"checks": checks, "items": {item["item"]: {"required": item["required"],
-                                                       "measured": item["measured"],
-                                                       "pass": item["pass"]}
-                                        for item in checks},
-            "all_pass": all_pass, "measurements": measured}
+    items = {item["item"]: {"required": item["required"], "measured": item["measured"],
+                            "pass": item["pass"]} for item in checks}
+    aliases = {
+        "size": "physical_size_in", "physical_size": "physical_size_in",
+        "dimensions": "physical_size_in", "resolution": "resolution_dpi",
+        "dpi": "resolution_dpi", "ppi": "resolution_dpi", "color": "color_mode",
+        "colour": "color_mode", "colorspace": "color_mode",
+        "color_space": "color_mode", "font": "font_family",
+        "font_family": "font_family", "fonts": "font_family",
+        "font_embed": "font_embedded", "embed_fonts": "font_embedded",
+        "line_width": "line_width_pt", "linewidth": "line_width_pt",
+        "max_file_size": "file_size", "file_size_limit": "file_size",
+        "vector": "vector_content", "max_size": "file_size",
+    }
+    for alias, target in aliases.items():
+        if target in items and alias not in items:
+            items[alias] = dict(items[target])
+    return {"checks": checks, "items": items, "all_pass": all_pass,
+            "measurements": measured}
 
 
 # --------------------------------------------------------------------------- main
@@ -852,6 +877,10 @@ def _has(name: str) -> bool:
 
 def finish(args, req, case, case_id, target, preflight, payload, limits, notes, started) -> int:
     out_dir: Path = args.output_dir
+    # each item also appears at the top level: {"format": {"required", "measured", "pass"}, ...}
+    for name, entry in (preflight.get("items") or {}).items():
+        if isinstance(entry, dict):
+            preflight.setdefault(name, entry)
     (out_dir / "preflight.json").write_text(
         json.dumps(preflight, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     contract = case.get("output_contract") or {}
@@ -897,6 +926,11 @@ def finish(args, req, case, case_id, target, preflight, payload, limits, notes, 
                 "seconds": round((dt.datetime.now() - started).total_seconds(), 2),
                 "tool": "export-artwork/1.0"},
     }
+    for field, mapping in results.items():
+        if isinstance(mapping, dict) and "file" in mapping and field not in result:
+            result[field] = mapping["file"]
+    result.setdefault("preflight_file", "preflight.json")
+    result["all_pass"] = preflight.get("all_pass")
     (out_dir / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=1,
                                                     default=str), encoding="utf-8")
     summary = {"status": status, "exported": preflight.get("file"), "all_pass":
