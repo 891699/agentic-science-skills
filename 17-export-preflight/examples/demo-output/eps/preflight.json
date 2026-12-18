@@ -213,6 +213,108 @@
    "required": null,
    "measured": 33881,
    "pass": null
+  },
+  "size": {
+   "required": "3.500 x 2.800",
+   "measured": "3.5 x 2.806",
+   "pass": true
+  },
+  "physical_size": {
+   "required": "3.500 x 2.800",
+   "measured": "3.5 x 2.806",
+   "pass": true
+  },
+  "dimensions": {
+   "required": "3.500 x 2.800",
+   "measured": "3.5 x 2.806",
+   "pass": true
+  },
+  "resolution": {
+   "required": 300,
+   "measured": "vector (dpi not applicable)",
+   "pass": null
+  },
+  "dpi": {
+   "required": 300,
+   "measured": "vector (dpi not applicable)",
+   "pass": null
+  },
+  "ppi": {
+   "required": 300,
+   "measured": "vector (dpi not applicable)",
+   "pass": null
+  },
+  "font": {
+   "required": [
+    "DejaVu Sans"
+   ],
+   "measured": [
+    "DejaVuSans-0"
+   ],
+   "pass": true
+  },
+  "fonts": {
+   "required": [
+    "DejaVu Sans"
+   ],
+   "measured": [
+    "DejaVuSans-0"
+   ],
+   "pass": true
+  },
+  "font_embed": {
+   "required": true,
+   "measured": true,
+   "pass": true
+  },
+  "embed_fonts": {
+   "required": true,
+   "measured": true,
+   "pass": true
+  },
+  "line_width": {
+   "required": {
+    "min": 0.5,
+    "max": 2.0,
+    "value": null
+   },
+   "measured": {
+    "min": 0.5,
+    "max": 2.0
+   },
+   "pass": true
+  },
+  "linewidth": {
+   "required": {
+    "min": 0.5,
+    "max": 2.0,
+    "value": null
+   },
+   "measured": {
+    "min": 0.5,
+    "max": 2.0
+   },
+   "pass": true
+  },
+  "max_file_size": {
+   "required": null,
+   "measured": 33881,
+   "pass": null
+  },
+  "file_size_limit": {
+   "required": null,
+   "measured": 33881,
+   "pass": null
+  },
+  "vector": {
+   "required": true,
+   "measured": "vector ops present=True, raster images=0",
+   "pass": true
+  },
+  "max_size": {
+   "required": null,
+   "measured": 33881,
+   "pass": null
   }
  },
  "all_pass": true,
@@ -235,7 +337,7 @@
  },
  "schema": "preflight/1.0",
  "file": "figure2.eps",
- "generated_at": "2026-12-17T21:52:44.028248",
+ "generated_at": "2026-12-18T20:46:39.036998",
  "requirements_file": "requirements_eps.json",
  "plot_script": "make_figure.py",
  "notes": [
@@ -265,5 +367,199 @@
    "min": 0.5,
    "max": 2.0
   }
+ },
+ "file_name": {
+  "required": "figure2.eps",
+  "measured": "figure2.eps",
+  "pass": true
+ },
+ "file_exists": {
+  "required": true,
+  "measured": true,
+  "pass": true
+ },
+ "format": {
+  "required": "EPS",
+  "measured": "EPS",
+  "pass": true
+ },
+ "file_readable": {
+  "required": true,
+  "measured": true,
+  "pass": true
+ },
+ "physical_size_in": {
+  "required": "3.500 x 2.800",
+  "measured": "3.5 x 2.806",
+  "pass": true
+ },
+ "resolution_dpi": {
+  "required": 300,
+  "measured": "vector (dpi not applicable)",
+  "pass": null
+ },
+ "transparency": {
+  "required": false,
+  "measured": false,
+  "pass": true
+ },
+ "font_installed": {
+  "required": [
+   "DejaVu Sans"
+  ],
+  "measured": "DejaVu Sans",
+  "pass": true
+ },
+ "font_family": {
+  "required": [
+   "DejaVu Sans"
+  ],
+  "measured": [
+   "DejaVuSans-0"
+  ],
+  "pass": true
+ },
+ "font_embedded": {
+  "required": true,
+  "measured": true,
+  "pass": true
+ },
+ "vector_content": {
+  "required": true,
+  "measured": "vector ops present=True, raster images=0",
+  "pass": true
+ },
+ "line_width_pt": {
+  "required": {
+   "min": 0.5,
+   "max": 2.0,
+   "value": null
+  },
+  "measured": {
+   "min": 0.5,
+   "max": 2.0
+  },
+  "pass": true
+ },
+ "content_complete": {
+  "required": "no clipping, no missing glyphs",
+  "measured": {
+   "clipped": false,
+   "overshoot_in": {
+    "left": 0.0,
+    "bottom": 0.0,
+    "right": 0.0,
+    "top": 0.0
+   },
+   "missing_glyphs": []
+  },
+  "pass": true
+ },
+ "file_size": {
+  "required": null,
+  "measured": 33881,
+  "pass": null
+ },
+ "size": {
+  "required": "3.500 x 2.800",
+  "measured": "3.5 x 2.806",
+  "pass": true
+ },
+ "physical_size": {
+  "required": "3.500 x 2.800",
+  "measured": "3.5 x 2.806",
+  "pass": true
+ },
+ "dimensions": {
+  "required": "3.500 x 2.800",
+  "measured": "3.5 x 2.806",
+  "pass": true
+ },
+ "resolution": {
+  "required": 300,
+  "measured": "vector (dpi not applicable)",
+  "pass": null
+ },
+ "dpi": {
+  "required": 300,
+  "measured": "vector (dpi not applicable)",
+  "pass": null
+ },
+ "ppi": {
+  "required": 300,
+  "measured": "vector (dpi not applicable)",
+  "pass": null
+ },
+ "font": {
+  "required": [
+   "DejaVu Sans"
+  ],
+  "measured": [
+   "DejaVuSans-0"
+  ],
+  "pass": true
+ },
+ "fonts": {
+  "required": [
+   "DejaVu Sans"
+  ],
+  "measured": [
+   "DejaVuSans-0"
+  ],
+  "pass": true
+ },
+ "font_embed": {
+  "required": true,
+  "measured": true,
+  "pass": true
+ },
+ "embed_fonts": {
+  "required": true,
+  "measured": true,
+  "pass": true
+ },
+ "line_width": {
+  "required": {
+   "min": 0.5,
+   "max": 2.0,
+   "value": null
+  },
+  "measured": {
+   "min": 0.5,
+   "max": 2.0
+  },
+  "pass": true
+ },
+ "linewidth": {
+  "required": {
+   "min": 0.5,
+   "max": 2.0,
+   "value": null
+  },
+  "measured": {
+   "min": 0.5,
+   "max": 2.0
+  },
+  "pass": true
+ },
+ "max_file_size": {
+  "required": null,
+  "measured": 33881,
+  "pass": null
+ },
+ "file_size_limit": {
+  "required": null,
+  "measured": 33881,
+  "pass": null
+ },
+ "vector": {
+  "required": true,
+  "measured": "vector ops present=True, raster images=0",
+  "pass": true
+ },
+ "max_size": {
+  "required": null,
+  "measured": 33881,
+  "pass": null
  }
 }
