@@ -1,0 +1,18 @@
+{
+ "source": "paper.pdf",
+ "figures": [
+  {
+   "label": "Figure 1",
+   "page": 1,
+   "path": "figures/figure_1.png",
+   "method": "image_bbox",
+   "bbox": [
+    68.0,
+    342.4,
+    527.0,
+    637.6
+   ]
+  }
+ ],
+ "extracted": 1
+}
