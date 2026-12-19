@@ -101,18 +101,23 @@ def main(argv: list[str] | None = None) -> int:
     paper_path = None
     template_path = args.template
     plan_path = args.plan
+    paper_candidates = []
     for path in sorted(input_dir.rglob("*")):
         if not path.is_file():
             continue
         suffix = path.suffix.lower()
-        if suffix in PAPER_EXT and paper_path is None and "task" not in path.name.lower() and \
+        if suffix in PAPER_EXT and "task" not in path.name.lower() and \
                 "case" != path.stem.lower():
-            paper_path = path
+            paper_candidates.append(path)
         if suffix == ".pptx" and template_path is None:
             template_path = path
         if suffix == ".json" and path.name in ("slide_plan.json", "deck_plan.json") and \
                 plan_path is None:
             plan_path = path
+    priority = {".pdf": 0, ".docx": 1, ".doc": 1, ".md": 2, ".txt": 3}
+    if paper_candidates:
+        paper_candidates.sort(key=lambda item: priority.get(item.suffix.lower(), 9))
+        paper_path = paper_candidates[0]
     limits: list[str] = []
     results: dict = {"inputs": {"paper": paper_path.name if paper_path else None,
                                 "template": template_path.name if template_path else None,
@@ -133,6 +138,18 @@ def main(argv: list[str] | None = None) -> int:
     paper = {}
     if paper_json.exists():
         paper = json.loads(paper_json.read_text(encoding="utf-8"))
+        run_script("extract_figures.py", [str(paper_path), str(out_dir)], log)
+    auto_plan = False
+    if paper_json.exists() and plan_path is None:
+        # no plan in the input: draft one from the paper itself, then build and verify
+        code = run_script("make_plan.py", [str(paper_json), str(out_dir)], log)
+        candidate = out_dir / "slide_plan.auto.json"
+        if code == 0 and candidate.exists():
+            plan_path = candidate
+            auto_plan = True
+            limits.append("no slide_plan.json in the input: an auto-drafted plan "
+                          "(slide_plan.auto.json) from the paper's own sentences was used; "
+                          "review claims before presenting")
     sources = [{"name": paper_path.name, "sha256": sha256_of(paper_path)}]
     if template_path:
         sources.append({"name": template_path.name, "sha256": sha256_of(template_path)})
@@ -189,8 +206,9 @@ def main(argv: list[str] | None = None) -> int:
         }
         (out_dir / "slide_plan.template.json").write_text(
             json.dumps(template_plan, ensure_ascii=False, indent=1), encoding="utf-8")
-        limits.append("slide_plan.json not found: extraction and a fillable "
-                      "slide_plan.template.json were written; build/verify did not run")
+        limits.append("no slide_plan.json and the auto plan could not be drafted: "
+                      "extraction and a fillable slide_plan.template.json were written; "
+                      "build/verify did not run")
 
     (out_dir / "run.log").write_text("\n".join(log) + "\n", encoding="utf-8")
     contract = case.get("output_contract") or {}
@@ -198,6 +216,8 @@ def main(argv: list[str] | None = None) -> int:
         [str(item) for item in contract] if isinstance(contract, list) else [])
     mapped = map_contract(fields) if fields else {}
     mapped.update({"paper": "paper.json", "paper_md": "paper.md",
+                   "figures": "figures.json", "figures_dir": "figures/",
+                   "plan": Path(plan_path).name if plan_path else None,
                    "deck": deck_name or "slide_plan.template.json",
                    "evidence_map": evidence_map or None, "validation": "validation.json",
                    "notes": "speaker_notes.md", "render": "render/", "log": "run.log"})
@@ -209,6 +229,8 @@ def main(argv: list[str] | None = None) -> int:
                         "sections": [s.get("title") for s in paper.get("sections") or []][:12],
                         "figures": [f.get("label") for f in paper.get("figures") or []][:12],
                         "tables": [t.get("label") for t in paper.get("tables") or []][:12]},
+              "plan": {"file": Path(plan_path).name if plan_path else None,
+                       "auto": auto_plan},
               "deck": {"file": deck_name, "slides_built": rendered and validation.get("n_slides")
                        if validation else None},
               "validation": validation, "limits": limits, "sources": sources,
