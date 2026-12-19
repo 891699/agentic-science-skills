@@ -51,4 +51,25 @@
 
 ## 6. 自检
 
-- 结论: **pass**（3 项检查）
+- 结论: **pass**（11 项检查）
+
+## 图表
+
+- `figures/fig1_score.png`（同时有 .pdf/.svg）：**按 group 分组的 score 分布**（单位 mg/L）。箱体为四分位距（Q1–Q3），中位线为中位数，须为 1.5×IQR，点表示每个观测（均匀抖动以免重叠）；Control n=28，HighDose n=28，LowDose n=29。ANOVA，p < 0.0001，Holm 校正后 p = 0.0001，η² = 0.208。数据来源：measurements.csv。
+- `figures/fig2_age.png`（同时有 .pdf/.svg）：**按 group 分组的 age 分布**（单位 years）。箱体为四分位距（Q1–Q3），中位线为中位数，须为 1.5×IQR，点表示每个观测（均匀抖动以免重叠）；Control n=30，HighDose n=30，LowDose n=30。ANOVA，p = 0.6468，Holm 校正后 p = 0.6468，η² = 0.010。数据来源：measurements.csv。
+
+- 选型：**box_strip** — multi-group design with a categorical grouping column and numeric outcomes: show the full distribution per group, not only a summary bar
+  - 未采用 bar with only the mean：hides the spread and the sample size; a bar length is read as a ratio and a truncated axis exaggerates it
+  - 未采用 pie chart：the groups are not a composition of one whole
+  - 未采用 line chart：the group levels have no order
+
+## 异常值敏感性分析
+
+- score：剔除 IQR 标记的 1 个观测后，ANOVA p 从 6.955e-05 变为 8.175e-14；结论一致。
+- age：剔除 IQR 标记的 3 个观测后，ANOVA p 从 0.6468 变为 0.5453；结论一致。
+
+## 缺失分析
+
+- 各列缺失：score 5/90 (5.6%)
+- score 按组缺失率：Control 2/30，HighDose 2/30，LowDose 1/30；组间缺失率检验 chi-square p = 0.8092
+- age 按组缺失率：Control 0/30，HighDose 0/30，LowDose 0/30
