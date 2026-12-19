@@ -1,0 +1,76 @@
+{
+ "overall": {
+  "sample_id": {
+   "n": 90,
+   "missing": 0,
+   "rate": 0.0
+  },
+  "group": {
+   "n": 90,
+   "missing": 0,
+   "rate": 0.0
+  },
+  "score": {
+   "n": 90,
+   "missing": 5,
+   "rate": 0.0556
+  },
+  "age": {
+   "n": 90,
+   "missing": 0,
+   "rate": 0.0
+  },
+  "sex": {
+   "n": 90,
+   "missing": 0,
+   "rate": 0.0
+  }
+ },
+ "by_group": {
+  "score": {
+   "levels": {
+    "Control": {
+     "n": 30,
+     "missing": 2,
+     "rate": 0.0667
+    },
+    "HighDose": {
+     "n": 30,
+     "missing": 2,
+     "rate": 0.0667
+    },
+    "LowDose": {
+     "n": 30,
+     "missing": 1,
+     "rate": 0.0333
+    }
+   },
+   "missingness_test": {
+    "method": "chi-square",
+    "statistic": 0.4235294117647059,
+    "p": 0.8091550645964642,
+    "note": "missing indicator × group; chi-square (Fisher if 2x2 and expected counts are small would be used instead)"
+   }
+  },
+  "age": {
+   "levels": {
+    "Control": {
+     "n": 30,
+     "missing": 0,
+     "rate": 0.0
+    },
+    "HighDose": {
+     "n": 30,
+     "missing": 0,
+     "rate": 0.0
+    },
+    "LowDose": {
+     "n": 30,
+     "missing": 0,
+     "rate": 0.0
+    }
+   },
+   "missingness_test": null
+  }
+ }
+}
