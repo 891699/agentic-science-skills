@@ -16,6 +16,9 @@
   "render": "render/",
   "paper": "paper.json",
   "paper_md": "paper.md",
+  "figures": "figures.json",
+  "figures_dir": "figures/",
+  "plan": "slide_plan.json",
   "evidence_map": "evidence_map.json",
   "validation": "validation.json",
   "notes": "speaker_notes.md",
@@ -39,6 +42,10 @@
   "tables": [
    "Table 1"
   ]
+ },
+ "plan": {
+  "file": "slide_plan.json",
+  "auto": false
  },
  "deck": {
   "file": "deck.pptx",
@@ -69,7 +76,7 @@
  "sources": [
   {
    "name": "paper.pdf",
-   "sha256": "96e639b97e6f0d09f1fbfbbba784d7c5f72aabfa0e0ebb956051d5578f3adebd"
+   "sha256": "574bc996716fd466d790b409af8ddcf3814b80ed09e41be5ba1461218c8573ec"
   },
   {
    "name": "template.pptx",
@@ -77,8 +84,8 @@
   }
  ],
  "run": {
-  "started": "2026-12-17T22:29:01.084682",
-  "seconds": 2.81,
+  "started": "2026-12-19T16:01:40.277971",
+  "seconds": 4.22,
   "tool": "paper2ppt/1.0"
  }
 }
