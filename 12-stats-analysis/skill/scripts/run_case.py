@@ -25,8 +25,10 @@ sys.path.insert(0, str(HERE))
 
 import analysis as an  # noqa: E402
 import dataio  # noqa: E402
+import figures as figmod  # noqa: E402
 import interpret  # noqa: E402
 import report as rp  # noqa: E402
+import sensitivity  # noqa: E402
 import sidefiles  # noqa: E402
 import statcore as sc  # noqa: E402
 
@@ -249,6 +251,20 @@ def main(argv: list[str] | None = None) -> int:
                                              if k in table["columns"]}}
     interpretation = interpret.interpretation_block(result)
     result["interpretation"] = interpretation
+    # extra evidence: outlier sensitivity and missingness (both reported, never silently applied)
+    try:
+        sens_result = sensitivity.outlier_sensitivity(result, table, types, profile_info,
+                                                      dictionary, rules, task_text)
+    except Exception as error:  # noqa: BLE001
+        log(f"sensitivity analysis failed: {error}")
+        sens_result = {"performed": False, "error": str(error)[:200], "outcomes": []}
+    try:
+        miss_result = sensitivity.missingness(result, table, types, profile_info)
+    except Exception as error:  # noqa: BLE001
+        log(f"missingness analysis failed: {error}")
+        miss_result = {"error": str(error)[:200], "overall": {}, "by_group": {}}
+    result["sensitivity"] = sens_result
+    result["missingness"] = miss_result
     result["limits"] = []
     if result.get("plan", {}).get("design") == "descriptive":
         result["limits"].append("无法从字段中识别分组或目标变量，仅输出描述统计与相关。")
@@ -269,7 +285,30 @@ def main(argv: list[str] | None = None) -> int:
     }
     result["sources"] = sources
     result["main_file"] = path.name
-    figures = make_figure(result, table, out_dir)
+    figure_payload = figmod.build_figures(table, types, result, dictionary, out_dir,
+                                          path.name)
+    figures = [item["figure"] + ".png" for item in figure_payload.get("figures") or []]
+    # figures: files exist and plotted group n / mean match values recomputed from the table
+    figure_checks = []
+    for item in figure_payload.get("figures") or []:
+        files_ok = all((out_dir / "figures" / f["file"]).exists() for f in item["files"])
+        figure_checks.append({"check": f"figure_files:{item['figure']}", "ok": files_ok})
+        meta = item.get("meta") or {}
+        if item.get("chart", "").startswith("box") and meta.get("groups"):
+            group_name = meta.get("group")
+            outcome = meta.get("outcome")
+            for level, drawn in meta["groups"].items():
+                values, _ = an.numeric_values(table, outcome, group_name, level)
+                same = (len(values) == drawn.get("n") and
+                        (len(values) == 0 or abs(sum(values) / len(values) - drawn.get("mean", 0))
+                         <= 1e-6 * max(1.0, abs(drawn.get("mean") or 0))))
+                figure_checks.append({"check": f"figure_values:{outcome}:{level}",
+                                      "ok": bool(same)})
+    check["checks"] = (check.get("checks") or []) + figure_checks
+    check["n_checks"] = len(check.get("checks") or [])
+    if any(not entry.get("ok") for entry in check.get("checks") or []):
+        check["status"] = "fail"
+    result["self_check"] = check
 
     # outputs
     with (out_dir / "descriptives.csv").open("w", encoding="utf-8", newline="") as handle:
@@ -333,11 +372,67 @@ def main(argv: list[str] | None = None) -> int:
             for line in interpretation["caveats"]:
                 handle.write(f"- {line}\n")
     result["figures"] = figures
+    result["figure_details"] = figure_payload.get("figures") or []
+    result["figure_spec"] = figure_payload.get("figure_spec") or {}
+    (out_dir / "figures.json").write_text(
+        json.dumps(jsonable({"figures": figure_payload.get("figures") or [],
+                             "captions": figure_payload.get("captions") or []}),
+                   ensure_ascii=False, indent=1), encoding="utf-8")
+    (out_dir / "figure_spec.json").write_text(
+        json.dumps(jsonable(figure_payload.get("figure_spec") or {}), ensure_ascii=False,
+                   indent=1), encoding="utf-8")
+    with (out_dir / "mapping.csv").open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["figure", "element", "field", "transform",
+                                                    "notes"])
+        writer.writeheader()
+        for row in figure_payload.get("mapping") or []:
+            writer.writerow({key: row.get(key, "") for key in
+                             ("figure", "element", "field", "transform", "notes")})
+    (out_dir / "sensitivity.json").write_text(
+        json.dumps(jsonable(sens_result), ensure_ascii=False, indent=1), encoding="utf-8")
+    (out_dir / "missingness.json").write_text(
+        json.dumps(jsonable(miss_result), ensure_ascii=False, indent=1), encoding="utf-8")
     (out_dir / "code_snapshot.py").write_text(
         "\n".join(f"# {p.name}" for p in sorted(HERE.glob("*.py"))) +
         "\n# entry point: run_case.py; see raw/ for inputs\n", encoding="utf-8")
     report_text = rp.render_report(result, profile_info, interpretation,
                                    {"name": path.name})
+    extra_lines = ["", "## 图表", ""]
+    for item in figure_payload.get("figures") or []:
+        extra_lines.append(f"- `figures/{item['figure']}.png`（同时有 .pdf/.svg）：{item['caption']}")
+    if figure_payload.get("figure_spec"):
+        spec = figure_payload["figure_spec"]
+        extra_lines.append("")
+        extra_lines.append(f"- 选型：**{spec.get('chart')}** — {spec.get('reason')}")
+        for rejected in spec.get("rejected") or []:
+            extra_lines.append(f"  - 未采用 {rejected.get('chart')}：{rejected.get('why')}")
+    extra_lines += ["", "## 异常值敏感性分析", ""]
+    if sens_result.get("performed"):
+        for entry in sens_result.get("outcomes") or []:
+            primary = entry.get("primary") or {}
+            without = entry.get("without_outliers") or {}
+            extra_lines.append(
+                f"- {entry.get('outcome')}：剔除 IQR 标记的 {entry.get('n_removed')} 个观测后，"
+                f"{primary.get('method')} p 从 {primary.get('p'):.4g} 变为 "
+                f"{without.get('p'):.4g}；结论{'一致' if entry.get('conclusion_consistent') else '不一致'}。")
+    else:
+        extra_lines.append(f"- 未做敏感性分析：{sens_result.get('reason') or sens_result.get('error') or '无 IQR 标记观测'}")
+    extra_lines += ["", "## 缺失分析", ""]
+    overall_missing = (miss_result.get("overall") or {})
+    missing_cols = [c for c, v in overall_missing.items() if (v or {}).get("missing")]
+    if missing_cols:
+        extra_lines.append("- 各列缺失：" + "；".join(
+            f"{c} {overall_missing[c]['missing']}/{overall_missing[c]['n']} "
+            f"({overall_missing[c]['rate']:.1%})" for c in missing_cols))
+    else:
+        extra_lines.append("- 各列无缺失。")
+    for outcome, info in (miss_result.get("by_group") or {}).items():
+        per = info.get("levels") or {}
+        test = info.get("missingness_test") or {}
+        extra_lines.append(f"- {outcome} 按组缺失率：" + "，".join(
+            f"{level} {item['missing']}/{item['n']}" for level, item in per.items()) +
+            (f"；组间缺失率检验 {test.get('method')} p = {test.get('p'):.4g}" if test.get("p") is not None else ""))
+    report_text = report_text + "\n".join(extra_lines) + "\n"
     (out_dir / "report.md").write_text(report_text, encoding="utf-8")
     (out_dir / "environment.json").write_text(
         json.dumps(jsonable(result["environment"]), ensure_ascii=False, indent=1), encoding="utf-8")
@@ -355,7 +450,9 @@ def main(argv: list[str] | None = None) -> int:
                     "assumptions": "assumptions.json", "analysis_plan": "analysis_plan.json",
                     "data_profile": "data_profile.json", "interpretation": "interpretation.md",
                     "environment": "environment.json", "log": "run.log", "raw": "raw/",
-                    "figures": "figures/"})
+                    "figures": "figures/", "figures_json": "figures.json",
+                    "figure_spec": "figure_spec.json", "mapping": "mapping.csv",
+                    "sensitivity": "sensitivity.json", "missingness": "missingness.json"})
     status = "success" if check.get("status") == "pass" else "partial"
     output = {"schema": "stats-analysis/result/1.0", "case_id": case_id, "status": status,
               "output_contract": case.get("output_contract"),
@@ -363,9 +460,15 @@ def main(argv: list[str] | None = None) -> int:
               "uncertainty": interpretation.get("caveats") or [],
               "limits": result["limits"], "self_check": check,
               "environment": result["environment"],
+              "sensitivity": sens_result, "missingness": miss_result,
+              "figures": figure_payload.get("figures") or [],
+              "figure_spec": figure_payload.get("figure_spec") or {},
               "run": {"started": dt.datetime.now().isoformat(),
                       "wall_s": round(time.time() - started, 2),
-                      "tool": "stats-analysis-skill/1.0"}}
+                      "tool": "stats-analysis-skill/1.1"}}
+    for field, mapping in results.items():
+        if isinstance(mapping, str) and field not in output:
+            output[field] = mapping
     (out_dir / "result.json").write_text(json.dumps(jsonable(output), ensure_ascii=False, indent=1),
                                          encoding="utf-8")
     log(f"done status={status} design={result.get('plan', {}).get('design')} "
