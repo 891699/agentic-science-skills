@@ -24,6 +24,23 @@ from pathlib import Path
 NUMBER_RE = re.compile(r"\d+(?:\.\d+)?%?")
 
 
+LIGATURES = {"\ufb01": "fi", "\ufb02": "fl", "\ufb00": "ff", "\ufb03": "ffi",
+             "\ufb04": "ffl"}
+HYPHEN_RE = re.compile(r"(\w)-\s*\n\s*(\w)")
+
+
+def norm_quote(text: str) -> str:
+    """Normalise text for quote matching: ligatures, soft hyphens, line-break hyphenation,
+    whitespace and case."""
+    value = text or ""
+    for source, target in LIGATURES.items():
+        value = value.replace(source, target)
+    value = value.replace("\u00ad", "")
+    value = re.sub(r"-\s*\n\s*", "", value)
+    value = value.replace("\u2212", "-").replace("\u2013", "-").replace("\u2014", "-")
+    return " ".join(value.split()).lower()
+
+
 def norm(text: str) -> str:
     return " ".join((text or "").replace("\u00a0", " ").split())
 
