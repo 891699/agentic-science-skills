@@ -77,7 +77,24 @@ types, and records the query it used.
    statistic and df, exact p, effect size with interval, size label, then the caveats.
 9. **Self-check** — re-computes the descriptive numbers from the raw table, checks p-values
    are probabilities, intervals bracket their estimates, Holm ≥ raw p, and that each test's n
-   matches the data. A failure makes `status: partial` instead of shipping the numbers.
+   matches the data. Figure files are checked to exist and every plotted group's n and mean
+   are recomputed from the table. A failure makes `status: partial` instead of shipping the
+   numbers.
+10. **Figures (chart choice + caption + mapping)** — the chart is chosen from the data and the
+    design (group → box + strip per outcome; regression → scatter + OLS line and coefficient
+    plot with 95% CI; several numeric columns → correlation heatmap with r printed; paired
+    → slope plot; otherwise histogram + density). Each figure is written as PNG 300 dpi +
+    PDF + SVG, with a self-contained caption (n, box/whisker definition, test + p + effect
+    size, units, source file), and `figure_spec.json` records the reason and the rejected
+    alternatives (`mapping.csv` maps each visual element to its field). The Okabe-Ito palette
+    with redundant encoding is used (readable in grayscale).
+11. **Outlier sensitivity** — for each outcome whose IQR-flagged observations are reported,
+    the primary test is recomputed with those observations treated as missing and the report
+    states whether the conclusion changed (`sensitivity.json`). The main analysis keeps all
+    observations; nothing is silently excluded.
+12. **Missingness analysis** — per-column missing counts/rates, and per group for each
+    outcome plus a chi-square test of whether missingness differs between groups
+    (`missingness.json`). Reported so a differential dropout cannot hide.
 
 ## Outputs (under `--out`)
 
@@ -92,7 +109,12 @@ types, and records the query it used.
 | `data_profile.json` | missing counts, duplicate rows, IQR/z outliers, types, dictionary entries |
 | `interpretation.md` | the plain-language results and the points a human must confirm |
 | `cleaned.csv` | the table actually analysed (exact duplicates removed only when an id column exists) |
-| `figures/` | one figure chosen by the design (box plot / scatter / histogram), when matplotlib is available |
+| `figures/` | publication-ready figures chosen by the design: PNG 300 dpi + PDF + SVG, with captions |
+| `figures.json` | figure list with the caption, format files and the plotted values check |
+| `figure_spec.json` | the chart choice, its reason, the rejected alternatives and style settings |
+| `mapping.csv` | visual element → data field → transformation → notes |
+| `sensitivity.json` | outlier sensitivity: the primary test with and without that outcome's IQR-flagged observations and whether the conclusion changes (the main analysis keeps all observations) |
+| `missingness.json` | per-column missing counts/rates and, with a grouping column, per-group missingness per outcome with a chi-square test of whether missingness differs by group |
 | `environment.json` | Python, numpy, scipy versions and the seed |
 | `change_log` / `run.log` / `raw/` | step log and byte-identical copies of the inputs |
 
@@ -157,10 +179,17 @@ Concrete: OLS R² = 0.6155, n = 1030) — see `SUBMISSION.md` in the submission 
 
 ```
 SKILL.md
-scripts/run_case.py      entry point: discover → type → profile → design → report → self-check
+scripts/run_case.py      entry point: discover → type → profile → design → figures → report → self-check
 scripts/statcore.py      distributions, tests, effect sizes, CIs, OLS, Holm
 scripts/dataio.py        CSV/TSV/Excel/JSON/SQLite reading, typing, missing/sentinel parsing
 scripts/analysis.py      design choice, assumption checks, comparisons, correlation, regression
+scripts/sensitivity.py   outlier sensitivity and missingness analysis
+scripts/figures.py       chart choice → figure (PNG/PDF/SVG) → caption → mapping
+scripts/style.py         palette, fonts, figure size, export settings (Okabe-Ito, 300 dpi)
+scripts/chart_choice.py  chart rules with reasons and rejected alternatives
+scripts/plotting.py      box+strip, scatter+fit, coefficient plot, heatmap, histogram,
+                         paired slope
+scripts/caption.py       self-contained figure captions
 scripts/interpret.py     plain-language results and caveats
 scripts/report.py        report.md and the consistency self-check
 scripts/sidefiles.py     dictionary / rules / workorder discovery and parsing
