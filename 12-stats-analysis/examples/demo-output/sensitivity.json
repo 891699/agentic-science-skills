@@ -1,0 +1,51 @@
+{
+ "performed": true,
+ "alpha": 0.05,
+ "outcomes": [
+  {
+   "outcome": "score",
+   "rows_removed": [
+    46
+   ],
+   "n_removed": 1,
+   "primary": {
+    "method": "ANOVA",
+    "statistic": 10.783493373003983,
+    "p": 6.954933424014197e-05,
+    "effect": null
+   },
+   "without_outliers": {
+    "method": "ANOVA",
+    "statistic": 44.7320528856548,
+    "p": 8.175399969654224e-14,
+    "effect": null
+   },
+   "conclusion_consistent": true,
+   "p_change_ratio": 0.0
+  },
+  {
+   "outcome": "age",
+   "rows_removed": [
+    37,
+    72,
+    86
+   ],
+   "n_removed": 3,
+   "primary": {
+    "method": "ANOVA",
+    "statistic": 0.4378793145895947,
+    "p": 0.646818140441372,
+    "effect": null
+   },
+   "without_outliers": {
+    "method": "ANOVA",
+    "statistic": 0.6107323407836216,
+    "p": 0.5453461664979207,
+    "effect": null
+   },
+   "conclusion_consistent": true,
+   "p_change_ratio": 0.843
+  }
+ ],
+ "note": "primary analysis keeps all observations; this only reports what would change if the IQR-flagged points for that outcome were treated as missing"
+}
