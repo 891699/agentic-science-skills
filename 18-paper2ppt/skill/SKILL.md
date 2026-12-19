@@ -16,18 +16,35 @@ paper and that every number on the slides exists in the paper.
 python3 /skills/weekly-skill/scripts/run_case.py --input /input --out /app/output
 ```
 
-The chain works in three calls (run_case.py calls them for you):
+The chain works in this order (run_case.py calls the steps for you):
 
 ```bash
 python3 scripts/extract_paper.py <paper.pdf> <out_dir>
-# the agent reads paper.md / paper.json and writes slide_plan.json (schema below)
+python3 scripts/extract_figures.py <paper.pdf> <out_dir>     # crop figures → figures/, figures.json
+# with a plan: use slide_plan.json; without: auto-draft slide_plan.auto.json from the paper
+python3 scripts/make_plan.py <out_dir>/paper.json <out_dir>
 python3 scripts/build_deck.py slide_plan.json <out_dir>/paper.json <template.pptx|none> <out_dir>
 python3 scripts/verify_deck.py <out_dir>/deck.pptx <out_dir>/paper.json slide_plan.json <out_dir>
 ```
 
-`run_case.py` finds the paper (`.pdf/.docx/.md/.txt`), the template (`.pptx`) and
-`slide_plan.json` in `--input`. If no plan exists it extracts the paper and writes a fillable
-`slide_plan.template.json` (sections as slide titles, figure labels listed).
+`run_case.py` finds the paper (prefers `.pdf`, then `.docx`, then `.md`/`.txt`; a markdown
+copy of a PDF is not used for figure extraction), the template (`.pptx`) and
+`slide_plan.json` in `--input`.
+
+- **Figure extraction** (`extract_figures.py`): for each Figure caption the figure region
+  above it is located (an embedded raster image's bounding box when present, otherwise the
+  band between the preceding text block and the caption for vector figures) and rendered at
+  300 dpi to `figures/<kind>_<number>.png`; `figures.json` records label, page, bbox, method
+  and path. This gives slides the paper's own figures without manual cropping. A non-PDF
+  paper produces no figure crops (recorded; fake text pages are never used).
+- **Auto-drafted plan** (`make_plan.py`, only when the input has no `slide_plan.json`): one
+  slide per substantial section — title = the section's first sentence, bullets = the next
+  sentences (verbatim prefixes, truncated), evidence = a verbatim page quote, the section's
+  figure attached with its label, and notes with the section transition and backup evidence;
+  a closing slide uses the paper's last concluding sentence. The result is written to
+  `slide_plan.auto.json`, flagged in `result.json` (`plan.auto: true`) and in `limits`, and
+  should be reviewed before presenting. Every generated slide is still checked against the
+  paper by `verify_deck.py`.
 
 ## What the paper extraction gives you
 
@@ -101,20 +118,23 @@ preview is claimed without it.
 |---|---|
 | `deck.pptx` | editable deck built inside the template (theme/layouts kept) |
 | `paper.json`, `paper.md` | extraction: pages, sections, figure/table captions |
-| `slide_plan.json` | the plan that was built (copy it in, or find it in the input) |
+| `slide_plan.json` | the plan that was built (from the input, or `slide_plan.auto.json`) |
+| `slide_plan.auto.json` | auto-drafted plan when the input had none (`result.json` → `plan.auto: true`) |
+| `figures/`, `figures.json` | figures cropped from the PDF at 300 dpi with label, page, bbox, method |
 | `evidence_map.json` | per slide: title, pictures, notes, evidence → page/quote/label resolution |
 | `validation.json` | slide count, evidence, numbers, notes, renderer, failures, `ok` |
 | `speaker_notes.md` | all notes per slide (for rehearsal) |
 | `report.md`, `run.log`, `render/` | human report, step log, PDF/PNG previews when rendered |
-| `result.json` | `case_id`, status, `output_contract` mapping, artifacts, limits |
+| `result.json` | `case_id`, status, `output_contract` mapping, plan, artifacts, limits |
 
 ## Failure handling
 
 | situation | behaviour |
 |---|---|
 | no paper found | `status: failed`, limit says so |
-| no slide_plan.json | extraction runs, `slide_plan.template.json` is written; build/verify are skipped (partial) |
-| template missing | `build_deck.py` uses python-pptx's default presentation and reports it |
+| no slide_plan.json | an auto-drafted plan (`slide_plan.auto.json`) is built from the paper's own sentences and flagged in `limits`; if even that cannot be drafted, `slide_plan.template.json` is written and build/verify are skipped (partial) |
+| non-PDF paper (md/txt) | figure extraction records `no PDF available` and returns no crops (fake text pages are not used) |
+| caption at page top / no region above it | that figure is recorded with `path: null` and a note |
 | quote not found on the cited page | evidence unresolved → validation failure, listed |
 | number on a slide not in the paper | `numbers_unknown` in evidence_map, validation failure |
 | notes missing or equal to the slide text | validation failure |
@@ -127,8 +147,14 @@ preview is claimed without it.
 
 - extraction is regex-based on the paper text; a PDF without a text layer (scanned) yields
   no text — run OCR first (the environment's OCR tool) and pass the text/MD instead;
-- figure images are not cropped out of the PDF automatically: put the image path in the plan
-  (or extract it from the page render);
+- figure crops are heuristic: embedded images use their bbox; vector figures use the band
+  between the previous text block and the caption (a figure placed above its caption and
+  under body text is found; figures below captions or in multi-column layouts may need a
+  manual crop);
+- the auto-drafted plan is a skeleton: its titles are the sections' first sentences, not
+  edited claims; review it (and its `plan.auto: true` flag) before presenting;
+- quote matching normalises case, ligatures and line-break hyphenation; an edited quote will
+  still fail the check;
 - no automatic translation: slide text uses the paper's own wording (or the case's given
   translation table);
 - the verifier checks existence of quotes and numbers, not whether the claim is a good
@@ -146,21 +172,26 @@ Figure 1 and Table 1 captions), a default python-pptx template, a figure image a
 python3 ../submission/scripts/run_case.py --input examples/demo-input --out examples/demo-output
 ```
 
-It extracts 2 pages / 7 sections / Figure 1 / Table 1, builds a 4-slide deck with notes and
-one picture, and `validation.json` returns `ok: true` with no failures (evidence resolved,
-numbers found, notes present, 4 ≤ 10 slides). Rendering is not available in this
-environment (no LibreOffice) and is listed in `limits`.
+It extracts 2 pages / 7 sections / Figure 1 / Table 1, crops Figure 1 from the PDF
+(`figures/figure_1.png` at 300 dpi) and builds a 4-slide deck with notes and one picture;
+`validation.json` returns `ok: true` with no failures (evidence resolved, numbers found,
+notes present, 4 ≤ 10 slides). Without a `slide_plan.json` the same input yields a 7-slide
+auto-drafted plan (`slide_plan.auto.json`, `plan.auto: true`) with the figure attached and
+validation `ok: true`. Rendering is not available in this environment (no LibreOffice) and is
+listed in `limits`.
 
 ## Files
 
 ```
 SKILL.md
-scripts/run_case.py     find inputs → extract → build → verify → result.json
+scripts/run_case.py     find inputs → extract → figures → auto-plan if needed → build → verify
 scripts/extract_paper.py pages, sections, figure/table captions → paper.json, paper.md
+scripts/extract_figures.py figure crops from the PDF → figures/, figures.json
+scripts/make_plan.py    auto-draft slide_plan.auto.json from paper.json (+ figures)
 scripts/build_deck.py   slide_plan.json + paper.json + template → deck.pptx, notes
 scripts/verify_deck.py  evidence resolution, numbers, notes, slide limit, render
 references/slide-plan.md, evidence-rules.md, template-and-render.md, failure-modes.md
 templates/slide_plan.schema.json, slide_plan.example.json
 examples/demo-input (paper.pdf, template.pptx, fig1.png, slide_plan.json, case.json)
-examples/demo-output (text only: paper.md/json, validation, evidence map, report, result)
+examples/demo-output (text only: paper.md/json, figures.json, validation, evidence map, report, result)
 ```
