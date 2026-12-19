@@ -20,7 +20,12 @@
   "environment": "environment.json",
   "log": "run.log",
   "raw": "raw/",
-  "figures": "figures/"
+  "figures": "figures/",
+  "figures_json": "figures.json",
+  "figure_spec": "figure_spec.json",
+  "mapping": "mapping.csv",
+  "sensitivity": "sensitivity.json",
+  "missingness": "missingness.json"
  },
  "analysis": {
   "plan": {
@@ -568,6 +573,133 @@
     "age：IQR 规则标出 3 个可疑值（行 [37, 72, 86]），主分析保留它们，可另行复核；不自动删除。"
    ]
   },
+  "sensitivity": {
+   "performed": true,
+   "alpha": 0.05,
+   "outcomes": [
+    {
+     "outcome": "score",
+     "rows_removed": [
+      46
+     ],
+     "n_removed": 1,
+     "primary": {
+      "method": "ANOVA",
+      "statistic": 10.783493373003983,
+      "p": 6.954933424014197e-05,
+      "effect": null
+     },
+     "without_outliers": {
+      "method": "ANOVA",
+      "statistic": 44.7320528856548,
+      "p": 8.175399969654224e-14,
+      "effect": null
+     },
+     "conclusion_consistent": true,
+     "p_change_ratio": 0.0
+    },
+    {
+     "outcome": "age",
+     "rows_removed": [
+      37,
+      72,
+      86
+     ],
+     "n_removed": 3,
+     "primary": {
+      "method": "ANOVA",
+      "statistic": 0.4378793145895947,
+      "p": 0.646818140441372,
+      "effect": null
+     },
+     "without_outliers": {
+      "method": "ANOVA",
+      "statistic": 0.6107323407836216,
+      "p": 0.5453461664979207,
+      "effect": null
+     },
+     "conclusion_consistent": true,
+     "p_change_ratio": 0.843
+    }
+   ],
+   "note": "primary analysis keeps all observations; this only reports what would change if the IQR-flagged points for that outcome were treated as missing"
+  },
+  "missingness": {
+   "overall": {
+    "sample_id": {
+     "n": 90,
+     "missing": 0,
+     "rate": 0.0
+    },
+    "group": {
+     "n": 90,
+     "missing": 0,
+     "rate": 0.0
+    },
+    "score": {
+     "n": 90,
+     "missing": 5,
+     "rate": 0.0556
+    },
+    "age": {
+     "n": 90,
+     "missing": 0,
+     "rate": 0.0
+    },
+    "sex": {
+     "n": 90,
+     "missing": 0,
+     "rate": 0.0
+    }
+   },
+   "by_group": {
+    "score": {
+     "levels": {
+      "Control": {
+       "n": 30,
+       "missing": 2,
+       "rate": 0.0667
+      },
+      "HighDose": {
+       "n": 30,
+       "missing": 2,
+       "rate": 0.0667
+      },
+      "LowDose": {
+       "n": 30,
+       "missing": 1,
+       "rate": 0.0333
+      }
+     },
+     "missingness_test": {
+      "method": "chi-square",
+      "statistic": 0.4235294117647059,
+      "p": 0.8091550645964642,
+      "note": "missing indicator × group; chi-square (Fisher if 2x2 and expected counts are small would be used instead)"
+     }
+    },
+    "age": {
+     "levels": {
+      "Control": {
+       "n": 30,
+       "missing": 0,
+       "rate": 0.0
+      },
+      "HighDose": {
+       "n": 30,
+       "missing": 0,
+       "rate": 0.0
+      },
+      "LowDose": {
+       "n": 30,
+       "missing": 0,
+       "rate": 0.0
+      }
+     },
+     "missingness_test": null
+    }
+   }
+  },
   "limits": [
    "分析前删除了 1 行完全重复记录（保留首次出现）。",
    "未进行插补：缺失值按完整观测参与各分析，未补 0 或均值。",
@@ -588,9 +720,41 @@
     {
      "check": "tests_checked",
      "ok": true
+    },
+    {
+     "check": "figure_files:fig1_score",
+     "ok": true
+    },
+    {
+     "check": "figure_values:score:Control",
+     "ok": true
+    },
+    {
+     "check": "figure_values:score:HighDose",
+     "ok": true
+    },
+    {
+     "check": "figure_values:score:LowDose",
+     "ok": true
+    },
+    {
+     "check": "figure_files:fig2_age",
+     "ok": true
+    },
+    {
+     "check": "figure_values:age:Control",
+     "ok": true
+    },
+    {
+     "check": "figure_values:age:HighDose",
+     "ok": true
+    },
+    {
+     "check": "figure_values:age:LowDose",
+     "ok": true
     }
    ],
-   "n_checks": 3
+   "n_checks": 11
   },
   "environment": {
    "python": "3.14.7",
@@ -616,7 +780,172 @@
    }
   ],
   "main_file": "measurements.csv",
-  "figures": []
+  "figures": [
+   "fig1_score.png",
+   "fig2_age.png"
+  ],
+  "figure_details": [
+   {
+    "figure": "fig1_score",
+    "chart": "box + strip",
+    "files": [
+     {
+      "format": "png",
+      "file": "fig1_score.png",
+      "bytes": 57399,
+      "dpi": 300
+     },
+     {
+      "format": "pdf",
+      "file": "fig1_score.pdf",
+      "bytes": 14929,
+      "dpi": null
+     },
+     {
+      "format": "svg",
+      "file": "fig1_score.svg",
+      "bytes": 27902,
+      "dpi": null
+     }
+    ],
+    "caption": "**按 group 分组的 score 分布**（单位 mg/L）。箱体为四分位距（Q1–Q3），中位线为中位数，须为 1.5×IQR，点表示每个观测（均匀抖动以免重叠）；Control n=28，HighDose n=28，LowDose n=29。ANOVA，p < 0.0001，Holm 校正后 p = 0.0001，η² = 0.208。数据来源：measurements.csv。",
+    "detail": "score by group",
+    "meta": {
+     "groups": {
+      "Control": {
+       "n": 28,
+       "mean": 10.824285714285717,
+       "median": 9.91,
+       "q1": 8.925,
+       "q3": 11.2225
+      },
+      "HighDose": {
+       "n": 28,
+       "mean": 15.510000000000002,
+       "median": 15.985,
+       "q1": 13.43,
+       "q3": 17.630000000000003
+      },
+      "LowDose": {
+       "n": 29,
+       "mean": 12.501379310344827,
+       "median": 12.67,
+       "q1": 11.24,
+       "q3": 13.88
+      }
+     },
+     "levels": [
+      "Control",
+      "HighDose",
+      "LowDose"
+     ],
+     "outcome": "score",
+     "group": "group"
+    }
+   },
+   {
+    "figure": "fig2_age",
+    "chart": "box + strip",
+    "files": [
+     {
+      "format": "png",
+      "file": "fig2_age.png",
+      "bytes": 60731,
+      "dpi": 300
+     },
+     {
+      "format": "pdf",
+      "file": "fig2_age.pdf",
+      "bytes": 15392,
+      "dpi": null
+     },
+     {
+      "format": "svg",
+      "file": "fig2_age.svg",
+      "bytes": 29081,
+      "dpi": null
+     }
+    ],
+    "caption": "**按 group 分组的 age 分布**（单位 years）。箱体为四分位距（Q1–Q3），中位线为中位数，须为 1.5×IQR，点表示每个观测（均匀抖动以免重叠）；Control n=30，HighDose n=30，LowDose n=30。ANOVA，p = 0.6468，Holm 校正后 p = 0.6468，η² = 0.010。数据来源：measurements.csv。",
+    "detail": "age by group",
+    "meta": {
+     "groups": {
+      "Control": {
+       "n": 30,
+       "mean": 39.853333333333325,
+       "median": 42.6,
+       "q1": 34.95,
+       "q3": 45.075
+      },
+      "HighDose": {
+       "n": 30,
+       "mean": 38.91666666666667,
+       "median": 40.1,
+       "q1": 36.099999999999994,
+       "q3": 44.5
+      },
+      "LowDose": {
+       "n": 30,
+       "mean": 40.766666666666666,
+       "median": 41.95,
+       "q1": 36.900000000000006,
+       "q3": 43.875
+      }
+     },
+     "levels": [
+      "Control",
+      "HighDose",
+      "LowDose"
+     ],
+     "outcome": "age",
+     "group": "group"
+    }
+   }
+  ],
+  "figure_spec": {
+   "chart": "box_strip",
+   "reason": "multi-group design with a categorical grouping column and numeric outcomes: show the full distribution per group, not only a summary bar",
+   "rejected": [
+    {
+     "chart": "bar with only the mean",
+     "why": "hides the spread and the sample size; a bar length is read as a ratio and a truncated axis exaggerates it"
+    },
+    {
+     "chart": "pie chart",
+     "why": "the groups are not a composition of one whole"
+    },
+    {
+     "chart": "line chart",
+     "why": "the group levels have no order"
+    }
+   ],
+   "x": "group",
+   "y": [
+    "score",
+    "age"
+   ],
+   "annotate": "n per group, omnibus test and p, effect size in the caption",
+   "design": "multi-group",
+   "group": "group",
+   "target": null,
+   "outcomes": [
+    "score",
+    "age"
+   ],
+   "cjk_font": true,
+   "palette": [
+    "#0072B2",
+    "#E69F00",
+    "#009E73",
+    "#CC79A7",
+    "#56B4E9",
+    "#D55E00",
+    "#F0E442",
+    "#000000"
+   ],
+   "min_font_pt": 7.0,
+   "dpi": 300
+  }
  },
  "sources": [
   {
@@ -661,9 +990,41 @@
    {
     "check": "tests_checked",
     "ok": true
+   },
+   {
+    "check": "figure_files:fig1_score",
+    "ok": true
+   },
+   {
+    "check": "figure_values:score:Control",
+    "ok": true
+   },
+   {
+    "check": "figure_values:score:HighDose",
+    "ok": true
+   },
+   {
+    "check": "figure_values:score:LowDose",
+    "ok": true
+   },
+   {
+    "check": "figure_files:fig2_age",
+    "ok": true
+   },
+   {
+    "check": "figure_values:age:Control",
+    "ok": true
+   },
+   {
+    "check": "figure_values:age:HighDose",
+    "ok": true
+   },
+   {
+    "check": "figure_values:age:LowDose",
+    "ok": true
    }
   ],
-  "n_checks": 3
+  "n_checks": 11
  },
  "environment": {
   "python": "3.14.7",
@@ -671,9 +1032,310 @@
   "scipy": "1.18.1",
   "seed": 20250101
  },
+ "sensitivity": {
+  "performed": true,
+  "alpha": 0.05,
+  "outcomes": [
+   {
+    "outcome": "score",
+    "rows_removed": [
+     46
+    ],
+    "n_removed": 1,
+    "primary": {
+     "method": "ANOVA",
+     "statistic": 10.783493373003983,
+     "p": 6.954933424014197e-05,
+     "effect": null
+    },
+    "without_outliers": {
+     "method": "ANOVA",
+     "statistic": 44.7320528856548,
+     "p": 8.175399969654224e-14,
+     "effect": null
+    },
+    "conclusion_consistent": true,
+    "p_change_ratio": 0.0
+   },
+   {
+    "outcome": "age",
+    "rows_removed": [
+     37,
+     72,
+     86
+    ],
+    "n_removed": 3,
+    "primary": {
+     "method": "ANOVA",
+     "statistic": 0.4378793145895947,
+     "p": 0.646818140441372,
+     "effect": null
+    },
+    "without_outliers": {
+     "method": "ANOVA",
+     "statistic": 0.6107323407836216,
+     "p": 0.5453461664979207,
+     "effect": null
+    },
+    "conclusion_consistent": true,
+    "p_change_ratio": 0.843
+   }
+  ],
+  "note": "primary analysis keeps all observations; this only reports what would change if the IQR-flagged points for that outcome were treated as missing"
+ },
+ "missingness": {
+  "overall": {
+   "sample_id": {
+    "n": 90,
+    "missing": 0,
+    "rate": 0.0
+   },
+   "group": {
+    "n": 90,
+    "missing": 0,
+    "rate": 0.0
+   },
+   "score": {
+    "n": 90,
+    "missing": 5,
+    "rate": 0.0556
+   },
+   "age": {
+    "n": 90,
+    "missing": 0,
+    "rate": 0.0
+   },
+   "sex": {
+    "n": 90,
+    "missing": 0,
+    "rate": 0.0
+   }
+  },
+  "by_group": {
+   "score": {
+    "levels": {
+     "Control": {
+      "n": 30,
+      "missing": 2,
+      "rate": 0.0667
+     },
+     "HighDose": {
+      "n": 30,
+      "missing": 2,
+      "rate": 0.0667
+     },
+     "LowDose": {
+      "n": 30,
+      "missing": 1,
+      "rate": 0.0333
+     }
+    },
+    "missingness_test": {
+     "method": "chi-square",
+     "statistic": 0.4235294117647059,
+     "p": 0.8091550645964642,
+     "note": "missing indicator × group; chi-square (Fisher if 2x2 and expected counts are small would be used instead)"
+    }
+   },
+   "age": {
+    "levels": {
+     "Control": {
+      "n": 30,
+      "missing": 0,
+      "rate": 0.0
+     },
+     "HighDose": {
+      "n": 30,
+      "missing": 0,
+      "rate": 0.0
+     },
+     "LowDose": {
+      "n": 30,
+      "missing": 0,
+      "rate": 0.0
+     }
+    },
+    "missingness_test": null
+   }
+  }
+ },
+ "figures": [
+  {
+   "figure": "fig1_score",
+   "chart": "box + strip",
+   "files": [
+    {
+     "format": "png",
+     "file": "fig1_score.png",
+     "bytes": 57399,
+     "dpi": 300
+    },
+    {
+     "format": "pdf",
+     "file": "fig1_score.pdf",
+     "bytes": 14929,
+     "dpi": null
+    },
+    {
+     "format": "svg",
+     "file": "fig1_score.svg",
+     "bytes": 27902,
+     "dpi": null
+    }
+   ],
+   "caption": "**按 group 分组的 score 分布**（单位 mg/L）。箱体为四分位距（Q1–Q3），中位线为中位数，须为 1.5×IQR，点表示每个观测（均匀抖动以免重叠）；Control n=28，HighDose n=28，LowDose n=29。ANOVA，p < 0.0001，Holm 校正后 p = 0.0001，η² = 0.208。数据来源：measurements.csv。",
+   "detail": "score by group",
+   "meta": {
+    "groups": {
+     "Control": {
+      "n": 28,
+      "mean": 10.824285714285717,
+      "median": 9.91,
+      "q1": 8.925,
+      "q3": 11.2225
+     },
+     "HighDose": {
+      "n": 28,
+      "mean": 15.510000000000002,
+      "median": 15.985,
+      "q1": 13.43,
+      "q3": 17.630000000000003
+     },
+     "LowDose": {
+      "n": 29,
+      "mean": 12.501379310344827,
+      "median": 12.67,
+      "q1": 11.24,
+      "q3": 13.88
+     }
+    },
+    "levels": [
+     "Control",
+     "HighDose",
+     "LowDose"
+    ],
+    "outcome": "score",
+    "group": "group"
+   }
+  },
+  {
+   "figure": "fig2_age",
+   "chart": "box + strip",
+   "files": [
+    {
+     "format": "png",
+     "file": "fig2_age.png",
+     "bytes": 60731,
+     "dpi": 300
+    },
+    {
+     "format": "pdf",
+     "file": "fig2_age.pdf",
+     "bytes": 15392,
+     "dpi": null
+    },
+    {
+     "format": "svg",
+     "file": "fig2_age.svg",
+     "bytes": 29081,
+     "dpi": null
+    }
+   ],
+   "caption": "**按 group 分组的 age 分布**（单位 years）。箱体为四分位距（Q1–Q3），中位线为中位数，须为 1.5×IQR，点表示每个观测（均匀抖动以免重叠）；Control n=30，HighDose n=30，LowDose n=30。ANOVA，p = 0.6468，Holm 校正后 p = 0.6468，η² = 0.010。数据来源：measurements.csv。",
+   "detail": "age by group",
+   "meta": {
+    "groups": {
+     "Control": {
+      "n": 30,
+      "mean": 39.853333333333325,
+      "median": 42.6,
+      "q1": 34.95,
+      "q3": 45.075
+     },
+     "HighDose": {
+      "n": 30,
+      "mean": 38.91666666666667,
+      "median": 40.1,
+      "q1": 36.099999999999994,
+      "q3": 44.5
+     },
+     "LowDose": {
+      "n": 30,
+      "mean": 40.766666666666666,
+      "median": 41.95,
+      "q1": 36.900000000000006,
+      "q3": 43.875
+     }
+    },
+    "levels": [
+     "Control",
+     "HighDose",
+     "LowDose"
+    ],
+    "outcome": "age",
+    "group": "group"
+   }
+  }
+ ],
+ "figure_spec": {
+  "chart": "box_strip",
+  "reason": "multi-group design with a categorical grouping column and numeric outcomes: show the full distribution per group, not only a summary bar",
+  "rejected": [
+   {
+    "chart": "bar with only the mean",
+    "why": "hides the spread and the sample size; a bar length is read as a ratio and a truncated axis exaggerates it"
+   },
+   {
+    "chart": "pie chart",
+    "why": "the groups are not a composition of one whole"
+   },
+   {
+    "chart": "line chart",
+    "why": "the group levels have no order"
+   }
+  ],
+  "x": "group",
+  "y": [
+   "score",
+   "age"
+  ],
+  "annotate": "n per group, omnibus test and p, effect size in the caption",
+  "design": "multi-group",
+  "group": "group",
+  "target": null,
+  "outcomes": [
+   "score",
+   "age"
+  ],
+  "cjk_font": true,
+  "palette": [
+   "#0072B2",
+   "#E69F00",
+   "#009E73",
+   "#CC79A7",
+   "#56B4E9",
+   "#D55E00",
+   "#F0E442",
+   "#000000"
+  ],
+  "min_font_pt": 7.0,
+  "dpi": 300
+ },
  "run": {
-  "started": "2026-12-15T11:55:58.263576",
-  "wall_s": 0.55,
-  "tool": "stats-analysis-skill/1.0"
- }
+  "started": "2026-12-19T16:12:18.279589",
+  "wall_s": 1.92,
+  "tool": "stats-analysis-skill/1.1"
+ },
+ "descriptives": "descriptives.csv",
+ "tests": "tests.csv",
+ "interpretation": "interpretation.md",
+ "assumptions": "assumptions.json",
+ "report": "report.md",
+ "tests_json": "tests.json",
+ "analysis_plan": "analysis_plan.json",
+ "data_profile": "data_profile.json",
+ "log": "run.log",
+ "raw": "raw/",
+ "figures_json": "figures.json",
+ "mapping": "mapping.csv"
 }
