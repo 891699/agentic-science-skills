@@ -22,6 +22,8 @@ python3 /skills/weekly-skill/scripts/run_case.py --input /input --out /app/outpu
 | 脚本 | 作用 |
 |---|---|
 | `extract_paper.py` | 读 PDF（PyMuPDF）/DOCX/MD/TXT：逐页文本、章节、**图/表题注**（含页码）→ `paper.json`、`paper.md` |
+| **`extract_figures.py`（新增）** | **从 PDF 自动裁图**：按题注定位图区（嵌入栅格图用 image bbox；矢量图用题注前文本块到题注之间的带状区），300 dpi 渲染到 `figures/`，`figures.json` 记录标签/页码/bbox/方式/路径；非 PDF 输入不伪造裁图 |
+| **`make_plan.py`（新增）** | **无 `slide_plan.json` 时自动起草**：每节一页——标题取该节首句、要点取后续句（逐字前缀）、证据为逐字页引文、该页图自动附上；结尾页用结论末句；写 `slide_plan.auto.json`，并在 `result.json` 标注 `plan.auto: true` 与 limits 提示 |
 | `build_deck.py` | 读 `slide_plan.json` + 模板 PPTX：**沿用模板布局/占位符/主题**，标题与正文写入占位符（自动适配字号），图片放进第二个内容占位符（没有就缩窄正文区并排）或标题下；图为嵌入图片保持比例、支持 `crop`；**不改幻灯片尺寸、不设字体名/颜色**；讲稿写入备注页；超出 `max_slides` 的页不建并报告 |
 | `verify_deck.py` | 逐页核对：页数 ≤ 上限、标题存在、**证据可解析**（页引文在对应页文本中；图/表标签在提取到的题注里）、**页上数字都能在论文中找到**、**备注非空且不是正文重复**；输出 `evidence_map.json`、`validation.json`、`report.md`；有 `soffice` 时导出 PDF+逐页 PNG，没有就如实记 limits |
 
@@ -41,7 +43,15 @@ evidence[{type:text|figure|table,page,quote,label}]}]`。规范写在 `SKILL.md`
 `figure:false`；页数超限 → 截断并报告 `truncated`；无 LibreOffice → 不声称有预览并记入 limits；
 扫描版 PDF 无文本层 → 记录提取为空，提示先 OCR。
 
-## 好效果
+## 好效果（本轮迭代）
+
+- **自动裁图**：合成 PDF 中 Figure 1 以 image bbox 定位并 300 dpi 裁出 `figures/figure_1.png`；`figures.json` 记录 label/page/bbox/method；非 PDF 输入时写明 no PDF available、不再从伪文本页取图。
+- **自动计划**：仅给论文（无 plan）时自动生成 7 页计划并建稿：每页有逐字引文证据、第 2 页自动挂上 Figure 1，`validation.ok = true`、`slides = 7`，结果标注 `plan.auto: true` 并在 limits 提示需人工复核主张。
+- **引文匹配更稳**：大小写、连字（ﬁ/ﬂ）、软连字符与换行连字符归一化后再比对，减少提取噪声导致的误判。
+- **回归**：带 plan 的 4 页演示仍 `validation.ok = true`；PDF 优先于 md 被选为论文来源（此前 md 会被当作文本页导致裁图错误）。
+
+## 好效果（初版）
+
 
 **实际做过的验证（合成样例，非正式测试结果）**：
 
