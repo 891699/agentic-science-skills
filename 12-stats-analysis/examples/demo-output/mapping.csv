@@ -1,0 +1,11 @@
+figure,element,field,transform,notes
+fig1_score,x axis,group,group levels,categorical order preserved
+fig1_score,y axis,score,non-missing values; unit=mg/L,"missing excluded, no imputation"
+fig1_score,box,score,"Q1, median, Q3; whiskers 1.5×IQR",numpy percentiles (linear interpolation)
+fig1_score,points,score,all non-missing observations,jitter seed 20250101
+fig1_score,title statistic,test,ANOVA,p = 6.954933424014197e-05
+fig2_age,x axis,group,group levels,categorical order preserved
+fig2_age,y axis,age,non-missing values; unit=years,"missing excluded, no imputation"
+fig2_age,box,age,"Q1, median, Q3; whiskers 1.5×IQR",numpy percentiles (linear interpolation)
+fig2_age,points,age,all non-missing observations,jitter seed 20250101
+fig2_age,title statistic,test,ANOVA,p = 0.646818140441372
