@@ -168,11 +168,13 @@ def main(argv: list[str] | None = None) -> int:
         else:
             limits.append("adapt_template.py failed: deck not produced")
         if deck_path and deck_path.exists():
+            effective = out_dir / "slide_plan.effective.json"
+            verify_plan = effective if effective.exists() else Path(plan)
             run_script("verify_deck.py", [str(deck_path),
                                           str(out_dir / "paper.json")
                                           if (out_dir / "paper.json").exists() else "none",
-                                          str(plan), str(out_dir), "--template", str(template)],
-                       log)
+                                          str(verify_plan), str(out_dir), "--template",
+                                          str(template)], log)
             if (out_dir / "validation.json").exists():
                 validation = json.loads((out_dir / "validation.json").read_text(encoding="utf-8"))
                 for failure in validation.get("failures") or []:
@@ -193,7 +195,10 @@ def main(argv: list[str] | None = None) -> int:
     fields = list(contract.keys()) if isinstance(contract, dict) else (
         [str(item) for item in contract] if isinstance(contract, list) else [])
     results = map_contract(fields) if fields else {}
-    results.update({"deck": deck_path.name if deck_path else None,
+    plan_name = "slide_plan.effective.json" if (out_dir / "slide_plan.effective.json").exists() \
+        else (Path(plan).name if plan else None)
+    results.update({"plan": plan_name, "effective_plan": plan_name,
+                    "deck": deck_path.name if deck_path else None,
                     "template_profile": "template_profile.json", "layout_report": "layout_report.json",
                     "layout_audit": "layout_audit.json" if layout_audit else None,
                     "evidence_map": "evidence_map.json" if (out_dir / "evidence_map.json").exists()
@@ -208,6 +213,8 @@ def main(argv: list[str] | None = None) -> int:
                          "template": template.name if template else None,
                          "starting_deck": starting_deck.name if starting_deck else None,
                          "plan": Path(plan).name if plan else None},
+              "layout_report": json.loads((out_dir / "layout_report.json").read_text(
+                  encoding="utf-8")) if (out_dir / "layout_report.json").exists() else None,
               "deck": {"file": deck_path.name if deck_path else None,
                        "slides": (validation or {}).get("n_slides"),
                        "layouts": (layout_audit or {}).get("slides_detail") and
