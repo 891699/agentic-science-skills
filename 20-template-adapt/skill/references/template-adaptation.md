@@ -56,3 +56,36 @@ plan, else the placeholder's own text. Slide number: the page index.
 - no master/layout/theme edits (they are audited to be byte-identical to the template);
 - no font family/colour changes — only sizes are set, on paragraphs;
 - no automatic picture cropping into the frame (aspect preserved instead).
+
+
+## Font pairing and fallback (round 2)
+
+- the theme's major/minor **latin** and **east-asian** faces are read from the template;
+- a face installed on this machine is inherited unchanged; a missing face is resolved to an
+  installed fallback (latin: Arial → Helvetica → Liberation Sans → DejaVu Sans; CJK: Noto
+  Sans CJK SC → Noto Sans SC → Source Han Sans SC → Microsoft YaHei → SimHei → WenQuanYi →
+  Arial Unicode MS → DejaVu Sans) and set explicitly on the runs;
+- `font_resolution` records `requested`, `resolved`, `available`, `requested_installed`,
+  `file`, and `cjk_available`;
+- runs that contain CJK characters always get an explicit usable `a:ea` face when one is
+  installed — otherwise CJK text would be rendered by an arbitrary fallback;
+- text fitting measures mixed text character by character with the latin and ea metrics.
+
+## Overflow policy: split, not shrink (round 2)
+
+- body ladder floor is 16 pt. If the bullets do not fit at the floor, the longest fitting
+  prefix stays on the slide and the remainder goes to a continuation slide with the same
+  layout, title `… (cont.)`, same notes/evidence;
+- the number of continuation slides counts toward `max_slides`;
+- a single bullet that cannot fit at the floor is flagged `overflow`;
+- `slide_plan.effective.json` lists the final slide sequence and is what verification uses.
+
+## Captions, tables, placeholders fallback (round 2)
+
+- **captions**: a figure with `label`/`caption` gets a caption box under the picture;
+  labels are collected in `figure_numbers` for the numbering audit;
+- **tables**: plan `table: {columns, rows, label, caption}` → native table in the content
+  area / placeholder geometry, header bold, font from the table ladder 18→10 pt, optional
+  caption;
+- **fallback**: a missing title/body/subtitle placeholder is replaced by a text box in the
+  safe area and recorded under `fallbacks` (`placeholder`, `kind`, `box`, `font_pt`).
