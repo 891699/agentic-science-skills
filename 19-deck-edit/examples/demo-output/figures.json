@@ -1,0 +1,14 @@
+{
+ "source": "paper.pdf",
+ "figures": [
+  {
+   "label": "Figure 1",
+   "page": 1,
+   "path": null,
+   "method": "none",
+   "bbox": null,
+   "note": "no figure region found above the caption"
+  }
+ ],
+ "extracted": 0
+}
