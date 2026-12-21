@@ -32,3 +32,18 @@ stay the theme's.
 PowerPoint auto-fit shrinks per-frame unpredictably and can reach unreadable sizes. A fixed
 ladder keeps type hierarchy comparable across slides: a reader sees the same body size on
 most pages, and the recorded ladder makes the reduction explainable.
+
+
+## Split policy (round 2)
+
+If the body does not fit at 16 pt the bullets are split: find the longest prefix that fits
+at 16 pt, keep it on the slide and put the remainder on a continuation slide (same layout,
+title "… (cont.)", same notes/evidence); repeat until everything fits or a single bullet
+does not fit (that is flagged `overflow`). A table has its own ladder 18→10 pt driven by row
+count, height and the longest cell text.
+
+## East-Asian measurement
+
+Mixed text is wrapped character by character: CJK characters and full-width punctuation are
+measured with the east-asian face (when available, else the latin face), Latin words with the
+latin face. This keeps Chinese titles/bullets from being mis-fit by Latin-only metrics.
