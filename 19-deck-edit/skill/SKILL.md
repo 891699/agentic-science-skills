@@ -21,42 +21,76 @@ The skill discovers the inputs and runs the right chain:
 
 | input found in `--input` | chain |
 |---|---|
-| paper + template + `slide_plan.json` | extract → build deck in template → verify |
-| starting deck + `edit_plan.json` | extract (if paper) → apply edits with versions/diff → verify |
-| starting deck only | snapshot v0 → verify (no edits; says so) |
-| paper only | extract → write `slide_plan.template.json` (fill it, then rerun or call `build_deck.py`) |
+| paper + template + `slide_plan.json` | extract → figure crops → template profile + adapt (layout/placeholders/fonts/ladder/captions/tables) → verify → layout audit |
+| paper only (+ template) | extract → figure crops → **auto-drafted plan** (`slide_plan.auto.json`) → adapt → verify → audit |
+| starting deck + `edit_plan.json` | extract (if paper) → apply edits with versions/diff/lineage → verify (effective plan) → audit |
+| starting deck only | empty edit plan: normalise layout elements (footer/slide number), snapshot, verify → audit |
 
 Scripts (also usable one by one):
 
 ```bash
-python3 scripts/extract_paper.py <paper.pdf> <out>
-python3 scripts/build_deck.py slide_plan.json <out>/paper.json template.pptx <out>
-python3 scripts/deck_edit.py <deck.pptx> edit_plan.json <out> [--template template.pptx]
-python3 scripts/verify_deck.py <out>/deck.pptx <out>/paper.json slide_plan.json <out> [--template template.pptx]
+python3 scripts/extract_paper.py <paper> <out>          # pages, sections, captions
+python3 scripts/extract_figures.py <paper.pdf> <out>     # crop figures → figures/, figures.json
+python3 scripts/make_plan.py <out>/paper.json <out>      # auto slide plan (when none is given)
+python3 scripts/template_profile.py <template.pptx> <out>
+python3 scripts/adapt_template.py plan.json template.pptx profile.json <out>
+python3 scripts/deck_edit.py <deck.pptx> edit_plan.json <out> [--template t.pptx] [--plan p.json]
+python3 scripts/verify_deck.py <out>/deck.pptx out/paper.json plan.json <out> [--template t.pptx]
+python3 scripts/audit_layout.py <out>/deck.pptx template.pptx <out> --profile out/template_profile.json
 ```
+
+The paper is chosen with `.pdf` preferred over `.docx`/`.md`/`.txt`. `figures/` crops come from
+the PDF (embedded image bbox, else the band above the caption); a non-PDF paper records that no
+crop was made. The auto plan (only when no plan exists) takes each section's first sentence
+as the slide claim, following sentences as bullets, a verbatim page quote as evidence, the
+page's figure attached, and notes with the transition; it is flagged `plan.auto` in
+`result.json` and in `limits`.
 
 ## Edit operations (`edit_plan.json`)
 
 ```json
-{"deck": {"file_name": "deck.pptx", "version": "v2", "note": "compress for 10-min talk"},
+{"deck": {"file_name": "deck.pptx", "version": "v2", "note": "compress for 10-min talk",
+          "footer": "Group meeting", "ensure_layout_elements": true},
  "operations": [
    {"op": "set_title", "slide": 2, "text": "..."},
    {"op": "set_bullets", "slide": 2, "bullets": ["...", {"text": "...", "level": 1}]},
+   {"op": "add_bullets", "slide": 2, "bullets": ["new point"]},
+   {"op": "remove_bullet", "slide": 2, "text": "phrase to drop"},
    {"op": "set_notes", "slide": 2, "notes": "..."},
+   {"op": "delete_notes", "slide": 2},
    {"op": "replace_text", "slide": "all", "old": "old", "new": "new"},
    {"op": "set_figure", "slide": 3, "path": "figures/fig1.png", "crop": [0, 0, 1, 1]},
+   {"op": "set_footer", "slide": "all", "text": "Group meeting"},
    {"op": "add_slide", "after": 4, "layout": "Title and Content", "title": "...",
-    "bullets": ["..."], "notes": "...", "figure": {"path": "figures/fig2.png"}},
+    "bullets": ["..."], "notes": "...", "figure": {"path": "figures/fig2.png"},
+    "evidence": [{"type": "text", "page": 2, "quote": "verbatim sentence"}]},
    {"op": "delete_slide", "slide": 6},
    {"op": "duplicate_slide", "slide": 2, "after": 2},
-   {"op": "move_slide", "slide": 5, "to": 2},
-   {"op": "rollback", "version": "v1"}
+   {"op": "move_slide", "slide": 5, "to": 2}
  ]}
 ```
 
-Content edits (title, bullets, notes, text, figure) address slides by their **current 1-based
-index**. The operations run in order; the first failing operation stops the list, the deck
-stays at its previous version and the error is recorded — no half-applied state is saved.
+Content edits address slides by their **current 1-based index**. Operations run in order; the
+first failing operation stops the list, the deck stays at its previous version and the error
+is recorded — no half-applied state is saved.
+
+Round 2 additions:
+
+- `add_bullets` appends paragraphs to the body placeholder; `remove_bullet` drops paragraphs
+  containing a phrase; `delete_notes` clears the notes; `set_footer` sets footer text on one
+  or all slides (footer placeholders only);
+- `replace_text` now also searches **table cells and speaker notes**;
+- `duplicate_slide` copies **pictures** too (blob, position, size, crop) and records the lineage;
+- `add_slide` accepts `evidence` (used by the effective plan);
+- after the operations, when `deck.ensure_layout_elements` is true (default) every slide that
+  lacks the layout's FOOTER / SLIDE_NUMBER placeholders gets them cloned (10 pt) — the counts
+  are recorded in `edit_report.json.layout_elements_added`;
+- **lineage**: each operation that adds/deletes/moves/duplicates a slide updates the slide
+  lineage; `edit_report.json.lineage` and `history.json[*].lineage` record where every final
+  slide came from. When `--plan slide_plan.json` is given, `slide_plan.effective.json` is
+  written mapping each final slide to its source plan spec (evidence included; added slides
+  match a plan slide by title when they carry no evidence). Verification uses the effective
+  plan, so evidence checks stay aligned after reordering/adding/deleting slides.
 
 ## Versions, diff and rollback
 
@@ -69,29 +103,32 @@ stays at its previous version and the error is recorded — no half-applied stat
   continues with later operations; `versions/` keeps every snapshot, so any version can be
   restored by copying the file.
 
-## Verification (`verify_deck.py`)
+## Verification (`verify_deck.py`) and audits
 
-- **template audit**: slide masters, every slide layout and the theme XML parts of the deck
-  are byte-identical to the template; slide size matches; every slide layout used exists in
-  the template; theme fonts (major/minor latin) are reported and flagged if missing on this
-  machine; explicit run fonts are listed (the scripts themselves never set a font name);
-- **per slide**: title text present, notes present (≥20 chars, not a copy of the slide text),
-  pictures and placeholder/text-box counts, content placeholder use;
-- **overflow risk**: estimated wrapped-line height from font metrics against the frame height
-  per text frame (flagged slides listed);
-- **evidence**: when a slide plan has evidence, page quotes are resolved against the paper
-  text and figure/table labels against the extracted captions;
-- **numbers**: numbers on a slide must occur in the paper;
-- **render**: `soffice --headless --convert-to pdf` then per-slide PNG when LibreOffice is
-  installed; otherwise the report states that no preview was produced.
+`verify_deck.py --template` → template audit: slide masters, all layouts and theme XML parts
+byte-identical to the template; slide size equal; layouts used exist in the template; theme
+fonts reported; per-slide title, notes (≥20 chars, not a copy of the bullets), overflow
+estimate (measured with the deck theme font), evidence resolution (page quotes / figure-table
+labels against `paper.json`; quote matching normalises case, ligatures and line-break
+hyphenation), numbers vs paper, render (LibreOffice → PDF → PNG) when available. Footer and
+slide-number text is excluded from the slide text/numbers it checks.
+
+`audit_layout.py` (round 2) → batch consistency: title is a template placeholder and on the
+ladder; title/body size sets; title placeholder geometry identical across slides sharing a
+layout; free text boxes counted; footer/slide-number placeholders present when the template
+defines them and the slide number text equals the index; all shapes inside the slide; picture
+aspect ratio kept; caption/table counts; theme text/background **contrast ratio (WCAG)**;
+render/PDF agreement when a render exists. `result.json.layout_audit` carries the verdict.
 
 ## Outputs
 
-`deck.pptx` (editable; template masters/layouts/theme preserved) · `versions/` · `history.json`
-· `diff_<version>.json|md` · `evidence_map.json` · `validation.json` · `report.md` ·
-`speaker_notes.md` (when built) · `edit_report.json` (operation results) · `paper.json/md` ·
-`starting_deck.pptx` · `render/` (when a renderer exists) · `result.json` (`case_id`,
-`output_contract` mapping, deck, versions, limits).
+`deck.pptx` (editable; template masters/layouts/theme preserved) · `versions/` ·
+`history.json` · `diff_<version>.json|md` · `edit_report.json` (operations, lineage, layout
+element counts) · `slide_plan.effective.json` (after edits/splits) · `template_profile.json` ·
+`layout_report.json` · `layout_audit.json` · `evidence_map.json` · `validation.json` ·
+`report.md` · `speaker_notes.md` · `paper.json/md` · `figures/` + `figures.json` ·
+`starting_deck.pptx` · `render/` (when rendered) · `result.json` (`case_id`,
+`output_contract` mapping, deck, versions, validation, layout_audit, limits).
 
 ## Rules
 
@@ -125,14 +162,19 @@ stays at its previous version and the error is recorded — no half-applied stat
 
 ## Limits
 
-- `duplicate_slide` copies title/body/notes but not pictures (recorded per operation);
-- `set_bullets`/`set_notes` need the matching placeholder; slides without one are not
-  editable this way (the operation errors and reports it);
-- overflow is a font-metric **estimate** (word-wrapping approximation), not a pixel render;
-- evidence checks need `paper.json`; a case with only a starting deck gets structure/template
-  checks but no evidence check;
-- scanned PDFs without a text layer need OCR before extraction; figures are not auto-cropped
-  from the PDF (provide image paths in the plan);
+- `set_bullets`/`set_notes` need the matching placeholder; slides without one error and
+  report it;
+- overflow is a font-metric **estimate** (wrapping approximation), not a pixel render;
+  body text that does not fit at the floor is split onto a continuation slide by the adapter
+  (with `slide_plan.effective.json`), a single non-fitting bullet is flagged;
+- evidence checks need `paper.json`; without it, structure/template checks still run;
+- scanned PDFs without a text layer need OCR before extraction; figure crops are heuristic
+  (image bbox or the band above the caption) and are skipped for non-PDF papers;
+- `duplicate_slide` copies text, notes and pictures but not tables; other shapes (charts,
+  connectors) are not duplicated;
+- the font pairing/fallback and CJK `a:ea` handling apply to decks built by
+  `adapt_template.py`; edited starting decks keep their existing run fonts (only the layout
+  footer/slide-number clones get 10 pt);
 - rendering and font availability depend on the environment.
 
 ## Minimal example
@@ -159,9 +201,14 @@ in `limits`.
 SKILL.md
 scripts/run_case.py    discovery + the right chain → result.json
 scripts/extract_paper.py  pages/sections/figure-table captions → paper.json, paper.md
-scripts/build_deck.py  slide_plan.json + template → deck.pptx (placeholders, notes)
-scripts/deck_edit.py   operations + versions + diffs + rollback
+scripts/extract_figures.py  figure crops → figures/, figures.json
+scripts/make_plan.py   auto slide plan from the paper (when none is supplied)
+scripts/template_profile.py  layouts/placeholders/theme/roles → template_profile.json
+scripts/adapt_template.py  template-faithful build: layout, fonts, ladder, split, captions, tables
+scripts/deck_edit.py   operations + lineage + versions + diffs + footer/number restore
+scripts/build_deck.py  legacy simple builder (used when no template exists)
 scripts/verify_deck.py template audit, overflow, fonts, evidence, numbers, notes, render
+scripts/audit_layout.py  batch consistency + contrast + render/PPTX agreement
 references/edit-operations.md, versioning.md, template-and-render.md, failure-modes.md
 templates/edit_plan.schema.json, edit_plan.example.json, slide_plan.schema.json,
           slide_plan.example.json
