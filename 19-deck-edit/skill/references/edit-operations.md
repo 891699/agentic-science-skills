@@ -35,3 +35,23 @@ picture. Without a content placeholder the picture is placed below the title (84
 - translating text (the agent writes the new text);
 - adding charts from data (use `set_figure` with a prepared image, or rebuild with a script);
 - picture duplication across `duplicate_slide`.
+
+
+## Round 2 operations
+
+| op | fields | effect |
+|---|---|---|
+| `add_bullets` | `slide`, `bullets` | appends paragraphs to the body placeholder |
+| `remove_bullet` | `slide`, `text` | drops body paragraphs containing the text |
+| `delete_notes` | `slide` | clears the notes |
+| `set_footer` | `slide` (`"all"` or index), `text` | sets the footer placeholder text |
+
+- `replace_text` also searches table cells and speaker notes;
+- `duplicate_slide` copies pictures (blob, position, size, crop) as well as title/body/notes;
+- `add_slide` accepts `evidence`, used by the effective plan;
+- after the operations, missing layout FOOTER / SLIDE_NUMBER placeholders are cloned onto
+  every slide (`ensure_layout_elements`, default true; counts in `edit_report.json`);
+- slide lineage is tracked through add/delete/move/duplicate and written to
+  `edit_report.json.lineage`, `history.json[*].lineage`, and (with `--plan`)
+  `slide_plan.effective.json`, which maps each final slide to its source spec for evidence
+  verification.
