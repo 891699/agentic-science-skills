@@ -43,6 +43,23 @@ python3 /skills/weekly-skill/scripts/run_case.py --input /input --out /app/outpu
 `edit_report.json`、`evidence_map.json`、`validation.json`、`report.md`、`paper.json/md`、
 `render/`、`result.json`（`case_id`、`output_contract` 映射、版本与限制）。
 
+## 好效果（本轮迭代）
+
+- **模板保真构建**：不再只用简化 build；有模板时先 	emplate_profile.py 剖析版式/占位符/主题字体/色系，再用 dapt_template.py 按版式与占位符填入，标题/正文走字号阶梯，图片等比放置并可带图注，超长正文按“拆页不压字”处理（续页标题加 (cont.)，写 slide_plan.effective.json），支持表格与占位符回退；缺失主题字体时按已安装回退并显式设置 run，中文 run 自动获得 :ea 字体（ont_resolution 有据可查）。
+- **编辑链路增强**（deck_edit.py）：
+  - 新操作：dd_bullets / 
+emove_bullet / delete_notes / set_footer；dd_slide 可带 evidence；
+  - 
+eplace_text 现在也替换表格单元格与备注；
+  - duplicate_slide 连图片一起复制（blob/位置/尺寸/裁剪），并在 lineage 里标注来源；
+  - 每次 add/delete/move/duplicate 都更新 **slide lineage**，写入 edit_report.json.lineage、history.json[*].lineage，并生成 slide_plan.effective.json（最终页 → 原计划页/新增页 spec，含证据；新增页无证据时按标题匹配原计划）——**校验用 effective plan，增删改序后证据核对仍对齐**；
+  - 编辑后自动为缺页脚/页码占位符的页克隆 layout 的占位符（10 pt，计数记录）。
+- **一致性审计**（新增 udit_layout.py）：标题占位符几何同版式一致、页码文本=页序、图注/表格计数、主题文字/背景 **WCAG 对比度**（<3.0 报警）、自由文本框计数、形状边界、图片纵横比、显式字体清单；有 
+ender/deck.pdf 时核对页数/页面尺寸/标题文本/PDF 字体。
+- **自动发现与自动计划**：论文优先选 PDF；extract_figures.py 自动从 PDF 裁图；没有 slide_plan.json 时 make_plan.py 自动起草（标题取各节首句、要点为后续句、逐字页引文证据、自动附图、备注含过渡），并在 limits 标注需复核；只有起始稿时用空 edit_plan 走一遍规范化（补页脚/页码）再校验。
+- **校验修正**：页脚/页码占位符文本不再被当作正文数字参与“数字必须在论文中”的核对（此前会误报页码数字）。
+- **回归验证**：主 demo（起始稿+edit_plan，6 页）9/9 操作成功，alidation.ok=true、udit.ok=true、页脚/页码补齐 6/6、lineage/effective plan 生成；paper-only（自动计划 7 页）与 deck-only（规范化 4 页）均 alidation.ok=true、udit.ok=true；中文与拆页/表格等边界在 dapt_template 侧测试通过。
+
 ## 好效果
 
 **实际做过的验证（合成样例，非正式测试结果）**：
