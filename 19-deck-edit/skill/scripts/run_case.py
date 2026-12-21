@@ -113,14 +113,14 @@ def main(argv: list[str] | None = None) -> int:
     plan_path = args.plan
     edit_plan_path = args.edit_plan
     pptx_files = []
+    paper_candidates = []
     for path in sorted(input_dir.rglob("*")):
         if not path.is_file():
             continue
         suffix = path.suffix.lower()
         name = path.name.lower()
-        if suffix in PAPER_EXT and paper_path is None and "task" not in name and \
-                path.stem.lower() != "case":
-            paper_path = path
+        if suffix in PAPER_EXT and "task" not in name and path.stem.lower() != "case":
+            paper_candidates.append(path)
         elif suffix == ".pptx":
             pptx_files.append(path)
         elif suffix == ".json" and name in ("slide_plan.json", "deck_plan.json") and not plan_path:
@@ -128,6 +128,10 @@ def main(argv: list[str] | None = None) -> int:
         elif suffix == ".json" and name in ("edit_plan.json", "edits.json", "operations.json") \
                 and not edit_plan_path:
             edit_plan_path = path
+    priority = {".pdf": 0, ".docx": 1, ".doc": 1, ".md": 2, ".txt": 3}
+    if paper_candidates:
+        paper_candidates.sort(key=lambda item: priority.get(item.suffix.lower(), 9))
+        paper_path = paper_candidates[0]
     for path in pptx_files:
         lowered = path.name.lower()
         if template_path is None and any(hint in lowered for hint in
@@ -150,6 +154,16 @@ def main(argv: list[str] | None = None) -> int:
     paper_json = out_dir / "paper.json"
     if paper_path:
         run_script("extract_paper.py", [str(paper_path), str(out_dir)], log)
+        if paper_json.exists():
+            run_script("extract_figures.py", [str(paper_path), str(out_dir)], log)
+            if plan_path is None and not starting_deck:
+                code = run_script("make_plan.py", [str(paper_json), str(out_dir)], log)
+                candidate = out_dir / "slide_plan.auto.json"
+                if code == 0 and candidate.exists():
+                    plan_path = candidate
+                    limits.append("no slide_plan.json in the input: an auto-drafted plan "
+                                  "(slide_plan.auto.json) from the paper's own sentences was "
+                                  "used; review the claims before presenting")
     else:
         limits.append("no paper file in the input; evidence/numbers checked only if a paper "
                       "is supplied")
@@ -159,7 +173,8 @@ def main(argv: list[str] | None = None) -> int:
     if starting_deck and edit_plan_path:
         code = run_script("deck_edit.py", [str(starting_deck), str(edit_plan_path),
                                            str(out_dir)] +
-                          (["--template", str(template_path)] if template_path else []), log)
+                          (["--template", str(template_path)] if template_path else []) +
+                          (["--plan", str(plan_path)] if plan_path else []), log)
         edit_report_path = out_dir / "edit_report.json"
         if edit_report_path.exists():
             report = json.loads(edit_report_path.read_text(encoding="utf-8"))
@@ -171,11 +186,24 @@ def main(argv: list[str] | None = None) -> int:
             shutil.copyfile(starting_deck, out_dir / "starting_deck.pptx") \
                 if (out_dir / "starting_deck.pptx").exists() is False else None
     elif starting_deck and not edit_plan_path:
-        deck_name = starting_deck.name
-        shutil.copyfile(starting_deck, out_dir / deck_name)
-        deck_path = out_dir / deck_name
-        limits.append("no edit_plan.json found: the starting deck was passed through "
-                      "unchanged (verification only)")
+        empty_plan = out_dir / "edit_plan.empty.json"
+        empty_plan.write_text(json.dumps({
+            "deck": {"file_name": "deck.pptx", "version": "v1",
+                     "note": "no edits; layout elements (footer / slide number) normalised"},
+            "operations": []}, ensure_ascii=False), encoding="utf-8")
+        code = run_script("deck_edit.py", [str(starting_deck), str(empty_plan), str(out_dir)] +
+                          (["--template", str(template_path)] if template_path else []) +
+                          (["--plan", str(plan_path)] if plan_path else []), log)
+        edit_report_path = out_dir / "edit_report.json"
+        if edit_report_path.exists():
+            report = json.loads(edit_report_path.read_text(encoding="utf-8"))
+            deck_path = out_dir / report.get("deck_out") if report.get("deck_out") else None
+        if deck_path is None:
+            deck_name = starting_deck.name
+            shutil.copyfile(starting_deck, out_dir / deck_name)
+            deck_path = out_dir / deck_name
+        limits.append("no edit_plan.json found: the deck was normalised (layout footer / "
+                      "slide-number placeholders) and verified; no content edits")
         # record v0/v1 history for traceability
         versions = out_dir / "versions"
         versions.mkdir(exist_ok=True)
@@ -191,9 +219,14 @@ def main(argv: list[str] | None = None) -> int:
         if not paper_arg:
             limits.append("building from slide_plan requires paper.json; extraction failed")
         else:
-            code = run_script("build_deck.py", [str(plan_path), paper_arg,
-                                                str(template_path) if template_path else "none",
-                                                str(out_dir)], log)
+            if template_path:
+                run_script("template_profile.py", [str(template_path), str(out_dir)], log)
+                code = run_script("adapt_template.py", [str(plan_path), str(template_path),
+                                                        str(out_dir / "template_profile.json"),
+                                                        str(out_dir)], log)
+            else:
+                code = run_script("build_deck.py", [str(plan_path), paper_arg, "none",
+                                                    str(out_dir)], log)
             if code == 0:
                 plan = json.loads(plan_path.read_text(encoding="utf-8"))
                 deck_name = (plan.get("deck") or {}).get("file_name") or "deck.pptx"
@@ -202,10 +235,16 @@ def main(argv: list[str] | None = None) -> int:
                     versions = out_dir / "versions"
                     versions.mkdir(exist_ok=True)
                     shutil.copyfile(deck_path, versions / "v1.pptx")
+                    report_file = out_dir / "layout_report.json"
+                    if not report_file.exists():
+                        report_file = out_dir / "build_report.json"
+                    records = []
+                    if report_file.exists():
+                        records = json.loads(report_file.read_text(
+                            encoding="utf-8")).get("records", [])
                     history = [{"version": "v1", "file": "versions/v1.pptx",
                                 "sha256": sha256_of(deck_path), "slides":
-                                len(json.loads((out_dir / "build_report.json").read_text(
-                                    encoding="utf-8")).get("records", [])),
+                                len(records) if records else None,
                                 "timestamp": dt.datetime.now().isoformat(),
                                 "note": "built from slide_plan.json", "operations": []}]
                     (out_dir / "history.json").write_text(
@@ -215,8 +254,16 @@ def main(argv: list[str] | None = None) -> int:
         limits.append("no slide_plan.json, edit_plan.json or deck found: extraction only")
 
     validation = None
+    layout_audit = None
+    effective_plan = out_dir / "slide_plan.effective.json"
     if deck_path and deck_path.exists():
-        plan_for_verify = plan_path if plan_path else (edit_plan_path or None)
+        if effective_plan.exists():
+            plan_for_verify = effective_plan
+        elif plan_path and Path(plan_path).exists() and Path(plan_path).suffix == ".json" and \
+                Path(plan_path) not in (template_path, edit_plan_path):
+            plan_for_verify = plan_path
+        else:
+            plan_for_verify = None
         code = run_script("verify_deck.py", [str(deck_path),
                                               str(paper_json) if paper_json.exists() else "none",
                                               str(plan_for_verify) if plan_for_verify else "none",
@@ -238,6 +285,17 @@ def main(argv: list[str] | None = None) -> int:
         elif history:
             (out_dir / "history.json").write_text(json.dumps(history, ensure_ascii=False,
                                                              indent=1), encoding="utf-8")
+        if template_path:
+            profile_path = out_dir / "template_profile.json"
+            if not profile_path.exists():
+                run_script("template_profile.py", [str(template_path), str(out_dir)], log)
+            run_script("audit_layout.py", [str(deck_path), str(template_path), str(out_dir),
+                                           "--profile", str(profile_path)], log)
+            if (out_dir / "layout_audit.json").exists():
+                layout_audit = json.loads((out_dir / "layout_audit.json").read_text(
+                    encoding="utf-8"))
+                for problem in layout_audit.get("problems") or []:
+                    limits.append("layout: " + problem)
 
     (out_dir / "run.log").write_text("\n".join(log) + "\n", encoding="utf-8")
     contract = case.get("output_contract") or {}
@@ -248,9 +306,14 @@ def main(argv: list[str] | None = None) -> int:
                     "history": "history.json", "versions": "versions/",
                     "evidence_map": "evidence_map.json" if (out_dir / "evidence_map.json").exists()
                     else None,
+                    "template_profile": "template_profile.json" if (out_dir / "template_profile.json").exists() else None,
+                    "layout_report": "layout_report.json" if (out_dir / "layout_report.json").exists() else None,
+                    "layout_audit": "layout_audit.json" if (out_dir / "layout_audit.json").exists() else None,
+                    "effective_plan": "slide_plan.effective.json" if (out_dir / "slide_plan.effective.json").exists() else None,
                     "validation": "validation.json", "report": "report.md", "paper": "paper.json",
                     "render": "render/", "log": "run.log"})
-    ok = bool(deck_path and validation and validation.get("ok"))
+    ok = bool(deck_path and validation and validation.get("ok") and
+              (layout_audit is None or layout_audit.get("ok")))
     status = "success" if ok else ("partial" if deck_path or paper_json.exists() else "failed")
     result = {"schema": "deck-skill/result/1.0", "case_id": case_id, "status": status,
               "output_contract": case.get("output_contract"), "results": results,
@@ -262,7 +325,8 @@ def main(argv: list[str] | None = None) -> int:
               "deck": {"file": deck_path.name if deck_path else None,
                        "slides": (validation or {}).get("n_slides"),
                        "versions": [item.get("version") for item in history]},
-              "validation": validation, "limits": limits, "sources": sources,
+              "validation": validation, "layout_audit": layout_audit,
+              "limits": limits, "sources": sources,
               "run": {"started": started.isoformat(),
                       "seconds": round((dt.datetime.now() - started).total_seconds(), 2),
                       "tool": "deck-skill/1.0"}}
