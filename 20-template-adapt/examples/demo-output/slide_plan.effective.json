@@ -1,0 +1,105 @@
+{
+ "deck": {
+  "title": "Porous Carbon Electrodes for High-Rate Sodium Storage",
+  "language": "en",
+  "max_slides": 10,
+  "file_name": "deck.pptx"
+ },
+ "slides": [
+  {
+   "id": "S1",
+   "layout": "Title Slide",
+   "title": "Porous Carbon Electrodes for High-Rate Sodium Storage",
+   "subtitle": "Paper presentation",
+   "notes": "Open with the storage problem: sodium ions must move fast.",
+   "evidence": [
+    {
+     "type": "text",
+     "page": 1,
+     "quote": "Sodium-ion batteries need electrodes that store sodium quickly."
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "layout": "Title and Content",
+   "title": "Gap: pore size and rate capability are not linked yet",
+   "bullets": [
+    "Porous carbons offer open channels",
+    "The pore-size / rate relationship is unsettled"
+   ],
+   "notes": "Explain the gap; transition to the synthesis.",
+   "evidence": [
+    {
+     "type": "text",
+     "page": 1,
+     "quote": "the relationship between pore size and rate capability is not settled"
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "layout": "Title and Content",
+   "title": "Result: 312 mAh g-1 at 2 C, 91% after 500 cycles",
+   "bullets": [
+    "At 2 C: 312 mAh g-1",
+    "Retention: 91% after 500 cycles",
+    "Capacity at 0.2 C: 418 mAh g-1"
+   ],
+   "figure": {
+    "path": "figures/fig1.png",
+    "label": "Figure 1"
+   },
+   "notes": "Read the figure left to right (C-rate rising).",
+   "evidence": [
+    {
+     "type": "figure",
+     "label": "Figure 1"
+    },
+    {
+     "type": "text",
+     "page": 2,
+     "quote": "At 2 C the electrode delivered 312 mAh g-1"
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "layout": "Title and Content",
+   "title": "Mechanism and limitations",
+   "bullets": [
+    "12 nm pores shorten the sodium diffusion length",
+    "Rate is limited by surface kinetics, not bulk diffusion"
+   ],
+   "notes": "The authors' interpretation, not a direct measurement of surface kinetics.",
+   "evidence": [
+    {
+     "type": "text",
+     "page": 2,
+     "quote": "The 12 nm pores shorten the sodium diffusion length."
+    },
+    {
+     "type": "table",
+     "label": "Table 1"
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "layout": "Title and Content",
+   "title": "Take-home: 12 nm pores give 312 mAh g-1 at 2 C",
+   "bullets": [
+    "Pore size controls rate capability",
+    "91% capacity retention after 500 cycles"
+   ],
+   "notes": "Close on the two numbers the audience should remember; invite questions about the kinetics claim.",
+   "evidence": [
+    {
+     "type": "text",
+     "page": 2,
+     "quote": "Porous carbon electrodes with 12 nm pores combine fast kinetics with stable cycling."
+    }
+   ]
+  }
+ ]
+}
