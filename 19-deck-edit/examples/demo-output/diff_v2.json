@@ -8,7 +8,7 @@
     {
      "field": "body",
      "before": "Paper presentation",
-     "after": "Group meeting notes"
+     "after": "Group meeting notes\n1"
     }
    ]
   },
@@ -23,12 +23,32 @@
     {
      "field": "body",
      "before": "Porous carbons offer open channels The pore-size / rate relationship is unsettled",
-     "after": "Porous carbons offer open channels Pore-size / rate link is unsettled"
+     "after": "Porous carbons offer open channels Pore-size / rate link is unsettled\n2"
     },
     {
      "field": "notes",
      "before": "Explain the gap; transition to the synthesis.",
      "after": "State the gap in one sentence; the introduction gives no mechanism. Transition: the authors test a resorcinol-formaldehyde carbon."
+    }
+   ]
+  },
+  {
+   "slide": 3,
+   "changes": [
+    {
+     "field": "body",
+     "before": "At 2 C: 312 mAh g-1 Retention: 91% after 500 cycles Capacity at 0.2 C: 418 mAh g-1",
+     "after": "At 2 C: 312 mAh g-1 Retention: 91% after 500 cycles Capacity at 0.2 C: 418 mAh g-1\n3"
+    }
+   ]
+  },
+  {
+   "slide": 4,
+   "changes": [
+    {
+     "field": "body",
+     "before": "12 nm pores shorten the sodium diffusion length Rate is limited by surface kinetics, not bulk diffusion",
+     "after": "12 nm pores shorten the sodium diffusion length Rate is limited by surface kinetics, not bulk diffusion\n4"
     }
    ]
   },
