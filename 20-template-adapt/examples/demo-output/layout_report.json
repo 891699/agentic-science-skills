@@ -3,9 +3,40 @@
  "template": "template.pptx",
  "slides": 5,
  "truncated": 0,
- "fonts_used_for_fitting": {
-  "latin": "C:\\Windows\\Fonts\\calibri.ttf",
-  "ea": "C:\\Windows\\Fonts\\calibri.ttf"
+ "font_resolution": {
+  "latin": {
+   "requested": "Calibri",
+   "resolved": "Calibri",
+   "available": true,
+   "requested_installed": true,
+   "file": "C:\\Windows\\Fonts\\calibri.ttf"
+  },
+  "ea": {
+   "requested": null,
+   "resolved": "Noto Sans SC",
+   "available": true,
+   "requested_installed": null,
+   "file": "C:\\Windows\\Fonts\\Noto Sans SC (TrueType).otf",
+   "usable": true
+  },
+  "cjk_available": true
+ },
+ "figure_numbers": [
+  "Figure 1"
+ ],
+ "theme_colours": {
+  "dk1": "#000000",
+  "lt1": "#FFFFFF",
+  "dk2": "#1F497D",
+  "lt2": "#EEECE1",
+  "accent1": "#4F81BD",
+  "accent2": "#C0504D",
+  "accent3": "#9BBB59",
+  "accent4": "#8064A2",
+  "accent5": "#4BACC6",
+  "accent6": "#F79646",
+  "hlink": "#0000FF",
+  "folHlink": "#800080"
  },
  "records": [
   {
@@ -20,12 +51,14 @@
     "SUBTITLE"
    ],
    "figures": [],
+   "tables": [],
    "overflow": false,
+   "fallbacks": [],
    "title": {
     "text_len": 53,
     "font_pt": 40,
-    "est_lines": 2,
-    "required_pt": 100.0,
+    "est_lines": 1,
+    "required_pt": 50.0,
     "height_pt": 105.8,
     "fits": true
    },
@@ -46,7 +79,9 @@
     "TITLE"
    ],
    "figures": [],
+   "tables": [],
    "overflow": false,
+   "fallbacks": [],
    "title": {
     "text_len": 53,
     "font_pt": 32,
@@ -86,10 +121,18 @@
      "height_in": 3.05,
      "source_aspect": 1.5625,
      "placed_aspect": 1.5625,
-     "aspect_preserved": true
+     "aspect_preserved": true,
+     "caption": {
+      "shape": "TextBox 4",
+      "text": "Figure 1",
+      "font_pt": 11,
+      "top_in": 6.0
+     }
     }
    ],
+   "tables": [],
    "overflow": false,
+   "fallbacks": [],
    "title": {
     "text_len": 48,
     "font_pt": 32,
@@ -121,7 +164,9 @@
     "TITLE"
    ],
    "figures": [],
+   "tables": [],
    "overflow": false,
+   "fallbacks": [],
    "title": {
     "text_len": 25,
     "font_pt": 40,
@@ -153,7 +198,9 @@
     "TITLE"
    ],
    "figures": [],
+   "tables": [],
    "overflow": false,
+   "fallbacks": [],
    "title": {
     "text_len": 46,
     "font_pt": 32,
