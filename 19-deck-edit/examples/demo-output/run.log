@@ -1,6 +1,16 @@
-$ extract_paper.py examples\demo-input\paper.md examples\demo-output -> exit 0
-{"pages": 1, "sections": 1, "figures": 1, "tables": 1, "words": 239, "title": "Porous Carbon Electrodes for High-Rate Sodium Storage"}
-$ deck_edit.py examples\demo-input\starting_deck.pptx examples\demo-input\edit_plan.json examples\demo-output --template examples\demo-input\template.pptx -> exit 0
+$ extract_paper.py examples\demo-input\paper.pdf examples\demo-output -> exit 0
+{"pages": 2, "sections": 7, "figures": 1, "tables": 1, "words": 198, "title": "Porous Carbon Electrodes for High-Rate Sodium Storage"}
+E:\python\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+$ extract_figures.py examples\demo-input\paper.pdf examples\demo-output -> exit 0
+{"figures": 1, "extracted": 0}
+E:\python\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+$ deck_edit.py examples\demo-input\starting_deck.pptx examples\demo-input\edit_plan.json examples\demo-output --template examples\demo-input\template.pptx --plan examples\demo-input\slide_plan.json -> exit 0
 {"ok": true, "version": "v2", "operations_ok": 6, "operations_total": 6, "slides": 5, "error": null}
-$ verify_deck.py examples\demo-output\deck.pptx examples\demo-output\paper.json examples\demo-input\slide_plan.json examples\demo-output --template examples\demo-input\template.pptx -> exit 0
+$ verify_deck.py examples\demo-output\deck.pptx examples\demo-output\paper.json examples\demo-output\slide_plan.effective.json examples\demo-output --template examples\demo-input\template.pptx -> exit 0
 {"slides": 5, "ok": true, "failures": [], "render": "none", "render_ok": false, "template": "template.pptx"}
+$ template_profile.py examples\demo-input\template.pptx examples\demo-output -> exit 0
+{"slide_in": [10.0, 7.5], "layouts": 11, "roles": {"title": 1, "slide_number": 11, "footer": 11, "content": 8, "picture": 5}, "theme_fonts": {"major": {"latin": "Calibri"}, "minor": {"latin": "Calibri"}, "colours": {"dk1": "#000000", "lt1": "#FFFFFF", "dk2": "#1F497D", "lt2": "#EEECE1", "accent1": "#4F81BD", "accent2": "#C0504D", "accent3": "#9BBB59", "accent4": "#8064A2", "accent5": "#4BACC6", "a
+$ audit_layout.py examples\demo-output\deck.pptx examples\demo-input\template.pptx examples\demo-output --profile examples\demo-output\template_profile.json -> exit 0
+{"ok": true, "slides": 5, "title_sizes": [], "body_sizes": [], "problems": [], "render_checked": false}
