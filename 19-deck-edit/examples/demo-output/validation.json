@@ -1,7 +1,7 @@
 {
  "deck": "deck.pptx",
  "n_slides": 5,
- "max_slides": 10,
+ "max_slides": 5,
  "layouts_used": [
   "Title Slide",
   "Title and Content"
