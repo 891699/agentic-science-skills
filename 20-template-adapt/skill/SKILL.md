@@ -43,50 +43,74 @@ placeholders.
 ## Adaptation rules (`layout_report.json` records each decision)
 
 1. **Role → layout**: slide 1 → title layout (title + subtitle placeholders); `role:
-   "section"` → section-header layout if present; otherwise a title-and-content layout;
-   last-resort fallback is the template's second layout. If the slide plan's layout name
-   exists in the template it is preferred.
-2. **Placeholders**: title writes to the title placeholder, subtitle to the subtitle
-   placeholder, bullets to the body/object placeholder. Nothing is written into free text
-   boxes; content missing a matching placeholder is reported (`subtitle_ignored`, …).
-3. **Size ladder**: title sizes 40 → 20 pt, body 28 → 16 pt. The largest size whose measured
-   wrapped height fits the placeholder is used (font metrics from the theme's major latin
-   font, fallback DejaVu Sans; 0.1 in text insets). If even the floor does not fit, the floor
-   size is used and the slide is flagged `overflow` in `layout_report.json` and by
-   `verify_deck.py`.
-4. **Figures**: images are placed with `add_picture` inside the content placeholder's
-   geometry — the placeholder is narrowed to 46 % when bullets are also present, otherwise
-   the whole content area is used. Several figures split the area horizontally with a 0.12 in
-   gap. Height never exceeds the box and the aspect ratio is checked after placement (no
-   stretching); optional `crop` is applied as fractions.
-5. **Footer / slide number**: when the chosen layout has footer or slide-number
-   placeholders, they are cloned into the slide (footer text from `deck.footer` or the
-   placeholder's own text; slide number = page index). Placeholders are cloned with a fresh
-   shape id and 10 pt text.
-6. **Notes**: written to the notes page when the plan has them.
-7. `deck.max_slides` is enforced; excess slides are reported as `truncated`.
+   "section"` → section-header layout if present; otherwise a title-and-content layout; a
+   `layout` name given in the plan is honoured when it exists in the template.
+2. **Fonts (latin / east-asian pairing)**: the template's theme major/minor faces are read;
+   a face installed on this machine is inherited unchanged. A missing face is replaced by an
+   installed fallback, marked in `font_resolution` (`requested`, `resolved`, `available`,
+   `requested_installed`, `file`), and set explicitly on the runs so the renderer does not
+   silently substitute something else. Runs containing CJK characters get a usable CJK face
+   (`a:ea`, e.g. Noto Sans SC / Microsoft YaHei / SimHei / WenQuanYi) when one is available.
+   Text fitting measures mixed Latin/CJK text per character with the latin and ea metrics.
+3. **Placeholders + fallback**: title → title placeholder, subtitle → subtitle placeholder,
+   bullets → body/object placeholder. When the chosen layout lacks that placeholder the text
+   is written into a text box inside the safe area (title 0.4 in margins, body 0.5 in) and
+   recorded under `fallbacks` (`placeholder`, `kind`, `box`, `font_pt`); the same rule applies
+   to subtitles on content layouts.
+4. **Size ladder & overflow policy**: titles 40→20 pt, bodies 28→16 pt (table 18→10 pt). The
+   largest size whose measured wrapped height fits the placeholder is used. When the body
+   still does not fit at the floor, the bullets are **split onto a continuation slide**
+   (same layout, title `… (cont.)`, same notes/evidence) — the ladder never shrinks below
+   the floor; a single bullet that still does not fit is flagged `overflow`.
+   `slide_plan.effective.json` is the resulting slide sequence (including continuations) and
+   is what verification uses.
+5. **Figures**: inside the content placeholder geometry (narrowed to 46 % when bullets are
+   present), several figures split the area with a 0.12 in gap, the aspect ratio is kept
+   (no stretching), optional `crop`. **Captions**: a figure with `label` and/or `caption`
+   gets a caption box right under the picture (`Figure 1. caption`, 11→9 pt, aligned
+   centre); the labels are collected in `figure_numbers`. An unsupported or missing image is
+   caught per figure and recorded (`missing` / `error`), the rest of the slide still builds.
+6. **Tables**: `table: {columns, rows, label, caption}` → a native PowerPoint table in the
+   content area (or the table/picture placeholder geometry when present), header row bold,
+   font fitted from the table ladder, optional caption box under the table.
+7. **Footer / slide number**: the layout's FOOTER and SLIDE_NUMBER placeholders are cloned
+   into the slide (10 pt); the slide number text equals the slide index (the batch audit
+   checks it).
+8. **Notes**: written to the notes page when the plan has them; notes are not generated
+   automatically.
 
 ## Audits
 
 `verify_deck.py --template` → template audit: slide masters, all layouts and theme XML parts
 byte-identical to the template; slide size equal; layouts used exist in the template; theme
-fonts present on the machine; per-slide title/notes, overflow estimate, evidence resolution
-(page quotes / figure-table labels vs `paper.json`), numbers vs paper, render if LibreOffice.
+fonts present on the machine; per-slide title/notes, overflow estimate (measured with the
+deck's theme font), evidence resolution (page quotes / figure-table labels against
+`paper.json`, quote matching normalising case, ligatures and line-break hyphenation),
+numbers vs paper, render (LibreOffice → PDF → PNG) when available.
 
 `audit_layout.py` → batch consistency and export agreement:
-title is a template placeholder and its size is on the ladder; title/body size sets; free
-text boxes outside placeholders (should be 0); footer and slide-number placeholders present
-on every slide when the template defines them; every shape inside the slide (0.2 in margin);
-pictures keep the source aspect ratio; when `render/deck.pdf` exists: page count == slide
-count, page size == slide size, each slide title appears in its PDF page text, PDF fonts
-listed.
+
+- every slide title is a template placeholder and its size is on the ladder;
+- title/body size sets across slides;
+- **title placeholder geometry identical across slides that share a layout**;
+- free text boxes outside placeholders are counted per slide (fallback boxes from
+  `layout_report.fallbacks` are legitimate and listed);
+- footer / slide-number placeholders present when the template defines them and the slide
+  number text equals the slide index;
+- every shape inside the slide (0.2 in margin);
+- pictures keep the source aspect ratio; caption and table counts per slide;
+- **theme text/background contrast ratio** (WCAG) reported and flagged below 3.0;
+- when `render/deck.pdf` exists: page count == slide count, page size == slide size, each
+  slide title appears in its PDF page text, PDF fonts listed.
 
 ## Outputs
 
-`deck.pptx` · `template_profile.json` · `layout_report.json` · `layout_audit.json` ·
-`validation.json` · `evidence_map.json` · `paper.json`/`paper.md` · `report.md` · `render/`
-(when rendered) · `result.json` (`case_id`, `output_contract` mapping, inputs, deck,
-limits).
+`deck.pptx` · `slide_plan.effective.json` (final slide sequence after any continuation
+splits) · `template_profile.json` · `layout_report.json` (role→layout, font resolution,
+ladder choices, fallbacks, splits, figures/tables/captions, footer/number) ·
+`layout_audit.json` · `validation.json` · `evidence_map.json` · `paper.json`/`paper.md` ·
+`report.md` · `render/` (when rendered) · `result.json` (`case_id`, `output_contract`
+mapping, inputs, deck, layout_report, limits).
 
 ## Failure handling
 
@@ -94,25 +118,39 @@ limits).
 |---|---|
 | no template | `limits` says so; nothing adapted |
 | no content (no plan, no deck) | `limits` says so; extraction/profile only |
-| template has no content placeholder | body bullets cannot be written; reported (`holders` empty), picture placed in fallback safe area |
-| text does not fit at the floor size | floor size used, slide flagged `overflow` in layout_report and validation |
-| figure path missing | skipped and listed in `layout_report.figures` as `missing` |
-| missing theme font | validation failure names it |
-| slide count > `max_slides` | excess dropped, `truncated` reported |
+| template has no content placeholder | bullets go to a fallback text box in the safe area (`fallbacks`), reported, picture placed beside it |
+| template has no subtitle placeholder | subtitle goes to a fallback text box on the title slide, reported |
+| requested font not installed | an installed fallback is used and set explicitly on the runs; `font_resolution` records requested/resolved; validation reports the substitution |
+| no CJK font available | CJK runs keep the theme face; the lack is visible in `font_resolution.cjk_available = false` and `limits` |
+| text does not fit at the floor size | bullets are split onto a continuation slide; a single non-fitting bullet is flagged `overflow` |
+| figure path missing | skipped and listed in `layout_report.figures` as `missing`; other figures still placed |
+| unsupported image format | that figure is recorded with `error`, the slide still builds |
+| table has no columns | recorded `table error`; the rest of the slide still builds |
+| slide count > `max_slides` | excess dropped, `truncated` reported (splits count toward the limit) |
 | LibreOffice absent | deck valid; no render; `limits` states it |
 | evidence quote/number not found | validation failure (same checks as the paper-to-deck skill) |
 | starting deck only | `deck_to_plan.py` converts text+notes; pictures need explicit paths (limit recorded) |
 | master/layout/theme changed | validation failure naming the part |
+| slide-number text ≠ slide index | layout-audit problem |
 
 ## Limits
 
-- the size ladder is a font-metric **estimate** (greedy word wrap), not a pixel render;
-- fitting sets an explicit paragraph font size (size only — family/colour stay the theme's);
+- the size ladder is a font-metric **estimate** (greedy wrap), not a pixel render; CJK text
+  is measured with an available ea font, otherwise with the latin face;
+- fitting sets an explicit paragraph font size (size only — family/colour stay the theme's,
+  except when a missing theme font is replaced by an explicit fallback face);
+- automatic splitting adds slides; the deck never exceeds `max_slides` but the plan's
+  original slide count may differ from the built count (see `slide_plan.effective.json`);
+- captions are only added when the plan provides `label`/`caption`; they are not OCRed from
+  the figure;
+- the table font ladder is a height heuristic, not a cell-by-cell fit;
 - picture placeholders of the template are used as geometry, not via `insert_picture` (so the
   picture is not auto-cropped to the frame);
-- `duplicate`-style slide copying is not offered here (see the deck-editing skill);
-- CJK theme east-asian fonts are profiled but the fitting estimate uses the latin font;
-- no translation, no content generation: text comes from the plan/starting deck.
+- the contrast audit covers the theme's text/background pair, not every accent fill;
+- fallback text boxes are plain text boxes (bullets via `buChar`): they do not inherit
+  placeholder-level formatting beyond the theme;
+- no translation, no content generation: text comes from the plan/starting deck;
+- `duplicate`-style slide copying is not offered here (see the deck-editing skill).
 
 ## Minimal example
 
@@ -125,11 +163,16 @@ python3 ../submission/scripts/run_case.py --input examples/demo-input --out exam
 ```
 
 Results: `deck.pptx` (5 slides: Title Slide + 4 × Title and Content), titles fitted 32–40 pt,
-bodies 28 pt, figure 4.76×3.05 in with aspect preserved, footer + slide number on every
-slide, `validation.ok = true`, `layout_audit.ok = true` (title sizes {32, 40}, body sizes
-{28, 20}, no free text boxes, no shapes outside the slide), only `limits` entry: no
-LibreOffice → no render. A two-figure plan splits the content area (2.32 × 1.48 in each in
-the test).
+bodies 28 pt, figure 4.76×3.05 in with aspect preserved and a "Figure 1" caption box,
+footer + slide number on every slide, theme font Calibri resolved and available, East-Asian
+font resolution recorded (Noto Sans SC), `validation.ok = true`, `layout_audit.ok = true`
+(contrast ratio 21.0, slide numbers match the index, no title-geometry drift), only `limits`
+entry: no LibreOffice → no render.
+
+Edge cases exercised during development: Chinese titles/bullets (ea face applied, validation
+ok); 6 very long bullets split onto three slides (no overflow, effective plan verified);
+a two-column table with caption (audit counts 1 table / 1 caption); a "Title Only" layout
+with bullets (fallback text box recorded, validation ok).
 
 ## Files
 
@@ -139,7 +182,7 @@ scripts/run_case.py       discovery + chain → result.json
 scripts/template_profile.py  layouts/placeholders/theme/roles → template_profile.json
 scripts/extract_paper.py  pages/sections/captions → paper.json/paper.md
 scripts/deck_to_plan.py   starting deck → slide_plan.json (text + notes)
-scripts/adapt_template.py role→layout, placeholders, size ladder, figures, footer/number
+scripts/adapt_template.py role→layout, placeholders+fallback, font pairing, size ladder, split, figures/captions, tables, footer/number, footer/number
 scripts/verify_deck.py    template audit, overflow, evidence, numbers, notes, render
 scripts/audit_layout.py   batch consistency + render/PPTX agreement
 references/template-adaptation.md, size-ladder.md, consistency-audit.md, failure-modes.md
