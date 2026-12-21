@@ -1,6 +1,11 @@
 {
  "deck": "deck.pptx",
  "slides": 5,
+ "theme_contrast": {
+  "text": "#000000",
+  "background": "#FFFFFF",
+  "ratio": 21.0
+ },
  "title_sizes": [
   32.0,
   40.0
@@ -22,6 +27,10 @@
    "body_size_pt": 20.0,
    "footer": true,
    "slide_number": true,
+   "slide_number_text": "1",
+   "captions": 0,
+   "tables": 0,
+   "explicit_fonts": [],
    "pictures": []
   },
   {
@@ -34,6 +43,10 @@
    "body_size_pt": 28.0,
    "footer": true,
    "slide_number": true,
+   "slide_number_text": "2",
+   "captions": 0,
+   "tables": 0,
+   "explicit_fonts": [],
    "pictures": []
   },
   {
@@ -41,11 +54,15 @@
    "layout": "Title and Content",
    "title_is_placeholder": true,
    "title_size_pt": 32.0,
-   "text_boxes_outside_placeholders": 0,
+   "text_boxes_outside_placeholders": 1,
    "placeholders": 4,
    "body_size_pt": 28.0,
    "footer": true,
    "slide_number": true,
+   "slide_number_text": "3",
+   "captions": 1,
+   "tables": 0,
+   "explicit_fonts": [],
    "pictures": [
     {
      "shape": "Picture 3",
@@ -65,6 +82,10 @@
    "body_size_pt": 28.0,
    "footer": true,
    "slide_number": true,
+   "slide_number_text": "4",
+   "captions": 0,
+   "tables": 0,
+   "explicit_fonts": [],
    "pictures": []
   },
   {
@@ -77,6 +98,10 @@
    "body_size_pt": 28.0,
    "footer": true,
    "slide_number": true,
+   "slide_number_text": "5",
+   "captions": 0,
+   "tables": 0,
+   "explicit_fonts": [],
    "pictures": []
   }
  ],
