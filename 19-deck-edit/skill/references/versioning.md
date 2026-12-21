@@ -39,3 +39,15 @@ after (`null` = slide absent in that version).
 copies `versions/v1.pptx` over the working deck (all later operations then apply to that
 state). Rollback does not delete newer snapshots, so any version stays restorable by copying
 it manually.
+
+
+## Lineage and the effective plan (round 2)
+
+Every position-changing operation (add/delete/move/duplicate) updates the slide lineage;
+`edit_report.json.lineage` lists, for each final slide, `origin` (the 1-based index in the
+input deck) or the spec of an added slide, and `duplicated_from` for copies. When
+`--plan slide_plan.json` is supplied, `slide_plan.effective.json` is written: each final slide
+gets its source spec (evidence included; an added slide without evidence is matched to a plan
+slide by title). Verification uses this effective plan so evidence checks stay aligned after
+reordering or insertion; splits from the template adapter are also recorded there
+(`_continuation` slides).
