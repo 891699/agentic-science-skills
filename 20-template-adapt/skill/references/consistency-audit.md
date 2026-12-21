@@ -38,3 +38,16 @@ record carries the reason in `limits` — no claim of a render is made.
 `layout_audit.json` (per-slide details, problems, render audit), `validation.json` (template
 audit, overflow, evidence, numbers, notes), `layout_report.json` (which layout and sizes the
 adapter chose and why), `evidence_map.json` (evidence per slide).
+
+
+## Round 2 checks
+
+- title placeholder geometry (left/top/width/height) identical across slides that share a
+  layout;
+- slide-number text equals the slide index; footer/slide-number placeholders present when
+  the template defines them;
+- caption and table counts per slide;
+- theme text/background contrast ratio (WCAG) reported; flagged below 3.0;
+- font resolution and explicit run fonts listed per slide (`explicit_fonts`);
+- when a render exists, page count, page size, titles-in-PDF and PDF fonts are checked as
+  before; the overflow estimate uses the deck theme font.
