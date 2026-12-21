@@ -6,7 +6,7 @@ $ template_profile.py examples\demo-input\template.pptx examples\demo-output -> 
 {"slide_in": [10.0, 7.5], "layouts": 11, "roles": {"title": 1, "slide_number": 11, "footer": 11, "content": 8, "picture": 5}, "theme_fonts": {"major": {"latin": "Calibri"}, "minor": {"latin": "Calibri"}, "colours": {"dk1": "#000000", "lt1": "#FFFFFF", "dk2": "#1F497D", "lt2": "#EEECE1", "accent1": "#4F81BD", "accent2": "#C0504D", "accent3": "#9BBB59", "accent4": "#8064A2", "accent5": "#4BACC6", "a
 $ adapt_template.py examples\demo-input\slide_plan.json examples\demo-input\template.pptx examples\demo-output\template_profile.json examples\demo-output -> exit 0
 {"deck": "deck.pptx", "slides": 5, "layouts": ["Title Slide", "Title and Content", "Title and Content", "Title and Content", "Title and Content"], "overflow_slides": [], "truncated": 0}
-$ verify_deck.py examples\demo-output\deck.pptx examples\demo-output\paper.json examples\demo-input\slide_plan.json examples\demo-output --template examples\demo-input\template.pptx -> exit 0
+$ verify_deck.py examples\demo-output\deck.pptx examples\demo-output\paper.json examples\demo-output\slide_plan.effective.json examples\demo-output --template examples\demo-input\template.pptx -> exit 0
 {"slides": 5, "ok": true, "failures": [], "render": "none", "render_ok": false, "template": "template.pptx"}
 $ audit_layout.py examples\demo-output\deck.pptx examples\demo-input\template.pptx examples\demo-output --profile examples\demo-output\template_profile.json -> exit 0
 {"ok": true, "slides": 5, "title_sizes": [32.0, 40.0], "body_sizes": [20.0, 28.0], "problems": [], "render_checked": false}
