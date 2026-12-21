@@ -37,6 +37,19 @@ python3 /skills/weekly-skill/scripts/run_case.py --input /input --out /app/outpu
 主题字体缺失 → 校验失败列出；超页数 → 截断并报告；无 LibreOffice → 不声称预览；证据/数字不符
 → 逐条列失败。
 
+## 好效果（本轮迭代）
+
+- **字体搭配与回退**：从模板主题读取 latin / east-asian 字体；已安装则继承；缺失时选择已安装回退（latin: Arial→Helvetica→Liberation Sans→DejaVu Sans；CJK: Noto Sans CJK SC→Noto Sans SC→Source Han Sans SC→Microsoft YaHei→SimHei→WenQuanYi→Arial Unicode MS→DejaVu Sans），并**在 run 上显式设置**，避免渲染器偷偷替换；含中文的 run 会自动获得可用的 :ea 字体。ont_resolution 记录 requested/resolved/available/file；文本适配按字符混排测量（CJK 用 ea 字体、拉丁用 latin 字体）。
+- **溢出策略：拆页不压字**：正文 16 pt 下限仍放不下时，保留能放下的最长前缀，其余放到续页（同版式、标题加 “(cont.)”、保留原备注/证据）；单条仍放不下才标 overflow。slide_plan.effective.json 为最终页序列，校验用它。
+- **占位符回退**：标题/正文/副标题占位符缺失时，在安全区内用文本框写入并在 allbacks 记录；测试中 “Title Only” 版式正文自动回退，校验与审计均通过。
+- **图表编号与图注**：plan 给 label/caption 时在图下生成图注盒（“Figure 1. …”，居中，11→9 pt），收集 igure_numbers；图片格式不支持或路径缺失时记录 error/missing，该页其余元素照常生成。
+- **表格**：支持 plan 	able（columns/rows/label/caption）→ 原生 PowerPoint 表格（表头加粗、表格字号阶梯 18→10 pt、可带表注），放在内容/表格占位符几何内。
+- **审计扩展**（udit_layout）：标题占位符几何在同一版式的页间一致；页码文本等于页序；图注与表格计数；**主题文字/背景对比度**（WCAG 比值，<3.0 报警）；显式 run 字体清单；溢出估算改用演示文稿主题字体。
+- **回归**：demo 5 页仍 alidation.ok = true、udit.ok = true（对比度 21.0、图注 1 张、页码匹配）；边界测试：中文标题/要点通过、6 条超长要点拆成 3 页且无溢出、表格带表注 1 张表/1 张图注、Title Only 版式回退文本框，全部 alidation.ok = true。
+- 
+un_case 现在用 slide_plan.effective.json 做校验，并在 
+esult.json 里带上 layout_report。
+
 ## 好效果
 
 **实际做过的验证（合成样例，非正式测试结果）**：
