@@ -55,11 +55,44 @@
    "op": "add_slide",
    "ok": true,
    "detail": {
-    "title": "Take-home: 12 nm pores give 312 mAh g-1 at 2 C"
+    "title": "Take-home: 12 nm pores give 312 mAh g-1 at 2 C",
+    "index": 5
    }
   }
  ],
+ "layout_elements_added": {
+  "footer": 5,
+  "slide_number": 5,
+  "slides": 5
+ },
  "ok": true,
+ "lineage": [
+  {
+   "origin": 1
+  },
+  {
+   "origin": 2
+  },
+  {
+   "origin": 3
+  },
+  {
+   "origin": 4
+  },
+  {
+   "origin": null,
+   "spec": {
+    "id": null,
+    "title": "Take-home: 12 nm pores give 312 mAh g-1 at 2 C",
+    "notes": "Close on the two numbers the audience should remember; invite questions about the kinetics claim.",
+    "evidence": [],
+    "bullets": [
+     "Pore size controls rate capability",
+     "91% capacity retention after 500 cycles"
+    ]
+   }
+  }
+ ],
  "versions": [
   "v0",
   "v2"
