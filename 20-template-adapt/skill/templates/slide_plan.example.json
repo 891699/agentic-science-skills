@@ -1,36 +1,125 @@
 {
-  "_comment": "EXAMPLE ONLY (synthetic). One claim per slide; evidence must resolve against paper.json; notes are not the bullets repeated.",
-  "deck": {"title": "Paper title", "language": "en", "max_slides": 10, "file_name": "deck.pptx"},
-  "slides": [
+ "_comment": "EXAMPLE ONLY (synthetic). One claim per slide; evidence must resolve against paper.json; notes are not the bullets repeated.",
+ "deck": {
+  "title": "Paper title",
+  "language": "en",
+  "max_slides": 10,
+  "file_name": "deck.pptx"
+ },
+ "slides": [
+  {
+   "id": "S1",
+   "layout": "Title Slide",
+   "title": "Paper title",
+   "subtitle": "Paper presentation",
+   "notes": "Open with the problem; say what the audience should take away.",
+   "evidence": [
     {
-      "id": "S1", "layout": "Title Slide", "title": "Paper title",
-      "subtitle": "Paper presentation",
-      "notes": "Open with the problem; say what the audience should take away.",
-      "evidence": [{"type": "text", "page": 1, "quote": "first sentence of the abstract"}]
-    },
-    {
-      "id": "S2", "layout": "Title and Content",
-      "title": "The gap the paper addresses",
-      "bullets": ["one-line gap", "why existing evidence is insufficient"],
-      "notes": "Explain the gap; transition to the method.",
-      "evidence": [{"type": "text", "page": 1, "quote": "sentence stating the gap"}]
-    },
-    {
-      "id": "S3", "layout": "Title and Content",
-      "title": "Key result: <number> <unit> at <condition>",
-      "bullets": ["metric 1: value", "metric 2: value"],
-      "figure": {"path": "figures/fig1.png", "label": "Figure 1"},
-      "notes": "Read the figure; emphasise the conditions behind each number; backup: Table 1.",
-      "evidence": [{"type": "figure", "label": "Figure 1"},
-                   {"type": "text", "page": 2, "quote": "verbatim result sentence"}]
-    },
-    {
-      "id": "S4", "layout": "Title and Content",
-      "title": "Interpretation and limitations",
-      "bullets": ["mechanism as the authors state it", "limitation stated by the authors"],
-      "notes": "State that this is the authors' interpretation; what would falsify it.",
-      "evidence": [{"type": "text", "page": 2, "quote": "verbatim discussion sentence"},
-                   {"type": "table", "label": "Table 1"}]
+     "type": "text",
+     "page": 1,
+     "quote": "first sentence of the abstract"
     }
-  ]
+   ]
+  },
+  {
+   "id": "S2",
+   "layout": "Title and Content",
+   "title": "The gap the paper addresses",
+   "bullets": [
+    "one-line gap",
+    "why existing evidence is insufficient"
+   ],
+   "notes": "Explain the gap; transition to the method.",
+   "evidence": [
+    {
+     "type": "text",
+     "page": 1,
+     "quote": "sentence stating the gap"
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "layout": "Title and Content",
+   "title": "Key result: <number> <unit> at <condition>",
+   "bullets": [
+    "metric 1: value",
+    "metric 2: value"
+   ],
+   "figure": {
+    "path": "figures/fig1.png",
+    "label": "Figure 1",
+    "caption": "Rate capability of the porous carbon electrode"
+   },
+   "notes": "Read the figure; emphasise the conditions behind each number; backup: Table 1.",
+   "evidence": [
+    {
+     "type": "figure",
+     "label": "Figure 1"
+    },
+    {
+     "type": "text",
+     "page": 2,
+     "quote": "verbatim result sentence"
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "layout": "Title and Content",
+   "title": "Interpretation and limitations",
+   "bullets": [
+    "mechanism as the authors state it",
+    "limitation stated by the authors"
+   ],
+   "notes": "State that this is the authors' interpretation; what would falsify it.",
+   "evidence": [
+    {
+     "type": "text",
+     "page": 2,
+     "quote": "verbatim discussion sentence"
+    },
+    {
+     "type": "table",
+     "label": "Table 1"
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "layout": "Title and Content",
+   "title": "Comparison with reported carbon anodes",
+   "bullets": [
+    "Porous carbon 91% retention at 500 cycles"
+   ],
+   "table": {
+    "label": "Table 1",
+    "caption": "Reported carbon anodes",
+    "columns": [
+     "Material",
+     "Capacity (mAh g-1)",
+     "Retention"
+    ],
+    "rows": [
+     [
+      "Porous carbon",
+      "312",
+      "91% at 500 cycles"
+     ],
+     [
+      "Hard carbon",
+      "250",
+      "80% at 200 cycles"
+     ]
+    ]
+   },
+   "notes": "Read the table row by row; note the conditions behind each number.",
+   "evidence": [
+    {
+     "type": "table",
+     "label": "Table 1"
+    }
+   ]
+  }
+ ]
 }
