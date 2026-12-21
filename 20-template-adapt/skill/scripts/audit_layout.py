@@ -44,6 +44,27 @@ def norm(text: str) -> str:
     return " ".join((text or "").split())
 
 
+
+
+def _luminance(hex_color: str) -> float:
+    value = (hex_color or "#000000").lstrip("#")
+    if len(value) != 6:
+        return 0.0
+    r, g, b = (int(value[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+
+    def linear(channel: float) -> float:
+        return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+
+    return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+
+
+def contrast_ratio(fore: str, back: str) -> float:
+    a, b = _luminance(fore), _luminance(back)
+    hi, lo = max(a, b), min(a, b)
+    return round((hi + 0.05) / (lo + 0.05), 2)
+
+
+
 def audit(deck: Path, template: Path, profile: dict | None, out_dir: Path) -> dict:
     from pptx import Presentation  # type: ignore
     prs = Presentation(str(deck))
@@ -57,6 +78,8 @@ def audit(deck: Path, template: Path, profile: dict | None, out_dir: Path) -> di
     title_sizes: set[float] = set()
     body_sizes: set[float] = set()
     problems: list[str] = []
+    title_geometry: dict[str, set] = {}
+    caption_prefixes = ("Figure", "Fig.", "Table", "图", "表")
     for index, slide in enumerate(prs.slides):
         info = {"slide": index + 1, "layout": slide.slide_layout.name}
         title_shape = slide.shapes.title
@@ -87,6 +110,10 @@ def audit(deck: Path, template: Path, profile: dict | None, out_dir: Path) -> di
         placeholders = 0
         has_footer = False
         has_number = False
+        slide_number_text = None
+        captions = 0
+        tables = 0
+        explicit_fonts: set[str] = set()
         pictures = []
         for shape in slide.shapes:
             kind = _kind(shape) if shape.is_placeholder else ""
@@ -96,10 +123,21 @@ def audit(deck: Path, template: Path, profile: dict | None, out_dir: Path) -> di
                     has_footer = True
                 if kind == "SLIDE_NUMBER":
                     has_number = True
+                    if shape.has_text_frame:
+                        slide_number_text = norm(shape.text_frame.text)
             elif shape.has_text_frame and norm(shape.text_frame.text):
                 text_boxes += 1
+                if norm(shape.text_frame.text).startswith(caption_prefixes):
+                    captions += 1
+            if getattr(shape, "has_table", False):
+                tables += 1
+            if shape.has_text_frame:
+                for paragraph in shape.text_frame.paragraphs:
+                    for run in paragraph.runs:
+                        if run.font.name:
+                            explicit_fonts.add(run.font.name)
             if body_size is None and shape.has_text_frame and shape != title_shape and \
-                    shape.is_placeholder:
+                    shape.is_placeholder and kind in ("BODY", "OBJECT", "SUBTITLE", "TEXT"):
                 for paragraph in shape.text_frame.paragraphs:
                     if paragraph.font.size is not None:
                         body_size = paragraph.font.size.pt
@@ -130,7 +168,18 @@ def audit(deck: Path, template: Path, profile: dict | None, out_dir: Path) -> di
                 problems.append(f"slide {index + 1}: body size {body_size} not on the ladder")
         info.update({"text_boxes_outside_placeholders": text_boxes, "placeholders": placeholders,
                      "body_size_pt": body_size, "footer": has_footer, "slide_number": has_number,
+                     "slide_number_text": slide_number_text, "captions": captions,
+                     "tables": tables, "explicit_fonts": sorted(explicit_fonts),
                      "pictures": pictures})
+        if has_number and slide_number_text not in (None, str(index + 1)):
+            problems.append(f"slide {index + 1}: slide number text {slide_number_text!r} "
+                            f"does not match the slide index")
+        if title_shape is not None and title_shape.is_placeholder:
+            geometry = (round(title_shape.left / EMU_PER_INCH, 2),
+                        round(title_shape.top / EMU_PER_INCH, 2),
+                        round(title_shape.width / EMU_PER_INCH, 2),
+                        round(title_shape.height / EMU_PER_INCH, 2))
+            title_geometry.setdefault(slide.slide_layout.name, set()).add(geometry)
         if template_layouts and slide.slide_layout.name not in template_layouts:
             problems.append(f"slide {index + 1}: layout {slide.slide_layout.name!r} not in the "
                             f"template")
@@ -141,6 +190,22 @@ def audit(deck: Path, template: Path, profile: dict | None, out_dir: Path) -> di
         if any(item.get("aspect_preserved") is False for item in pictures):
             problems.append(f"slide {index + 1}: picture aspect ratio changed (stretched)")
         slides_out.append(info)
+
+    for layout_name, geometries in title_geometry.items():
+        if len(geometries) > 1:
+            problems.append(f"title placeholder geometry differs across slides of layout "
+                            f"{layout_name!r}: {sorted(geometries)}")
+    contrast = None
+    if profile:
+        colours = (profile.get("theme") or {}).get("colours") or {}
+        fore = colours.get("dk1") or colours.get("tx1")
+        back = colours.get("lt1") or colours.get("bg1")
+        if fore and back:
+            contrast = {"text": fore, "background": back,
+                        "ratio": contrast_ratio(fore, back)}
+            if contrast["ratio"] < 3.0:
+                problems.append(f"theme text/background contrast ratio is low "
+                                f"({contrast['ratio']})")
 
     render_audit: dict = {"checked": False}
     pdf = out_dir / "render" / (deck.stem + ".pdf")
@@ -187,6 +252,7 @@ def audit(deck: Path, template: Path, profile: dict | None, out_dir: Path) -> di
             render_audit = {"checked": False, "error": str(error)[:200]}
 
     return {"deck": deck.name, "slides": len(slides_out),
+            "theme_contrast": contrast,
             "title_sizes": sorted(title_sizes), "body_sizes": sorted(body_sizes),
             "template_footer_expected": template_has_footer,
             "template_slide_number_expected": template_has_number,
