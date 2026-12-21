@@ -1,7 +1,7 @@
 # Deck validation
 
 Deck: deck.pptx
-Slides: 5 / 10
+Slides: 5 / 5
 Overall: OK
 
 | # | title | evidence | notes | numbers | overflow |
