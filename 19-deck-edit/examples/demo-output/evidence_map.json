@@ -1,13 +1,13 @@
 {
  "deck": "deck.pptx",
- "source": "paper.md",
+ "source": "paper.pdf",
  "slides": [
   {
    "slide": 1,
    "title": "Porous Carbon Electrodes for High-Rate Sodium Storage",
    "pictures": 0,
    "text_boxes": 0,
-   "placeholders": 2,
+   "placeholders": 4,
    "layout": "Title Slide",
    "notes_chars": 58,
    "notes_ok": true,
@@ -37,7 +37,7 @@
    "title": "Gap: pore size and rate capability remain unlinked",
    "pictures": 0,
    "text_boxes": 0,
-   "placeholders": 2,
+   "placeholders": 4,
    "layout": "Title and Content",
    "notes_chars": 130,
    "notes_ok": true,
@@ -67,7 +67,7 @@
    "title": "Result: 312 mAh g-1 at 2 C, 91% after 500 cycles",
    "pictures": 1,
    "text_boxes": 0,
-   "placeholders": 2,
+   "placeholders": 4,
    "layout": "Title and Content",
    "notes_chars": 46,
    "notes_ok": true,
@@ -110,7 +110,7 @@
    "title": "Mechanism and limitations",
    "pictures": 0,
    "text_boxes": 0,
-   "placeholders": 2,
+   "placeholders": 4,
    "layout": "Title and Content",
    "notes_chars": 74,
    "notes_ok": true,
@@ -138,7 +138,7 @@
      "source": {
       "label": "Table 1",
       "caption": "Comparison of cycling stability of reported carbon anodes.",
-      "page": 1
+      "page": 2
      }
     }
    ],
@@ -153,7 +153,7 @@
    "title": "Take-home: 12 nm pores give 312 mAh g-1 at 2 C",
    "pictures": 0,
    "text_boxes": 0,
-   "placeholders": 2,
+   "placeholders": 4,
    "layout": "Title and Content",
    "notes_chars": 97,
    "notes_ok": true,
