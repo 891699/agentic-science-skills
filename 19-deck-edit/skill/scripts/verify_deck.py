@@ -189,7 +189,26 @@ def _font_file(name_hint: str | None):
         return None
 
 
-def overflow_audit(slide, default_size: float = 18.0) -> list[dict]:
+
+
+def _deck_font_name(deck_path) -> str | None:
+    try:
+        import re
+        import zipfile
+        with zipfile.ZipFile(deck_path) as zf:
+            for name in zf.namelist():
+                if name.startswith("ppt/theme/theme") and name.endswith(".xml"):
+                    xml = zf.read(name).decode("utf-8", errors="replace")
+                    match = re.search(r'<a:majorFont>.*?<a:latin typeface="([^"]*)"', xml, re.S)
+                    if match and match.group(1):
+                        return match.group(1)
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+
+def overflow_audit(slide, default_size: float = 18.0, font_name: str | None = None) -> list[dict]:
     """Estimate whether a text frame can hold its text (font-metric heuristic)."""
     from PIL import ImageFont  # type: ignore
     issues = []
@@ -201,6 +220,9 @@ def overflow_audit(slide, default_size: float = 18.0) -> list[dict]:
             continue
         size = None
         for paragraph in shape.text_frame.paragraphs:
+            if paragraph.font.size is not None:
+                size = paragraph.font.size.pt
+                break
             for run in paragraph.runs:
                 if run.font.size is not None:
                     size = run.font.size.pt
@@ -208,7 +230,7 @@ def overflow_audit(slide, default_size: float = 18.0) -> list[dict]:
             if size:
                 break
         size = size or default_size
-        font_path = _font_file(None)
+        font_path = _font_file(font_name)
         if not font_path:
             continue
         try:
@@ -246,7 +268,12 @@ def slide_info(slide) -> dict:
     if slide.shapes.title is not None and slide.shapes.title.has_text_frame:
         title = norm(slide.shapes.title.text_frame.text)
     texts, pictures, text_boxes, placeholders = [], 0, 0, 0
+    skip_kinds = ("FOOTER", "SLIDE_NUMBER", "DATE")
     for shape in slide.shapes:
+        kind = getattr(shape.placeholder_format.type, "name", "") if shape.is_placeholder else ""
+        if kind in skip_kinds:
+            placeholders += 1
+            continue
         if shape.shape_type == 13 or getattr(shape, "image", None) is not None:
             pictures += 1
         if shape.is_placeholder:
@@ -323,6 +350,7 @@ def main(argv: list[str] | None = None) -> int:
     specs = plan.get("slides") or []
     max_slides = int((plan.get("deck") or {}).get("max_slides") or len(prs.slides) or 12)
     paper_numbers = set(NUMBER_RE.findall(norm(paper_text(paper)))) if paper else set()
+    theme_font = _deck_font_name(deck_path)
     slides = list(prs.slides)
     per_slide = []
     failures = []
@@ -330,7 +358,7 @@ def main(argv: list[str] | None = None) -> int:
         info = slide_info(slide)
         spec = specs[index] if index < len(specs) else {}
         evidence = resolve_evidence(paper, spec.get("evidence") or []) if paper else []
-        overflow = overflow_audit(slide)
+        overflow = overflow_audit(slide, font_name=theme_font)
         overflow_slides = [item for item in overflow if item.get("overflow_risk")]
         slide_numbers = set(NUMBER_RE.findall(info["title"] + " " + info["body"]))
         unknown = sorted(slide_numbers - paper_numbers) if paper else []
