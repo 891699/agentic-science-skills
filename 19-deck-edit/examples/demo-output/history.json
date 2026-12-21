@@ -4,7 +4,7 @@
   "file": "versions/v0.pptx",
   "sha256": "fa65249f3c0babd1b429b62e8ff48b6197ca95cbac4391f58b70839fb466d37a",
   "slides": 4,
-  "timestamp": "2026-12-17T22:54:12.006199",
+  "timestamp": "2026-12-21T21:56:59.467854",
   "note": "input deck (before edits)",
   "operations": [],
   "diff": {
@@ -16,9 +16,9 @@
  {
   "version": "v2",
   "file": "versions/v2.pptx",
-  "sha256": "079ec405447c80c0dda03940007140633e57d5ee29274e67937df6f78debc269",
+  "sha256": "cada8a7f31103d02c5e3d1ef3fe50fa250a2e3993dd3ee0e0466ec04fa389cb4",
   "slides": 5,
-  "timestamp": "2026-12-17T22:54:12.072778",
+  "timestamp": "2026-12-21T21:56:59.551509",
   "note": "group-meeting edit: tighter title, sharper gap wording, take-home slide",
   "operations": [
    {
@@ -61,7 +61,35 @@
    {
     "op": "add_slide",
     "detail": {
-     "title": "Take-home: 12 nm pores give 312 mAh g-1 at 2 C"
+     "title": "Take-home: 12 nm pores give 312 mAh g-1 at 2 C",
+     "index": 5
+    }
+   }
+  ],
+  "lineage": [
+   {
+    "origin": 1
+   },
+   {
+    "origin": 2
+   },
+   {
+    "origin": 3
+   },
+   {
+    "origin": 4
+   },
+   {
+    "origin": null,
+    "spec": {
+     "id": null,
+     "title": "Take-home: 12 nm pores give 312 mAh g-1 at 2 C",
+     "notes": "Close on the two numbers the audience should remember; invite questions about the kinetics claim.",
+     "evidence": [],
+     "bullets": [
+      "Pore size controls rate capability",
+      "91% capacity retention after 500 cycles"
+     ]
     }
    }
   ],
@@ -75,7 +103,7 @@
       {
        "field": "body",
        "before": "Paper presentation",
-       "after": "Group meeting notes"
+       "after": "Group meeting notes\n1"
       }
      ]
     },
@@ -90,12 +118,32 @@
       {
        "field": "body",
        "before": "Porous carbons offer open channels The pore-size / rate relationship is unsettled",
-       "after": "Porous carbons offer open channels Pore-size / rate link is unsettled"
+       "after": "Porous carbons offer open channels Pore-size / rate link is unsettled\n2"
       },
       {
        "field": "notes",
        "before": "Explain the gap; transition to the synthesis.",
        "after": "State the gap in one sentence; the introduction gives no mechanism. Transition: the authors test a resorcinol-formaldehyde carbon."
+      }
+     ]
+    },
+    {
+     "slide": 3,
+     "changes": [
+      {
+       "field": "body",
+       "before": "At 2 C: 312 mAh g-1 Retention: 91% after 500 cycles Capacity at 0.2 C: 418 mAh g-1",
+       "after": "At 2 C: 312 mAh g-1 Retention: 91% after 500 cycles Capacity at 0.2 C: 418 mAh g-1\n3"
+      }
+     ]
+    },
+    {
+     "slide": 4,
+     "changes": [
+      {
+       "field": "body",
+       "before": "12 nm pores shorten the sodium diffusion length Rate is limited by surface kinetics, not bulk diffusion",
+       "after": "12 nm pores shorten the sodium diffusion length Rate is limited by surface kinetics, not bulk diffusion\n4"
       }
      ]
     },
