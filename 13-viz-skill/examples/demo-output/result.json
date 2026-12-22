@@ -11,6 +11,7 @@
   "figures": "figures/",
   "caption": "caption.md",
   "mapping": "mapping.csv",
+  "figure_index": "figure_index.json",
   "figure_spec": "figure_spec.json",
   "report": "report.md",
   "self_check": "self_check.json",
@@ -20,6 +21,11 @@
   "log": "run.log",
   "raw": "raw/"
  },
+ "figure_numbers": [
+  1,
+  2,
+  3
+ ],
  "figures": [
   {
    "figure": "fig1_activity",
@@ -28,24 +34,26 @@
     {
      "format": "png",
      "file": "fig1_activity.png",
-     "bytes": 55973,
+     "bytes": 58789,
      "dpi": 300
     },
     {
      "format": "pdf",
      "file": "fig1_activity.pdf",
-     "bytes": 15640,
+     "bytes": 16067,
      "dpi": null
     },
     {
      "format": "svg",
      "file": "fig1_activity.svg",
-     "bytes": 25713,
+     "bytes": 26716,
      "dpi": null
     }
    ],
-   "caption": "**按 group 分组的 activity 分布**（单位 nmol/min）。箱体为四分位距（Q1–Q3），中位线为中位数，须为 1.5×IQR，点表示每个观测（均匀抖动以免重叠）；Control n=25，HighDose n=24，LowDose n=25。ANOVA，p = 0.0448，Holm 校正后 p = 0.0895，η² = 0.084。数据来源：measurements.csv。",
-   "outcome": "activity"
+   "caption": "**按 group 分组的 activity 分布**（单位 nmol/min）。箱体为四分位距（Q1–Q3），中位线为中位数，须为 1.5×IQR，点表示每个观测（均匀抖动以免重叠）；Control n=25，HighDose n=24，LowDose n=25。ANOVA，p = 0.0448，Holm 校正后 p = 0.0895，η² = 0.084。图中显著性括号来自 Holm 校正的成对 Welch t 检验（Control vs LowDose: p_holm = 0.002581）。数据来源：measurements.csv。",
+   "outcome": "activity",
+   "number": 1,
+   "label": "图 1"
   },
   {
    "figure": "fig2_weight",
@@ -71,7 +79,36 @@
     }
    ],
    "caption": "**按 group 分组的 weight 分布**（单位 mg）。箱体为四分位距（Q1–Q3），中位线为中位数，须为 1.5×IQR，点表示每个观测（均匀抖动以免重叠）；Control n=25，HighDose n=24，LowDose n=25。ANOVA，p = 0.3255，Holm 校正后 p = 0.3255，η² = 0.031。数据来源：measurements.csv。",
-   "outcome": "weight"
+   "outcome": "weight",
+   "number": 2,
+   "label": "图 2"
+  },
+  {
+   "figure": "fig3_panel_group",
+   "chart": "multi-panel box + strip",
+   "files": [
+    {
+     "format": "png",
+     "file": "fig3_panel_group.png",
+     "bytes": 82489,
+     "dpi": 300
+    },
+    {
+     "format": "pdf",
+     "file": "fig3_panel_group.pdf",
+     "bytes": 22273,
+     "dpi": null
+    },
+    {
+     "format": "svg",
+     "file": "fig3_panel_group.svg",
+     "bytes": 49419,
+     "dpi": null
+    }
+   ],
+   "caption": "**多面板图**：(A) activity（nmol/min），Control n=25，HighDose n=24，LowDose n=25，ANOVA，p = 0.0448；(B) weight（mg），Control n=25，HighDose n=24，LowDose n=25，ANOVA，p = 0.3255。每个面板的箱体为四分位距（Q1–Q3），须为 1.5×IQR，点为单个观测；面板字母位于每个面板左上角；数据来源：measurements.csv。",
+   "number": 3,
+   "label": "图 3"
   }
  ],
  "figure_spec": {
@@ -101,7 +138,7 @@
  },
  "self_check": {
   "status": "pass",
-  "n_checks": 28,
+  "n_checks": 38,
   "failed": [],
   "checks": [
    {
@@ -122,17 +159,17 @@
    {
     "check": "export:png",
     "ok": true,
-    "detail": "55973 bytes"
+    "detail": "58789 bytes"
    },
    {
     "check": "export:pdf",
     "ok": true,
-    "detail": "15640 bytes"
+    "detail": "16067 bytes"
    },
    {
     "check": "export:svg",
     "ok": true,
-    "detail": "25713 bytes"
+    "detail": "26716 bytes"
    },
    {
     "check": "dpi>=300",
@@ -235,6 +272,56 @@
     "detail": "pie charts are not used for unordered categories"
    },
    {
+    "check": "export:png",
+    "ok": true,
+    "detail": "82489 bytes"
+   },
+   {
+    "check": "export:pdf",
+    "ok": true,
+    "detail": "22273 bytes"
+   },
+   {
+    "check": "export:svg",
+    "ok": true,
+    "detail": "49419 bytes"
+   },
+   {
+    "check": "dpi>=300",
+    "ok": true,
+    "detail": "PNG exported at 300 dpi"
+   },
+   {
+    "check": "vector_present",
+    "ok": true,
+    "detail": "pdf and svg written"
+   },
+   {
+    "check": "min_font>=7pt",
+    "ok": true,
+    "detail": "7.0 pt"
+   },
+   {
+    "check": "caption_defines_n",
+    "ok": true,
+    "detail": "caption states the sample size"
+   },
+   {
+    "check": "caption_defines_encoding",
+    "ok": true,
+    "detail": "caption defines box/whisker/colour/linetype"
+   },
+   {
+    "check": "caption_has_source",
+    "ok": true,
+    "detail": "caption names the source file"
+   },
+   {
+    "check": "chart_not_pie",
+    "ok": true,
+    "detail": "pie charts are not used for unordered categories"
+   },
+   {
     "check": "palette_grayscale",
     "ok": true,
     "detail": "close pairs: [[1, 4, 0.011], [2, 3, 0.036], [2, 5, 0.035]]"
@@ -293,8 +380,8 @@
   "cjk_font": "Microsoft YaHei"
  },
  "run": {
-  "started": "2026-12-17T11:18:24.433015",
-  "wall_s": 1.19,
+  "started": "2026-12-22T22:21:58.171659",
+  "wall_s": 1.79,
   "tool": "viz-skill/1.0"
  }
 }
