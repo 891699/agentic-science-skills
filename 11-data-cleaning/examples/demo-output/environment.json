@@ -1,0 +1,44 @@
+{
+ "schema": "data-cleaning/environment/1.0",
+ "tool": "data-cleaning-skill/1.1",
+ "python": "3.14.7",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "modules": {
+  "openpyxl": null,
+  "pandas": null,
+  "chardet": null,
+  "charset_normalizer": null
+ },
+ "seed": null,
+ "deterministic": true,
+ "seed_note": "the cleaning pipeline uses no random numbers; repeated runs give the same output for the same inputs",
+ "timezone": "中国标准时间",
+ "generated": "2026-12-22T23:52:19.085706",
+ "inputs": [
+  {
+   "name": "case.json",
+   "sha256": "1e9ab6e10d1bc3d43b2db29cd04fcbc903509cd245ade4d70aece4b5a89f9bb1",
+   "bytes": 307
+  },
+  {
+   "name": "measurements.csv",
+   "sha256": "04c83080e0f1191af9c5056b678ce5e86ff4e4d9604b8d3f6f2075812c53c248",
+   "bytes": 1111
+  },
+  {
+   "name": "dictionary.csv",
+   "sha256": "b0330006915be5ccb90d8129c6893773d91bc35b62b4371a6abb95892535002a",
+   "bytes": 261
+  },
+  {
+   "name": "rules.json",
+   "sha256": "ff6c1372131167c27a124fea0aa1945e88ce8e3b9b40c70d04357b6218171001",
+   "bytes": 404
+  },
+  {
+   "name": "case.json",
+   "sha256": "1e9ab6e10d1bc3d43b2db29cd04fcbc903509cd245ade4d70aece4b5a89f9bb1",
+   "bytes": 307
+  }
+ ]
+}
