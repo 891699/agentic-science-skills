@@ -297,6 +297,11 @@ def clean_table(table: dict, dictionary: dict, rules_config: dict) -> dict:
                     observed_units.setdefault(column, unit)
             if converted and unit_column:
                 row_unit_out = target_unit
+            if converted:
+                # keep the written value and the source unit in cell_status as well
+                cell["value"] = value
+            if unit and not cell.get("unit"):
+                cell["unit"] = unit
             cell["field"] = column
             cell["row"] = row_id
             cell["unit_effective"] = unit
@@ -401,7 +406,8 @@ def write_outputs(result: dict, out_dir: Path) -> dict:
         writer.writeheader()
         for row in result["cleaned_rows"]:
             writer.writerow(row)
-    cell_fields = ["row", "field", "status", "category", "value", "unit", "unit_out", "raw", "note"]
+    cell_fields = ["row", "field", "status", "category", "value", "unit", "unit_out", "raw",
+                   "note", "operator"]
     with (out_dir / "cell_status.csv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=cell_fields, extrasaction="ignore")
         writer.writeheader()
