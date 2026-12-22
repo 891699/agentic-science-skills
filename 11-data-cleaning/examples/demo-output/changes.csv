@@ -1,0 +1,21 @@
+row,field,raw,cleaned,change,status,category,unit_in,unit_out,note
+1,value,"12,5",12.5,value_rewritten,ok,number,µg/m3,,
+3,value,"<0,01",<10,value_rewritten+unit_converted,censored,censored_value,mg/m3,µg/m3,bound only: <0.01
+4,value,"1.234,5",1234.5,value_rewritten,out_of_range,number,µg/m3,,"value 1234.5 outside the physical range [0, 1000]"
+6,value,"1,2E+1",12,value_rewritten,ok,number,µg/m3,,
+6,date,07.01.2021,2021-01-07,value_rewritten,ok,date,,,ambiguous day/month order; kept day-first and flagged
+7,date,2021/01/08,2021-01-08,value_rewritten,ok,date,,,
+8,value,"0,0012",1.2,value_rewritten+unit_converted,ok,number,mg/m3,µg/m3,
+10,value,"23,4",23.4,value_rewritten,ok,number,ppb,,
+13,value,"0,045",0.045,value_rewritten,uncertain,number,mg/m3,, unit 'mg/m3' not convertible to 'ppb'
+14,value,"1,2e-2",0.012,value_rewritten,ok,number,ppb,,
+15,value,"１２,５",12.5,value_rewritten,ok,number,ppb,,
+15,date,Jan 8 2021,2021-01-08,value_rewritten,ok,date,,,month name parsed
+16,value,"7,2",7.2,value_rewritten,ok,number,,,
+17,value,"15,2",15.2,value_rewritten,out_of_range,number,,,"value 15.2 outside the physical range [0, 14]"
+19,value,"7,4",7.4,value_rewritten,ok,number,,,
+20,value,"7,2",7.2,value_rewritten,ok,number,,,
+21,value,"1,5",1.5,value_rewritten,ok,number,µg/m3,,
+22,value,"2,2",2.2,value_rewritten,ok,number,µg/m3,,
+24,value,<LOD,<,value_rewritten,censored,below_detection_limit,µg/m3,,marker '<LOD' classified as below_detection_limit
+25,value,"3,0",3,value_rewritten,ok,number,µg/m3,,
