@@ -31,3 +31,16 @@ the alternatives that were rejected.
 - the export exists at 300 dpi and in a vector format;
 - captions define n and the encoding and name the source file;
 - no pie chart for unordered categories.
+
+
+## Round 2 additions
+
+- **categorical outcome × categorical group** → grouped bar of category counts (counts
+  printed, n per group, chi-square; Fisher exact for 2×2 with expected cell < 5). Rejected:
+  pie (group sizes differ), box plot (needs numeric outcome).
+- **2–4 numeric outcomes in a group design** → additionally a multi-panel box + strip figure
+  with panel letters A–D (one y label + unit per panel, its test p in the panel title); the
+  per-outcome figures remain available.
+- **significance brackets** after a significant omnibus test: pairwise Welch t with Holm
+  correction, drawn only for p_holm < 0.05 with * / ** / *** and the p value when not < 0.001;
+  the caption lists each pair and its p_holm.
