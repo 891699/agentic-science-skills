@@ -124,11 +124,14 @@ def parse_number(text: str, decimal_comma: bool = False) -> dict | None:
         # 1.234.567 should be a grouping, never a decimal number
         return None
     cleaned = cleaned.replace("_", "")
-    match = re.match(r"^([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)\s*([A-Za-zµμ%°/][\wµμ%°/ .·\-^]*)$",
-                     cleaned)
-    if match:
-        cleaned = match.group(1)
-        unit = unit or match.group(2).strip()
+    if re.fullmatch(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?", cleaned):
+        pass  # already a pure number, including a lower-case exponent such as 1.2e-2
+    else:
+        match = re.match(r"^([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)\s*([A-Za-zµμ%°/][\wµμ%°/ .·\-^]*)$",
+                         cleaned)
+        if match:
+            cleaned = match.group(1)
+            unit = unit or match.group(2).strip()
     try:
         number = float(cleaned)
     except ValueError:
