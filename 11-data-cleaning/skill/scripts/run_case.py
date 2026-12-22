@@ -24,6 +24,7 @@ sys.path.insert(0, str(HERE))
 from clean import clean_table, write_outputs  # noqa: E402
 from report import render_report, self_check  # noqa: E402
 from sidefiles import classify_files, load_dictionary, load_rules  # noqa: E402
+import readiness as rd  # noqa: E402
 from tableio import read_table  # noqa: E402
 
 CONTRACT_HINTS = [
@@ -169,6 +170,7 @@ def main(argv: list[str] | None = None) -> int:
     limits: list[str] = []
     uncertainty: list[dict] = []
     change_log: list[dict] = []
+    cleaned_tables: list[dict] = []
 
     for index, path in enumerate(tables_sorted):
         table = read_table(path)
@@ -196,6 +198,28 @@ def main(argv: list[str] | None = None) -> int:
         suffix = "" if index == 0 else f"_{index + 1}"
         sub_dir = out_dir if index == 0 else out_dir / f"table{index + 1}"
         files = write_outputs(cleaned, sub_dir)
+        table_changes = rd.changes_from_cells(cleaned["cells"])
+        with (sub_dir / "changes.csv").open("w", encoding="utf-8", newline="") as handle:
+            import csv as _csv
+            writer = _csv.DictWriter(handle, fieldnames=["row", "field", "raw", "cleaned",
+                                                        "change", "status", "category",
+                                                        "unit_in", "unit_out", "note"],
+                                     extrasaction="ignore")
+            writer.writeheader()
+            for item in table_changes:
+                writer.writerow(item)
+        table_readiness = rd.build_readiness(cleaned["cleaned_rows"], cleaned["columns"],
+                                             cleaned["field_report"], dictionary,
+                                             cleaned["cells"], rules_config)
+        (sub_dir / "readiness.json").write_text(
+            json.dumps(table_readiness, ensure_ascii=False, indent=1), encoding="utf-8")
+        cleaned_tables.append({"name": path.name, "columns": cleaned["columns"],
+                               "rows": cleaned["cleaned_rows"], "rows_after":
+                               cleaned["rows_after"],
+                               "key_columns": cleaned["key_columns"],
+                               "field_report": cleaned["field_report"],
+                               "changes": len(table_changes),
+                               "readiness": table_readiness})
         total_before += cleaned["rows_before"]
         total_after += cleaned["rows_after"]
         total_cells += len(cleaned["cells"])
@@ -239,6 +263,78 @@ def main(argv: list[str] | None = None) -> int:
         "conversions": main["conversions"] if main else [],
     }, check) if main else "# Data cleaning report\n\nNo table could be cleaned.\n"
     (out_dir / "report.md").write_text(report_text, encoding="utf-8")
+    alignment = rd.align_tables(cleaned_tables)
+    aligned_file = None
+    if alignment.get("mode") in ("stack", "join") and alignment.get("rows"):
+        aligned_file = "aligned.csv"
+        columns = alignment.get("columns") or []
+        with (out_dir / aligned_file).open("w", encoding="utf-8", newline="") as handle:
+            import csv as _csv
+            fieldnames = list(columns)
+            for extra in ("_source_table", "_row_id", "_qc_status",
+                          "_cross_table_duplicate", "_matched_all_tables"):
+                if any(extra in row for row in alignment["rows"]):
+                    fieldnames.append(extra)
+            writer = _csv.DictWriter(handle, fieldnames=fieldnames, extrasaction="ignore")
+            writer.writeheader()
+            for row in alignment["rows"]:
+                writer.writerow(row)
+    cross_table = {key: value for key, value in alignment.items() if key not in ("rows", "columns")}
+    cross_table["aligned_file"] = aligned_file
+    (out_dir / "cross_table.json").write_text(
+        json.dumps(cross_table, ensure_ascii=False, indent=1), encoding="utf-8")
+    environment = rd.environment(all_sources)
+    (out_dir / "environment.json").write_text(
+        json.dumps(environment, ensure_ascii=False, indent=1), encoding="utf-8")
+    main_changes = cleaned_tables[0]["changes"] if cleaned_tables else 0
+    main_readiness = cleaned_tables[0]["readiness"] if cleaned_tables else {}
+    extra_lines = ["", "## 6. 单元格变化清单", "",
+                   f"- 共 {main_changes} 个单元格的值文本或单位被改写；逐条见 `changes.csv`"
+                   f"（raw → cleaned、动作、状态、类别、单位前/后）。缺失/无效单元格保持原文，"
+                   f"不列入变化清单，只在 `cell_status.csv` 与 `issues.csv` 中标注。", ""]
+    readiness = main_readiness or {}
+    if readiness:
+        extra_lines += ["## 7. 统计与图表准备度（readiness.json）", ""]
+        extra_lines.append(f"- 行数 {readiness.get('rows')}；组候选列："
+                           f"{', '.join(readiness.get('group_candidates') or []) or '无'}。")
+        for name, entry in (readiness.get("fields") or {}).items():
+            if entry.get("kind") != "numeric" or entry.get("n_valid") is None:
+                continue
+            if entry.get("pooled") is False and entry.get("subgroups"):
+                parts = "；".join(
+                    f"{level} n={sub.get('n_valid')} mean={sub.get('mean')} {sub.get('unit')}"
+                    for level, sub in entry["subgroups"].items())
+                extra_lines.append(f"- `{name}`（{len(entry.get('units') or [])} 种单位，"
+                                   f"按 {entry.get('subgroup_column')} 分组、不合并汇总）：{parts}")
+            else:
+                extra_lines.append(
+                    f"- `{name}`：n={entry['n_valid']}，mean={entry.get('mean')}，"
+                    f"sd={entry.get('sd')}，skew={entry.get('skew')}，"
+                    f"IQR 异常值 {entry.get('outliers_iqr')}，"
+                    f"缺失率 {entry.get('missing_rate')}")
+        for item in readiness.get("chart_candidates") or []:
+            extra_lines.append(f"- 建议图型：{item.get('chart')}（{item.get('reason')}）")
+        for item in (readiness.get("warnings") or [])[:12]:
+            extra_lines.append(f"- 提示：{item}")
+        extra_lines.append("")
+    extra_lines += ["## 8. 跨表对齐（cross_table.json）", "",
+                    f"- 模式：{cross_table.get('mode')}；键：{cross_table.get('keys') or '无'}；"
+                    f"表数：{len(cross_table.get('tables') or [])}。"]
+    if cross_table.get("mode") == "stack":
+        extra_lines.append(f"- 堆叠后行数 {cross_table.get('aligned_rows')}；跨表重复键 "
+                           f"{cross_table.get('duplicates', {}).get('count')} 个（已标记，不删除）。")
+    elif cross_table.get("mode") == "join":
+        extra_lines.append(f"- 外连接后行数 {cross_table.get('aligned_rows')}；所有表都匹配的键 "
+                           f"{cross_table.get('matched')}；仅出现在单表的键 "
+                           f"{cross_table.get('only_in')}。")
+    if cross_table.get("note"):
+        extra_lines.append(f"- {cross_table['note']}")
+    extra_lines += ["", "## 9. 环境与可复现", "",
+                    f"- 工具版本 {environment.get('tool')}，Python {environment.get('python')}；"
+                    f"seed={environment.get('seed')}（deterministic={environment.get('deterministic')}）；"
+                    f"依赖：{ {k: v for k, v in (environment.get('modules') or {}).items()} }。", ""]
+    report_text = report_text.rstrip() + "\n\n" + "\n".join(extra_lines) + "\n"
+    (out_dir / "report.md").write_text(report_text, encoding="utf-8")
     (out_dir / "run.log").write_text("\n".join(log_lines) + "\n", encoding="utf-8")
     (out_dir / "uncertainty.json").write_text(
         json.dumps({"schema": "data-cleaning/uncertainty/1.0", "items": uncertainty,
@@ -255,7 +351,11 @@ def main(argv: list[str] | None = None) -> int:
                     "cell_status": "cell_status.csv", "duplicates": "duplicates.csv",
                     "conversions": "conversions.csv", "rules": "rules.json",
                     "change_log": "change_log.jsonl", "raw_snapshot": "raw/",
-                    "uncertainty": "uncertainty.json", "log": "run.log"})
+                    "uncertainty": "uncertainty.json", "log": "run.log",
+                    "changes": "changes.csv", "readiness": "readiness.json",
+                    "cross_table": "cross_table.json",
+                    "aligned": aligned_file or None,
+                    "environment": "environment.json"})
     status = "success" if check.get("status") != "fail" and main else "partial"
     if not main:
         status = "failed"
@@ -277,10 +377,20 @@ def main(argv: list[str] | None = None) -> int:
         "uncertainty": [{"kind": "missing", **item} for item in uncertainty],
         "limits": limits,
         "change_records": change_log[:200],
+        "changes": {"cells_changed": sum(item["changes"] for item in cleaned_tables),
+                    "file": "changes.csv"},
+        "readiness": {"rows": main_readiness.get("rows"),
+                      "fields": len(main_readiness.get("fields") or {}),
+                      "group_candidates": main_readiness.get("group_candidates"),
+                      "chart_candidates": main_readiness.get("chart_candidates"),
+                      "warnings": (main_readiness.get("warnings") or [])[:20],
+                      "file": "readiness.json"},
+        "cross_table": cross_table,
+        "environment": environment,
         "self_check": check,
         "run": {"started": dt.datetime.now().isoformat(),
                 "wall_s": round(time.time() - started, 2),
-                "python": platform.python_version(), "tool": "data-cleaning-skill/1.0"},
+                "python": platform.python_version(), "tool": "data-cleaning-skill/1.1"},
     }
     (out_dir / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=1),
                                          encoding="utf-8")
