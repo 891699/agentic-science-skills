@@ -21,7 +21,12 @@
   "conversions": "conversions.csv",
   "change_log": "change_log.jsonl",
   "raw_snapshot": "raw/",
-  "log": "run.log"
+  "log": "run.log",
+  "changes": "changes.csv",
+  "readiness": "readiness.json",
+  "cross_table": "cross_table.json",
+  "aligned": null,
+  "environment": "environment.json"
  },
  "stats": {
   "tables": 1,
@@ -148,6 +153,114 @@
    "round_trip_ok": true
   }
  ],
+ "changes": {
+  "cells_changed": 20,
+  "file": "changes.csv"
+ },
+ "readiness": {
+  "rows": 25,
+  "fields": 6,
+  "group_candidates": [
+   "site"
+  ],
+  "chart_candidates": [
+   {
+    "design": "per-unit distribution",
+    "group": "metric",
+    "outcomes": [
+     "value"
+    ],
+    "chart": "small multiples: one box + strip per subgroup, each panel with its own y-axis unit",
+    "reason": "the numeric column carries more than one unit; one shared axis would mix units, so each subgroup is drawn on its own axis",
+    "rejected": [
+     {
+      "chart": "one box plot of all rows",
+      "why": "mixes units"
+     },
+     {
+      "chart": "bar of means",
+      "why": "hides spread and n"
+     }
+    ],
+    "mixed_units": true
+   }
+  ],
+  "warnings": [
+   "value: missing rate 30.77%; values were not imputed, so downstream n is smaller",
+   "value: values carry 3 different units (mg/m3, ppb, µg/m3); statistics are reported per subgroup (metric) and are not pooled",
+   "value: 2 censored value(s) kept with their bound; they are excluded from the numeric summary"
+  ],
+  "file": "readiness.json"
+ },
+ "cross_table": {
+  "schema": "data-cleaning/cross-table/1.0",
+  "mode": "single",
+  "keys": [
+   "sample_id",
+   "metric",
+   "date"
+  ],
+  "tables": [
+   {
+    "name": "measurements.csv",
+    "rows": 25,
+    "columns": [
+     "sample_id",
+     "metric",
+     "value",
+     "unit",
+     "date",
+     "site"
+    ]
+   }
+  ],
+  "note": "one table only: nothing to align",
+  "aligned_file": null
+ },
+ "environment": {
+  "schema": "data-cleaning/environment/1.0",
+  "tool": "data-cleaning-skill/1.1",
+  "python": "3.14.7",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "modules": {
+   "openpyxl": null,
+   "pandas": null,
+   "chardet": null,
+   "charset_normalizer": null
+  },
+  "seed": null,
+  "deterministic": true,
+  "seed_note": "the cleaning pipeline uses no random numbers; repeated runs give the same output for the same inputs",
+  "timezone": "中国标准时间",
+  "generated": "2026-12-22T23:52:19.085706",
+  "inputs": [
+   {
+    "name": "case.json",
+    "sha256": "1e9ab6e10d1bc3d43b2db29cd04fcbc903509cd245ade4d70aece4b5a89f9bb1",
+    "bytes": 307
+   },
+   {
+    "name": "measurements.csv",
+    "sha256": "04c83080e0f1191af9c5056b678ce5e86ff4e4d9604b8d3f6f2075812c53c248",
+    "bytes": 1111
+   },
+   {
+    "name": "dictionary.csv",
+    "sha256": "b0330006915be5ccb90d8129c6893773d91bc35b62b4371a6abb95892535002a",
+    "bytes": 261
+   },
+   {
+    "name": "rules.json",
+    "sha256": "ff6c1372131167c27a124fea0aa1945e88ce8e3b9b40c70d04357b6218171001",
+    "bytes": 404
+   },
+   {
+    "name": "case.json",
+    "sha256": "1e9ab6e10d1bc3d43b2db29cd04fcbc903509cd245ade4d70aece4b5a89f9bb1",
+    "bytes": 307
+   }
+  ]
+ },
  "self_check": {
   "status": "pass",
   "checks": {
@@ -173,6 +286,21 @@
    },
    "out_of_range": {
     "count": 2
+   },
+   "changes_match_cleaned": {
+    "ok": true,
+    "changes": 20,
+    "mismatches": []
+   },
+   "readiness_recomputable": {
+    "ok": true,
+    "fields": 6,
+    "mismatches": []
+   },
+   "alignment_consistent": {
+    "ok": true,
+    "mode": null,
+    "mismatches": []
    }
   },
   "mismatches": [],
@@ -180,9 +308,9 @@
   "cells": 156
  },
  "run": {
-  "started": "2026-12-14T23:19:32.253698",
-  "wall_s": 0.02,
+  "started": "2026-12-22T23:52:19.087926",
+  "wall_s": 0.17,
   "python": "3.14.7",
-  "tool": "data-cleaning-skill/1.0"
+  "tool": "data-cleaning-skill/1.1"
  }
 }
