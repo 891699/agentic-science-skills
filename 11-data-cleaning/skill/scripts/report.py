@@ -80,7 +80,104 @@ def self_check(out_dir: Path) -> dict:
     checks["invalid"] = {"count": invalid}
     checks["censored"] = {"count": censored}
     checks["out_of_range"] = {"count": out_of_range}
-    status = "pass" if not mismatches and imputed == 0 else "fail"
+
+    # derived views (changes / readiness / cross-table) must agree with the cleaned table
+    changes_rows = load_csv(out_dir / "changes.csv") if (out_dir / "changes.csv").exists() else []
+    changes_mismatch: list[dict] = []
+    for item in changes_rows:
+        row = cleaned_by_row.get(str(item.get("row")))
+        field = item.get("field") or ""
+        if row is None:
+            continue
+        if str(row.get(field) or "") != str(item.get("cleaned") or ""):
+            changes_mismatch.append({"row": item.get("row"), "field": field,
+                                     "changes_csv": item.get("cleaned"),
+                                     "cleaned_csv": row.get(field)})
+    checks["changes_match_cleaned"] = {"ok": not changes_mismatch, "changes": len(changes_rows),
+                                       "mismatches": changes_mismatch[:10]}
+
+    readiness: dict = {}
+    if (out_dir / "readiness.json").exists():
+        readiness = json.loads((out_dir / "readiness.json").read_text(encoding="utf-8"))
+    status_by_cell = {(str(cell.get("row")), str(cell.get("field"))):
+                      str(cell.get("status") or "") for cell in cells}
+    readiness_mismatch: list[dict] = []
+    for name, entry in (readiness.get("fields") or {}).items():
+        if entry.get("kind") != "numeric":
+            continue
+        numbers = []
+        for row in cleaned:
+            status = status_by_cell.get((str(row.get("_row_id")), name))
+            if status in ("missing", "invalid", "censored"):
+                continue
+            text = str(row.get(name) or "").strip()
+            if not text or text.startswith(("<", ">", "≤", "≥")):
+                continue
+            try:
+                numbers.append(float(text))
+            except ValueError:
+                continue
+        if len(numbers) != entry.get("n_valid"):
+            readiness_mismatch.append({"field": name, "n_valid": entry.get("n_valid"),
+                                       "recomputed": len(numbers)})
+        elif numbers and entry.get("mean") is not None:
+            mean = sum(numbers) / len(numbers)
+            if abs(mean - float(entry.get("mean") or 0)) > 1e-4:
+                readiness_mismatch.append({"field": name, "mean": entry.get("mean"),
+                                           "recomputed": round(mean, 6)})
+        subgroup_column = entry.get("subgroup_column")
+        if subgroup_column and entry.get("subgroups"):
+            for level, sub in entry["subgroups"].items():
+                sub_numbers = []
+                for row in cleaned:
+                    if str(row.get(subgroup_column) or "").strip() != str(level):
+                        continue
+                    status = status_by_cell.get((str(row.get("_row_id")), name))
+                    if status in ("missing", "invalid", "censored"):
+                        continue
+                    text = str(row.get(name) or "").strip()
+                    if not text or text.startswith(("<", ">", "≤", "≥")):
+                        continue
+                    try:
+                        sub_numbers.append(float(text))
+                    except ValueError:
+                        continue
+                if len(sub_numbers) != sub.get("n_valid"):
+                    readiness_mismatch.append({"field": name, "subgroup": level,
+                                               "n_valid": sub.get("n_valid"),
+                                               "recomputed": len(sub_numbers)})
+                elif sub_numbers and abs(sum(sub_numbers) / len(sub_numbers)
+                                         - float(sub.get("mean") or 0)) > 1e-4:
+                    readiness_mismatch.append({"field": name, "subgroup": level,
+                                               "mean": sub.get("mean"),
+                                               "recomputed": round(sum(sub_numbers) /
+                                                                   len(sub_numbers), 6)})
+    checks["readiness_recomputable"] = {"ok": not readiness_mismatch,
+                                        "fields": len(readiness.get("fields") or {}),
+                                        "mismatches": readiness_mismatch[:10]}
+
+    cross: dict = {}
+    if (out_dir / "cross_table.json").exists():
+        cross = json.loads((out_dir / "cross_table.json").read_text(encoding="utf-8"))
+    alignment_mismatch: list[dict] = []
+    aligned_path = out_dir / "aligned.csv"
+    if aligned_path.exists():
+        aligned_rows = load_csv(aligned_path)
+        if len(aligned_rows) != int(cross.get("aligned_rows") or 0):
+            alignment_mismatch.append({"aligned_rows": cross.get("aligned_rows"),
+                                       "recomputed": len(aligned_rows)})
+        if cross.get("mode") == "stack":
+            expected = sum(int(item.get("rows") or 0) for item in cross.get("tables") or [])
+            if expected != len(aligned_rows):
+                alignment_mismatch.append({"stack_rows": expected,
+                                           "aligned_rows": len(aligned_rows)})
+    elif cross.get("mode") in ("stack", "join"):
+        alignment_mismatch.append({"aligned_file": "missing"})
+    checks["alignment_consistent"] = {"ok": not alignment_mismatch, "mode": cross.get("mode"),
+                                      "mismatches": alignment_mismatch}
+
+    status = "pass" if not mismatches and imputed == 0 and not changes_mismatch and \
+        not readiness_mismatch and not alignment_mismatch else "fail"
     return {"status": status, "checks": checks, "mismatches": mismatches,
             "rows": rows_in_table, "cells": len(cells)}
 
