@@ -49,6 +49,17 @@ python3 /skills/weekly-skill/scripts/run_case.py --input /input --out /app/outpu
 matplotlib 缺失 → 只输出选型与图注并说明未出图；无单位 → 坐标轴不编造单位、图注写"未给出"；
 无 id 列 → 不删除重复行、仅提示；异常值保留并绘制。
 
+## 好效果（本轮迭代）
+
+- **分类结局的图型支持**：当分组设计里有分类结局（2–8 类）时新增“分组计数柱状图”（柱顶打印计数、组 n 在轴下、类别图例、卡方检验标题；2×2 且期望频数 <5 时改用 Fisher 精确检验），并在图注中写明计数含义、n、检验方法与 Cramér's V。图型选型规则与拒绝理由同步到 chart_choice.py/igure_spec.json。
+- **显著性标记**：当总体检验显著后，把 Holm 校正的成对 Welch t 结果画成箱线图上方的显著性括号（*<0.05、**<0.01、***<0.001，非 <0.001 时直接标 p 值），图注逐对列出 p_holm，mapping.csv 增加 significance brackets 行；2 组设计仍以标题 p 值呈现。
+- **多面板图 + 面板字母**：分组设计有 2–4 个数值指标时，除逐指标单图外再生成一张 2 列多面板箱线+散点图，每个面板左上角标 **A–D**，各自 y 轴带单位、标题带检验 p，图注逐一映射面板字母到指标并给出各组 n。
+- **图号与清单**：所有图都有 
+umber/label（图 1、图 2…），写入 
+esult.json.figures、caption.md 标题与新增的 igure_index.json（编号→图→图型→文件→图注），便于逐号核对；result 增加 igure_numbers 与 
+esults.figure_index。
+- **回归验证**：合成 demo（3 组 2 指标）→ 2 张单图 + 1 张 A/B 双面板图、Holm 括号、self_check pass；分类结局 2×2（40 行，卡方）与 12 行（Fisher 路径）各生成箱线 + 柱状计数图、self_check pass；UCI Iris（4 指标）→ 4 单图 + A–D 四面板图、pass；UCI Wine（6 指标）→ 6 单图 + 4 面板图、pass；UCI Concrete（回归）→ 散点+系数森林图、pass；SQLite（iris.db）同样产出 5 图、pass。
+
 ## 好效果
 
 **在三个公开数据集上实际运行**（开发期验证，非正式案例结果）：
