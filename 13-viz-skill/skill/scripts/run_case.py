@@ -30,6 +30,7 @@ import dataio  # noqa: E402
 import plotting  # noqa: E402
 import selfcheck  # noqa: E402
 import sidefiles  # noqa: E402
+import statcore as st  # noqa: E402
 import style  # noqa: E402
 
 CONTRACT_HINTS = [
@@ -195,12 +196,15 @@ def main(argv: list[str] | None = None) -> int:
         figures_dir = out_dir / "figures"
         stats_tests = {}
         comparison = None
+        posthoc_pairs = {}
         if plan.get("group") and plan.get("design") in ("two-group", "multi-group"):
             result_stats = an.run_comparison(table, types, plan)
             comparison = result_stats
             for test in result_stats.get("tests") or []:
                 if test.get("family") != "posthoc" and test.get("outcome"):
                     stats_tests[test["outcome"]] = test
+                elif test.get("family") == "posthoc" and test.get("outcome"):
+                    posthoc_pairs.setdefault(test["outcome"], []).extend(test.get("pairs") or [])
         regression = None
         if plan.get("design") == "regression" and plan.get("target"):
             regression = an.run_regression(table, types, plan)
@@ -211,7 +215,8 @@ def main(argv: list[str] | None = None) -> int:
                 index += 1
                 fig, meta = plotting.box_strip(table, types, plan["group"], outcome,
                                                stats_tests.get(outcome) or {},
-                                               units, cjk_ok)
+                                               units, cjk_ok,
+                                               pairwise=posthoc_pairs.get(outcome))
                 stem = f"fig{index}_{outcome}"
                 files = style.save_figure(fig, figures_dir, stem)
                 import matplotlib.pyplot as plt  # type: ignore
@@ -239,6 +244,95 @@ def main(argv: list[str] | None = None) -> int:
                      "transform": (stats_tests.get(outcome) or {}).get("method", "none"),
                      "notes": f"p = {(stats_tests.get(outcome) or {}).get('p')}"},
                 ]
+                if meta.get("pairwise_shown"):
+                    mapping_rows.append(
+                        {"figure": stem, "element": "significance brackets",
+                         "field": "posthoc pairs", "transform": "Holm-adjusted pairwise Welch t",
+                         "notes": "; ".join(f"{item.get('left')} vs {item.get('right')}: "
+                                            f"p_holm={item.get('p_holm')}"
+                                            for item in meta["pairwise_shown"])})
+            # categorical outcomes: grouped counts with chi-square / Fisher
+            group_column = plan["group"]
+            categorical_outcomes = [name for name in (plan.get("categorical") or [])
+                                    if name != group_column and name not in outcomes][:3]
+            for column in categorical_outcomes:
+                category_levels = sorted({str(row[table["columns"].index(column)] or "").strip()
+                                          for row in table["rows"]})
+                category_levels = [item for item in category_levels
+                                   if item and not dataio.is_missing(item)]
+                if not (2 <= len(category_levels) <= 8):
+                    continue
+                group_levels = sorted({str(row[table["columns"].index(group_column)] or "").strip()
+                                       for row in table["rows"]})
+                group_levels = [item for item in group_levels
+                                if item and not dataio.is_missing(item)]
+                contingency = []
+                for level in group_levels:
+                    contingency.append([
+                        sum(1 for row in table["rows"]
+                            if str(row[table["columns"].index(group_column)] or "").strip() == level
+                            and str(row[table["columns"].index(column)] or "").strip() == category)
+                        for category in category_levels])
+                grand_total = max(1, sum(sum(row) for row in contingency))
+                row_sums = [sum(row) for row in contingency]
+                col_sums = [sum(contingency[i][j] for i in range(len(group_levels)))
+                            for j in range(len(category_levels))]
+                expected_min = min((row_sums[i] * col_sums[j] / grand_total
+                                    for i in range(len(group_levels))
+                                    for j in range(len(category_levels))), default=0)
+                stats_cat = None
+                try:
+                    if len(group_levels) == 2 and len(category_levels) == 2 and expected_min < 5:
+                        stats_cat = st.fisher_exact(contingency)
+                    else:
+                        stats_cat = st.chi2_contingency(contingency)
+                except Exception:  # noqa: BLE001
+                    stats_cat = None
+                fig, meta = plotting.bar_counts(table, types, group_column, column, stats_cat,
+                                                units, cjk_ok)
+                index += 1
+                stem = f"fig{index}_bar_{column}"
+                files = style.save_figure(fig, figures_dir, stem)
+                import matplotlib.pyplot as plt  # type: ignore
+                plt.close(fig)
+                caption_text = cap.bar_caption(meta, group_column, column, stats_cat,
+                                               path.name, cjk_ok)
+                figures.append({"figure": stem, "chart": "grouped bar of counts",
+                                "files": files, "caption": caption_text, "outcome": column})
+                captions.append(f"### 图 {index} — {stem}\n\n{caption_text}")
+                all_meta[stem] = {"meta": meta, "unit": "bar", "caption": caption_text,
+                                  "files": files, "chart": "bar_counts"}
+                mapping_rows += [
+                    {"figure": stem, "element": "bar height", "field": column,
+                     "transform": "count of observations per category per group",
+                     "notes": f"n per group: {', '.join(f'{level}={sum((meta['counts'][level] or {}).values())}' for level in meta['levels'])}"},
+                    {"figure": stem, "element": "bar colour / legend", "field": column,
+                     "transform": "one colour per category (Okabe-Ito)", "notes": ""},
+                    {"figure": stem, "element": "title p-value", "field": "test",
+                     "transform": (stats_cat or {}).get("test", "none"),
+                     "notes": f"p = {(stats_cat or {}).get('p')}"},
+                ]
+            # multi-panel overview when 2-4 numeric outcomes are available
+            panel_outcomes = [name for name in outcomes[:4] if stats_tests.get(name)]
+            if plan.get("design") in ("two-group", "multi-group") and 2 <= len(panel_outcomes) <= 4:
+                fig, meta = plotting.panel_box_strip(table, types, group_column, panel_outcomes,
+                                                     stats_tests, units, cjk_ok)
+                index += 1
+                stem = f"fig{index}_panel_{group_column}"
+                files = style.save_figure(fig, figures_dir, stem)
+                import matplotlib.pyplot as plt  # type: ignore
+                plt.close(fig)
+                caption_text = cap.panel_caption(meta, units, stats_tests, path.name, cjk_ok)
+                figures.append({"figure": stem, "chart": "multi-panel box + strip",
+                                "files": files, "caption": caption_text})
+                captions.append(f"### 图 {index} — {stem}\n\n{caption_text}")
+                all_meta[stem] = {"meta": meta, "unit": "panel", "caption": caption_text,
+                                  "files": files, "chart": "panel_box_strip"}
+                mapping_rows.append(
+                    {"figure": stem, "element": "panel letter", "field": "outcomes",
+                     "transform": "A–" + chr(64 + len(panel_outcomes)),
+                     "notes": "; ".join(f"{item['letter']} = {item['outcome']}"
+                                        for item in meta["panels"])})
         elif plan.get("design") == "regression" and regression and regression.get("fitted"):
             target = plan["target"]
             correlations = regression.get("target_correlations") or []
@@ -369,6 +463,15 @@ def main(argv: list[str] | None = None) -> int:
     summary = selfcheck.summarise(checks)
 
     # write outputs
+    for number, item in enumerate(figures, start=1):
+        item.setdefault("number", number)
+        item.setdefault("label", f"图 {number}")
+    figure_index = [{"number": item.get("number"), "label": item.get("label"),
+                     "figure": item.get("figure"), "chart": item.get("chart"),
+                     "files": item.get("files"), "caption": item.get("caption")}
+                    for item in figures]
+    (out_dir / "figure_index.json").write_text(
+        json.dumps(jsonable(figure_index), ensure_ascii=False, indent=1), encoding="utf-8")
     (out_dir / "caption.md").write_text("\n\n".join(captions) + "\n", encoding="utf-8")
     (out_dir / "figure_spec.json").write_text(
         json.dumps({"chart": choice.get("chart"), "reason": choice.get("reason"),
@@ -455,7 +558,8 @@ def main(argv: list[str] | None = None) -> int:
     contract_fields = list(contract.keys()) if isinstance(contract, dict) else (
         [str(item) for item in contract] if isinstance(contract, list) else [])
     results = map_contract(contract_fields) if contract_fields else {}
-    results.update({"figures": "figures/", "caption": "caption.md", "mapping": "mapping.csv",
+    results.update({"figures": "figures/", "figure_index": "figure_index.json",
+                    "caption": "caption.md", "mapping": "mapping.csv",
                     "figure_spec": "figure_spec.json", "report": "report.md",
                     "self_check": "self_check.json", "data_profile": "data_profile.json",
                     "environment": "environment.json", "code": "code_snapshot.py",
@@ -463,6 +567,7 @@ def main(argv: list[str] | None = None) -> int:
     status = "success" if summary["status"] == "pass" and figures else "partial"
     output = {"schema": "viz-skill/result/1.0", "case_id": case_id, "status": status,
               "output_contract": case.get("output_contract"), "results": results,
+              "figure_numbers": [item.get("number") for item in figures],
               "figures": figures, "figure_spec": choice, "self_check": summary,
               "data_profile": {"n_rows": len(table["rows"]), "columns": len(table["columns"]),
                                "types": {c: t["kind"] for c, t in types.items()},
