@@ -33,3 +33,12 @@ note**, rather than claiming the palette is luminance-separated when it is not.
 - top/right spines removed; y axis of a box plot covers the data range with a 12 % margin;
 - points jittered within ±0.12 of the box centre with a fixed seed (20250101) so overlapping
   points stay countable and the layout is reproducible.
+
+
+## Panel letters and brackets
+
+Panel letters (A, B, …) are bold, placed at the top-left of each panel, and mapped to their
+outcomes in the caption. Significance brackets use the same dark grey as whiskers, with the
+numerical p value printed next to the stars (except for p < 0.001); the brackets never carry
+meaning by colour alone. Category counts are printed on the bars, so the bar height is
+redundantly encoded.
