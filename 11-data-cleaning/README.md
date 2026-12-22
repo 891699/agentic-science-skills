@@ -47,6 +47,17 @@ python3 /skills/weekly-skill/scripts/run_case.py --input /input --out /app/outpu
 行长度参差、重复表头、文件损坏（如不是真正的 xlsx）——逐项落到 `limits` 或
 `uncertainty.json`，不静默处理。
 
+## 好效果（本轮迭代）
+
+- **逐单元格变化清单**：新增 `changes.csv`（raw → cleaned、动作 value_rewritten/unit_converted、状态、类别、单位前/后、备注），缺失/无效单元格不算“变化”，保持原文只在 `cell_status.csv` 标注；自检重读 `changes.csv` 与 `cleaned.csv` 逐格比对。
+- **cell_status 语义修正**：单位换算后的单元格此前 `value` 仍是换算前的原始数值、源单位缺失；现在写入**最终值**（如 `<10`）、源单位、目标单位与运算符（`<`/`>`），raw 保留原文，逐字段核对不再产生歧义。
+- **跨表主键对齐**（`cross_table.json` + `aligned.csv`）：多张表分别清洗后，同构表按行**堆叠**并标 `_source_table`、跨表重复键标 `_cross_table_duplicate`（只标记不删除）；异构表按公共主键（字典/rules 主键或 id/date/metric 命名）做**外连接**，报告 matched、每表 only_in、表内重复键、`_matched_all_tables`；无公共主键时如实写 `none`，不猜。
+- **统计与图表准备度**（`readiness.json`）：每字段 n_valid、缺失分类、均值/标准差/中位数/分位/skew/峰度/IQR 异常值/常量标记、分组大小、单位；**混合单位字段按 metric 分组统计、不合并**（并给出警告与“小多图（每子组一个面板、各自 y 轴）”图型建议）；图型候选附理由与被拒图型。自检从 `cleaned.csv` 复算 n 与均值（含子组）并与 readiness 比对。
+- **环境与可复现**（`environment.json`）：工具版本、Python/平台、依赖版本、确定性声明（无随机数）、输入 sha256；`raw/` 保留原始快照。
+- **修复解析缺陷**：`1,2e-2` 这类**小写科学计数法**此前被误读为 `1.2` + 单位 `e-2`（进而误判 unit_incompatible）；现在只在文本不是纯数字时才拆单位，`1,2e-2` 正确解析为 0.012；示例数据中 S-012 由 uncertain 修正为 ok/0.012。
+- **报告**：新增第 6–9 节（变化清单、准备度、跨表对齐、环境）；自检增加 `changes_match_cleaned`、`readiness_recomputable`、`alignment_consistent` 三项。
+- **回归**：demo `status=success`、`self_check=pass`（含新 3 项）；原有边界测试（空表、全缺失、无字典、ragged、重复表头、损坏 xlsx、mojibake）结果不变；新增多表测试：同构堆叠 6 行并标记 2 个跨表重复键、异构连接 4 行（matched 2、两表各 1 个未匹配），均 `self_check=pass`。
+
 ## 好效果
 
 - **示例（合成数据，EXAMPLE ONLY，不是正式评分结果）**：26 行输入 → 25 行（去重 1 行），
