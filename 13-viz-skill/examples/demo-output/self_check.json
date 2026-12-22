@@ -1,6 +1,6 @@
 {
  "status": "pass",
- "n_checks": 28,
+ "n_checks": 38,
  "failed": [],
  "checks": [
   {
@@ -21,17 +21,17 @@
   {
    "check": "export:png",
    "ok": true,
-   "detail": "55973 bytes"
+   "detail": "58789 bytes"
   },
   {
    "check": "export:pdf",
    "ok": true,
-   "detail": "15640 bytes"
+   "detail": "16067 bytes"
   },
   {
    "check": "export:svg",
    "ok": true,
-   "detail": "25713 bytes"
+   "detail": "26716 bytes"
   },
   {
    "check": "dpi>=300",
@@ -97,6 +97,56 @@
    "check": "export:svg",
    "ok": true,
    "detail": "25618 bytes"
+  },
+  {
+   "check": "dpi>=300",
+   "ok": true,
+   "detail": "PNG exported at 300 dpi"
+  },
+  {
+   "check": "vector_present",
+   "ok": true,
+   "detail": "pdf and svg written"
+  },
+  {
+   "check": "min_font>=7pt",
+   "ok": true,
+   "detail": "7.0 pt"
+  },
+  {
+   "check": "caption_defines_n",
+   "ok": true,
+   "detail": "caption states the sample size"
+  },
+  {
+   "check": "caption_defines_encoding",
+   "ok": true,
+   "detail": "caption defines box/whisker/colour/linetype"
+  },
+  {
+   "check": "caption_has_source",
+   "ok": true,
+   "detail": "caption names the source file"
+  },
+  {
+   "check": "chart_not_pie",
+   "ok": true,
+   "detail": "pie charts are not used for unordered categories"
+  },
+  {
+   "check": "export:png",
+   "ok": true,
+   "detail": "82489 bytes"
+  },
+  {
+   "check": "export:pdf",
+   "ok": true,
+   "detail": "22273 bytes"
+  },
+  {
+   "check": "export:svg",
+   "ok": true,
+   "detail": "49419 bytes"
   },
   {
    "check": "dpi>=300",
