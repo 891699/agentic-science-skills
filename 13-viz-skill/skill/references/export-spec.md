@@ -30,3 +30,11 @@ Each figure is written three times with the same stem, into `figures/`.
 
 `self_check.json` records, per figure: the three files with byte sizes, PNG dpi, that a vector
 format exists, the minimum font size, and the palette luminance pairs.
+
+
+## Figure numbering manifest (round 2)
+
+Every figure gets a number (`图 1`, `图 2`, …) recorded in `result.json.figures` and written to
+`figure_index.json` with its files and caption; the caption heading uses the same number, so
+the number on the figure, the caption and the manifest can be cross-checked. Export formats
+are unchanged: PNG 300 dpi + PDF (TrueType text embedded, `pdf.fonttype = 42`) + SVG.
