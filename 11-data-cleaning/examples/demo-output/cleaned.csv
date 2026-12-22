@@ -11,7 +11,7 @@ S-008,NO2,23.4,ppb,2021-01-03,Müritz,10,ok
 S-009,NO2,n.d.,ppb,2021-01-04,Oranienburg,11,missing
 S-010,NO2,—,ppb,2021-01-05,Oranienburg,12,missing
 S-011,NO2,0.045,mg/m3,2021-01-06,Oranienburg,13,uncertain
-S-012,NO2,1.2,ppb,2021-01-07,Rangsdorf,14,uncertain
+S-012,NO2,0.012,ppb,2021-01-07,Rangsdorf,14,ok
 S-013,NO2,12.5,ppb,2021-01-08,Rangsdorf,15,ok
 S-014,pH,7.2,,2021-01-03,Müritz,16,ok
 S-015,pH,15.2,,2021-01-04,Oranienburg,17,out_of_range
