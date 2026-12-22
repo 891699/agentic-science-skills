@@ -1,0 +1,311 @@
+{
+ "schema": "data-cleaning/readiness/1.0",
+ "rows": 25,
+ "fields": {
+  "sample_id": {
+   "kind": "text",
+   "unit": "",
+   "rows": 25,
+   "missing": 0,
+   "missing_rate": 0.0,
+   "missing_categories": {},
+   "censored": 0,
+   "invalid": 0,
+   "out_of_range": 0,
+   "converted": 0,
+   "primary_key": true,
+   "levels": 25,
+   "top_levels": [
+    [
+     "S-001",
+     1
+    ],
+    [
+     "S-002",
+     1
+    ],
+    [
+     "S-003",
+     1
+    ],
+    [
+     "S-004",
+     1
+    ],
+    [
+     "S-005",
+     1
+    ],
+    [
+     "S-006",
+     1
+    ],
+    [
+     "S-007",
+     1
+    ],
+    [
+     "S-025",
+     1
+    ]
+   ],
+   "rare_levels": [
+    "S-001",
+    "S-002",
+    "S-003",
+    "S-004",
+    "S-005",
+    "S-006",
+    "S-007",
+    "S-008",
+    "S-009",
+    "S-010",
+    "S-011",
+    "S-012",
+    "S-013",
+    "S-014",
+    "S-015",
+    "S-016",
+    "S-017",
+    "S-018",
+    "S-019",
+    "S-020",
+    "S-021",
+    "S-022",
+    "S-023",
+    "S-024",
+    "S-025"
+   ]
+  },
+  "metric": {
+   "kind": "text",
+   "unit": "",
+   "rows": 25,
+   "missing": 0,
+   "missing_rate": 0.0,
+   "missing_categories": {},
+   "censored": 0,
+   "invalid": 0,
+   "out_of_range": 0,
+   "converted": 0,
+   "primary_key": true,
+   "levels": 4,
+   "top_levels": [
+    [
+     "PM2.5",
+     8
+    ],
+    [
+     "NO2",
+     6
+    ],
+    [
+     "SO2",
+     6
+    ],
+    [
+     "pH",
+     5
+    ]
+   ],
+   "rare_levels": []
+  },
+  "value": {
+   "kind": "numeric",
+   "unit": "mg/m3",
+   "rows": 25,
+   "missing": 8,
+   "missing_rate": 0.3077,
+   "missing_categories": {
+    "not_detected": 3,
+    "missing_sentinel": 2,
+    "not_reported": 2,
+    "missing_empty": 1
+   },
+   "censored": 2,
+   "invalid": 0,
+   "out_of_range": 2,
+   "converted": 2,
+   "primary_key": false,
+   "units": [
+    "mg/m3",
+    "ppb",
+    "µg/m3"
+   ],
+   "pooled": false,
+   "n_valid": 16,
+   "subgroup_column": "metric",
+   "subgroups": {
+    "NO2": {
+     "n_valid": 4,
+     "mean": 8.98925,
+     "sd": 11.263299,
+     "median": 6.2725,
+     "q1": 0.03675,
+     "q3": 15.225,
+     "min": 0.012,
+     "max": 23.4,
+     "skew": 0.7451,
+     "kurtosis_excess": -1.8655,
+     "outliers_iqr": 0,
+     "constant": false,
+     "unit": "ppb"
+    },
+    "PM2.5": {
+     "n_valid": 5,
+     "mean": 254.54,
+     "sd": 547.835544,
+     "median": 12.5,
+     "q1": 12.0,
+     "q3": 12.5,
+     "min": 1.2,
+     "max": 1234.5,
+     "skew": 2.2356,
+     "kurtosis_excess": 4.9985,
+     "outliers_iqr": 2,
+     "constant": false,
+     "unit": "µg/m3"
+    },
+    "SO2": {
+     "n_valid": 3,
+     "mean": 2.233333,
+     "sd": 0.750555,
+     "median": 2.2,
+     "q1": 1.85,
+     "q3": 2.6,
+     "min": 1.5,
+     "max": 3.0,
+     "skew": 0.1995,
+     "kurtosis_excess": null,
+     "outliers_iqr": 0,
+     "constant": false,
+     "unit": "µg/m3"
+    },
+    "pH": {
+     "n_valid": 4,
+     "mean": 9.25,
+     "sd": 3.967787,
+     "median": 7.3,
+     "q1": 7.2,
+     "q3": 9.35,
+     "min": 7.2,
+     "max": 15.2,
+     "skew": 1.9966,
+     "kurtosis_excess": 3.9885,
+     "outliers_iqr": 1,
+     "constant": false,
+     "unit": ""
+    }
+   },
+   "note": "mixed units: statistics are reported per subgroup and are not pooled across units"
+  },
+  "unit": {
+   "kind": "text",
+   "unit": "",
+   "rows": 25,
+   "missing": 7,
+   "missing_rate": 0.2692,
+   "missing_categories": {
+    "missing_empty": 7
+   },
+   "censored": 0,
+   "invalid": 0,
+   "out_of_range": 0,
+   "converted": 0,
+   "primary_key": false,
+   "levels": 3,
+   "top_levels": [
+    [
+     "µg/m3",
+     13
+    ],
+    [
+     "ppb",
+     5
+    ],
+    [
+     "mg/m3",
+     1
+    ]
+   ],
+   "rare_levels": [
+    "mg/m3"
+   ]
+  },
+  "date": {
+   "kind": "date",
+   "unit": "",
+   "rows": 25,
+   "missing": 0,
+   "missing_rate": 0.0,
+   "missing_categories": {},
+   "censored": 0,
+   "invalid": 0,
+   "out_of_range": 0,
+   "converted": 0,
+   "primary_key": true,
+   "earliest": "2021-01-03",
+   "latest": "2021-01-09"
+  },
+  "site": {
+   "kind": "text",
+   "unit": "",
+   "rows": 25,
+   "missing": 0,
+   "missing_rate": 0.0,
+   "missing_categories": {},
+   "censored": 0,
+   "invalid": 0,
+   "out_of_range": 0,
+   "converted": 0,
+   "primary_key": false,
+   "levels": 3,
+   "top_levels": [
+    [
+     "Rangsdorf",
+     9
+    ],
+    [
+     "Müritz",
+     8
+    ],
+    [
+     "Oranienburg",
+     8
+    ]
+   ],
+   "rare_levels": []
+  }
+ },
+ "group_candidates": [
+  "site"
+ ],
+ "warnings": [
+  "value: missing rate 30.77%; values were not imputed, so downstream n is smaller",
+  "value: values carry 3 different units (mg/m3, ppb, µg/m3); statistics are reported per subgroup (metric) and are not pooled",
+  "value: 2 censored value(s) kept with their bound; they are excluded from the numeric summary"
+ ],
+ "chart_candidates": [
+  {
+   "design": "per-unit distribution",
+   "group": "metric",
+   "outcomes": [
+    "value"
+   ],
+   "chart": "small multiples: one box + strip per subgroup, each panel with its own y-axis unit",
+   "reason": "the numeric column carries more than one unit; one shared axis would mix units, so each subgroup is drawn on its own axis",
+   "rejected": [
+    {
+     "chart": "one box plot of all rows",
+     "why": "mixes units"
+    },
+    {
+     "chart": "bar of means",
+     "why": "hides spread and n"
+    }
+   ],
+   "mixed_units": true
+  }
+ ],
+ "note": "derived from the cleaned table; missing/invalid cells are not imputed and censored values are counted but excluded from numeric summaries"
+}
