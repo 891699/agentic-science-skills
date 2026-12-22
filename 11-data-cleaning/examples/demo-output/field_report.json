@@ -52,7 +52,7 @@
   "censored": 2,
   "invalid": 0,
   "out_of_range": 2,
-  "uncertain": 2,
+  "uncertain": 1,
   "converted": 2,
   "primary_key": false,
   "source": "dictionary",
