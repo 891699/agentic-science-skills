@@ -34,6 +34,11 @@ python3 /skills/weekly-skill/scripts/run_case.py --input ./case --out ./out
 exits 0 when a result was produced; read `result.json` for the honest `status`
 (`success` / `partial` / `failed`).
 
+When several data tables are found, each is cleaned into its own folder (the largest at the
+root, the next ones under `table2/`, `table3/`, …), each with its own `changes.csv` and
+`readiness.json`; the root additionally gets `cross_table.json` (+ `aligned.csv`) across all
+cleaned tables.
+
 ## What it reads
 
 Any of these that exist in the input directory (names are matched loosely, case-insensitive):
@@ -65,6 +70,11 @@ row, so one row can be `mg/m3` and the next `µg/m3`. See `references/rules-form
 | `report.md` | readable quality report (its numbers are checked against the CSVs) |
 | `uncertainty.json` | what remains unresolved, with counts |
 | `change_log.jsonl` | one entry per repair / conversion / dedupe action |
+| `changes.csv` | per-cell change list: row, field, raw → cleaned text, action (`value_rewritten` / `unit_converted`), status, category, units before/after, note |
+| `readiness.json` | what downstream statistics/charts rely on: per-field n valid, missing by category, mean/SD/skew/kurtosis/IQR outliers/constant flag, units, group sizes, and chart candidates with rejected alternatives; mixed-unit numeric fields are split by subgroup and never pooled |
+| `cross_table.json` | cross-table alignment: `single` / `stack` / `join` / `none`, keys used, matched/unmatched counts, duplicate keys, aligned rows |
+| `aligned.csv` | the aligned table when two or more tables were cleaned: stacked rows (`_source_table`, `_cross_table_duplicate`) or outer join on the normalised key (`_matched_all_tables`) |
+| `environment.json` | tool version, Python/platform, library versions, seed declaration, input hashes |
 | `run.log` | step log |
 | `raw/` | byte-identical copies of the inputs that were read (the raw snapshot) |
 
@@ -91,10 +101,40 @@ row, so one row can be `mg/m3` and the next `µg/m3`. See `references/rules-form
 - **Format faults are repaired and logged.** Encoding (UTF-8 / UTF-8-BOM / GB18030 / Big5 /
   cp1252), mojibake (`Ã¼` → `ü`), `\uXXXX` escapes, CRLF, non-breaking spaces, full-width
   digits/signs, decimal commas (`12,5` → `12.5`, `1.234,5` → `1234.5`), thousands separators
-  (`1,234.5`), `1.2E+1`, `<0.01`, `1.2 ± 0.3`, `12.5 mg/L` inside a cell, Excel dates.
+  (`1,234.5`), scientific notation with either case of exponent (`1.2E+1`, `1,2e-2` → 0.012),
+  `<0.01`, `1.2 ± 0.3`, `12.5 mg/L` inside a cell, Excel dates. A trailing unit is only
+  split off when the text is not already a pure number, so `1,2e-2` is never read as
+  `1.2` with unit `e-2`.
 - **Report numbers are self-checked.** After writing, the skill re-reads `cleaned.csv` and
   `cell_status.csv` and recomputes the counts; a mismatch makes `self_check.status = fail`
   and the result `partial`, rather than shipping a report that disagrees with its table.
+
+## Cross-table alignment, readiness and readiness records
+
+- **Every cell change is listed.** `changes.csv` holds the cells whose written text or unit
+  differs from the raw text (raw → cleaned, action, status, category, units, note). Missing
+  and invalid cells are not "changes": they keep their raw text and are listed only in
+  `cell_status.csv` / `issues.csv`.
+- **Cell status is the final cell.** For converted cells `cell_status.csv` records the value
+  that was actually written (e.g. `<10` in µg/m3), the source unit, `unit_out`, and the
+  operator (`<`, `>`); the raw text stays in `raw`.
+- **Cross-table alignment.** Each table is cleaned separately (first/second table folders),
+  then `align_tables` relates them: identical column sets are stacked (with
+  `_source_table`, `_row_id`, `_qc_status`, and a `_cross_table_duplicate` flag on repeated
+  keys — flagged, never dropped); different schemas are outer-joined on the common
+  normalised key-like columns (dictionary primary-key, rules primary key, or id/date/metric
+  names), with matched / only-in-table counts and duplicate-key counts. If no common key-like
+  column exists the mode is `none` and this is stated, not guessed.
+- **Readiness, not statistics.** `readiness.json` records what a downstream test or chart
+  needs after cleaning: n valid, missing by category, mean/SD/median/IQR, skew, excess
+  kurtosis, IQR outliers, constant flag, group sizes, units and warnings (missing rate ≥ 20 %,
+  |skew| > 1, groups with n < 3, no unit, censored values). When a numeric field carries more
+  than one unit, its statistics are computed **per subgroup** (the metric-like column) and
+  never pooled; the chart candidate then says "small multiples, one box per subgroup, own
+  y-axis".
+- **Environment.** `environment.json` records tool version, Python/platform, available
+  libraries, the seed declaration ("no random numbers; deterministic") and the sha256 of every
+  input; `raw/` keeps byte-identical copies.
 
 ## Handling failures
 
@@ -130,6 +170,16 @@ conversions, 2 censored, 2 out-of-range, 15 missing cells in 4 categories, self-
   a source that is not in the inputs, it is listed in `uncertainty.json`.
 - A `-` or `—` is treated as "not reported", never as a negative sign; a negative number is
   only read as a number when it is written as one (`-1`, `-1.5`).
+- Multi-table alignment is key-based and exact after normalisation: it does not do fuzzy
+  matching of sample names; the join key must be a column common to the tables and key-like
+  (dictionary primary key, rules primary key, or an id/date/metric-like name), otherwise the
+  mode is `none`.
+- Readiness statistics describe the cleaned values only: censored values (`<x`) are counted
+  but excluded from the numeric summaries; missing/invalid cells are never filled in; a
+  numeric field with several units is reported per subgroup instead of pooled.
+- `aligned.csv` is the row-wise stack or outer join; it does not resolve conflicting values
+  between tables — conflicts remain visible in the aligned table and must be decided by a
+  human.
 - Answers to a workorder in free-text form (e.g. "clean the obvious typos") cannot be applied
   automatically; such a rule is kept in `report.md` under limits and marked for human
   confirmation.
@@ -146,8 +196,11 @@ scripts/sidefiles.py     dictionary / rules / workorder discovery and parsing
 scripts/units.py         unit table, dimension check, reversible conversion
 scripts/textnorm.py      encoding detection, mojibake repair, text normalisation
 scripts/report.py        report.md rendering and the self-consistency check
+scripts/readiness.py     changes.csv / readiness.json / cross_table.json / aligned.csv /
+                         environment.json (derived, re-checkable views)
 references/rules-format.md   how dictionary and QC rules are read
 references/missing-policy.md why the missing categories are kept apart
+references/readiness-and-alignment.md  derived views and cross-table alignment rules
 templates/cleaning-rules.json  fill-in rule file
 templates/dictionary-template.csv  fill-in dictionary
 templates/quality-report-template.md  report outline
