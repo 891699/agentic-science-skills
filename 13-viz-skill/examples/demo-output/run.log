@@ -1,4 +1,4 @@
-11:18:23 case_id=demo-viz-001 input=examples\demo-input
-11:18:23 data files=['measurements.csv']
-11:18:23 design=multi-group group=group target=None outcomes=['activity', 'weight']
-11:18:23 chart=box_strip
+22:21:56 case_id=demo-viz-001 input=examples\demo-input
+22:21:56 data files=['measurements.csv']
+22:21:56 design=multi-group group=group target=None outcomes=['activity', 'weight']
+22:21:56 chart=box_strip
