@@ -1,0 +1,25 @@
+{
+ "schema": "data-cleaning/cross-table/1.0",
+ "mode": "single",
+ "keys": [
+  "sample_id",
+  "metric",
+  "date"
+ ],
+ "tables": [
+  {
+   "name": "measurements.csv",
+   "rows": 25,
+   "columns": [
+    "sample_id",
+    "metric",
+    "value",
+    "unit",
+    "date",
+    "site"
+   ]
+  }
+ ],
+ "note": "one table only: nothing to align",
+ "aligned_file": null
+}
