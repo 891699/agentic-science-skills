@@ -42,6 +42,8 @@ figure list, the figure spec (chart choice + rejected alternatives), and the sel
 | data + question | chart | rejected, with reason |
 |---|---|---|
 | categorical group, numeric outcome | **box + strip** (box = Q1–median–Q3, whiskers 1.5×IQR, points = observations) | mean-only bar hides spread and n; pie is not a composition; line implies an order the levels do not have |
+| categorical group, categorical outcome | **grouped bar of category counts** (counts printed on the bars, chi-square; Fisher exact for a 2×2 with an expected cell < 5) | pie is not a composition when group sizes differ; box plot needs a numeric outcome |
+| 2–4 numeric outcomes, group design | additionally a **multi-panel box + strip** with **panel letters A–D** | stacking more than 4 panels shrinks them below readable size; the per-outcome figures stay available as well |
 | numeric target, numeric predictors | **scatter + OLS line** and **coefficient plot with 95% CI** | bar of coefficients cannot show uncertainty; a line through unordered points invents a trend |
 | several numeric columns | **correlation heatmap** (fixed −1…1 colour scale, numbers in cells) | one scatter per pair is more panels than a reader compares; colour-only cells fail in grayscale |
 | date column + numeric | **line with formatted time axis** | bar per date hides continuity and order |
@@ -55,19 +57,34 @@ The choice, its reason and the rejected alternatives are written to `figure_spec
 - x and y labels with **units** taken from the dictionary; n printed under each group label;
 - omnibus test name, p and Holm-adjusted p in the panel title (box design), R², r and n for
   scatter, coefficient CIs for the forest plot, r values in heatmap cells;
+- **significance brackets** on a box panel when the omnibus test was significant: every
+  pairwise Welch t (Holm-adjusted) with p_holm < 0.05 is drawn above the boxes with stars
+  (`*` < 0.05, `**` < 0.01, `***` < 0.001, p printed when not < 0.001); the caption lists every
+  compared pair and its p_holm, and `mapping.csv` has a `significance brackets` row;
+- **categorical outcomes**: grouped bars of counts per group with the count printed on each
+  bar, n per group under the axis, a legend per category, and the chi-square / Fisher test in
+  the title (weighted category counts are counts, not means);
+- **multi-panel overview**: when a group design has 2–4 numeric outcomes, an extra combined
+  figure (2 columns) repeats each box + strip panel with a bold **panel letter A–D**, its own
+  y label + unit and its test p; the caption maps each letter to its outcome and states n per
+  group;
 - Okabe–Ito palette, colour-vision-deficiency safe, with **redundant encoding** (position,
   label, printed numbers, distinct markers) so the plot stays readable in grayscale;
 - single-column width 3.5 in, smallest text 7 pt, boxes/points not overlapping;
+- **figure numbering**: every figure gets `number`/`label` (`图 1`, `图 2`, …) in
+  `result.json.figures`, the caption heading, and `figure_index.json` (the numbering is
+  audit-able against the files);
 - **export**: PNG 300 dpi, PDF with embedded TrueType text (`pdf.fonttype = 42`), SVG.
 
 ## Outputs (under `--out`)
 
 | file | content |
 |---|---|
-| `result.json` | `case_id`, `status`, `results` (contract fields → artifacts), `figures` (each with files + caption), `figure_spec`, `self_check`, `data_profile`, `limits`, `sources`, `environment` |
+| `result.json` | `case_id`, `status`, `results` (contract fields → artifacts), `figure_numbers`, `figures` (number, label, files, caption), `figure_spec`, `self_check`, `data_profile`, `limits`, `sources`, `environment` |
 | `figures/*.png/.pdf/.svg` | one triple per figure (300 dpi raster + two vector formats) |
+| `figure_index.json` | number → figure → chart → files → caption (figure numbering manifest) |
 | `caption.md` | self-contained caption per figure: what is plotted, n per group, box/whisker or error-bar definition, test + p, units, source file |
-| `mapping.csv` | visual element → data field → transformation → notes (x axis, y axis, box, points, colour, title p) |
+| `mapping.csv` | visual element → data field → transformation → notes (x axis, y axis, box, points, colour, title p, brackets, panel letter) |
 | `figure_spec.json` | chosen chart, reason, rejected alternatives, palette, style, design |
 | `report.md` | readable report: input, design, chart choice, figure list, captions, export spec, self-check, limits |
 | `self_check.json` | every consistency check with its result |
@@ -79,13 +96,18 @@ The choice, its reason and the rejected alternatives are written to `figure_spec
 
 1. every plotted group's **n and mean** are recomputed from the raw table and compared
    (`plotted_values:*`); heatmap cells are recomputed from `pearson`; histogram n is recounted;
+   bar charts are checked by caption/n rules (counts are read from the table);
 2. each export exists and is non-empty, PNG dpi = 300, a vector format is present;
 3. smallest font ≥ 7 pt, single-column width = 3.5 in;
 4. grayscale readability: palette luminance pairs are reported; when the chart also separates
    series by position/label/number (redundant encoding) a close pair is accepted **with the
    note**, not hidden;
-5. the caption states n, defines the encoding (box/whisker/colour/line), names the source file;
-6. the chart is not a pie chart for unordered categories.
+5. the caption states n, defines the encoding (box/whisker/colour/line/bar/bracket), names
+   the source file; the panel caption also states n per group and maps every panel letter to
+   its outcome;
+6. the chart is not a pie chart for unordered categories;
+7. figure numbers are sequential and each caption heading matches its figure number
+   (`figure_index.json`).
 
 A failed check makes `status: partial` instead of shipping the figure as success.
 
@@ -107,10 +129,18 @@ A failed check makes `status: partial` instead of shipping the figure as success
 
 - No image post-processing, colour grading, or layout beyond the generated figure;
 - no causal claims in titles or captions — they state the test, not a conclusion;
-- at most 6 outcomes are drawn for a group design (one figure per outcome); the rest are
-  listed in `figure_spec.json` as not drawn;
+- at most 6 outcomes are drawn as individual figures for a group design; up to 3 categorical
+  outcomes (2–8 categories each) get grouped count bars; the rest are listed in
+  `figure_spec.json` as not drawn;
+- the multi-panel figure uses the first 2–4 numeric outcomes; with only one outcome no panel
+  is drawn (the single box figure already is the figure);
+- posthoc brackets appear only when the omnibus test was significant (the skill's posthoc
+  analysis) and only for pairs with p_holm < 0.05; for a 2-group design the single p is shown
+  in the title instead of a bracket;
+- Fisher exact is used only for a 2×2 table with an expected cell < 5;
 - a paired design needs `rules.pairs`; a date axis needs a date-like column;
-- grey-scale safety relies on redundant encoding for box/histogram/heatmap designs.
+- grey-scale safety relies on redundant encoding for box/histogram/heatmap designs;
+- categorical counts are not tested for ordinal order; the category order is sorted.
 
 ## Minimal example
 
@@ -122,12 +152,16 @@ a missing cell and one outlier, plus a duplicate row) with dictionary units
 python3 /skills/weekly-skill/scripts/run_case.py --input examples/demo-input --out examples/demo-output
 ```
 
-It selects **box + strip**, draws one figure per outcome (PNG+PDF+SVG), annotates ANOVA p and
-Holm p, prints n per group, and writes captions. **EXAMPLE ONLY** — not an official case.
+It selects **box + strip**, draws one figure per outcome plus a **2-panel overview** with
+panel letters A/B (PNG+PDF+SVG), adds **Holm-adjusted pairwise brackets** where significant,
+annotates ANOVA p and Holm p, prints n per group, numbers the figures (图 1–图 3), and writes
+captions / `figure_index.json`. **EXAMPLE ONLY** — not an official case.
 
-Validation during development (public datasets, same public reference values as the
-statistics skill): Iris sepal-length ANOVA F(2,147) = 119.265 p = 1.7e-31 (plotted p matches),
-Wine alcohol ANOVA F(2,175) = 135.078, Concrete OLS R² = 0.6155 with the coefficient plot.
+Edge cases exercised during development: a categorical outcome (2 groups × 2 categories,
+chi-square and Fisher paths) yields a grouped count bar; UCI Iris (4 numeric outcomes) yields
+4 box figures + a 4-panel A–D figure; UCI Wine yields 6 box figures + a 4-panel figure; UCI
+Concrete (regression) yields scatter + coefficient plot; a SQLite table (iris.db) yields the
+same figures. All runs end `status: success`, `self_check: pass`.
 
 ## Files
 
