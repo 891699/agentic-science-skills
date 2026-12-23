@@ -37,6 +37,7 @@
 - [事后比较 score] Control vs LowDose：均值差 -1.68，p = 0.1596，Holm p = 0.1596，Cohen's d = -0.385 (95% CI [-1.79, 0.133])。
 - [事后比较 score] HighDose vs LowDose：均值差 3.01，p < 0.0001，Holm p = 5.385e-05，Cohen's d = 1.25 (95% CI [0.757, 1.9])。
 - ANOVA：统计量 = 0.438，df = 2, 87，p = 0.6468（Holm 校正后 p = 0.6468） η² = 0.00997：组别解释了约 1.0% 的总变异。 方法依据：all groups pass Shapiro and Levene。
+- [分类结局 sex × group] chi-square：statistic=0，p = 1.0000，Cramér's V=0。
 
 **需要人工确认 / 限制**
 
@@ -51,12 +52,14 @@
 
 ## 6. 自检
 
-- 结论: **pass**（11 项检查）
+- 结论: **pass**（14 项检查）
 
 ## 图表
 
-- `figures/fig1_score.png`（同时有 .pdf/.svg）：**按 group 分组的 score 分布**（单位 mg/L）。箱体为四分位距（Q1–Q3），中位线为中位数，须为 1.5×IQR，点表示每个观测（均匀抖动以免重叠）；Control n=28，HighDose n=28，LowDose n=29。ANOVA，p < 0.0001，Holm 校正后 p = 0.0001，η² = 0.208。数据来源：measurements.csv。
+- `figures/fig1_score.png`（同时有 .pdf/.svg）：**按 group 分组的 score 分布**（单位 mg/L）。箱体为四分位距（Q1–Q3），中位线为中位数，须为 1.5×IQR，点表示每个观测（均匀抖动以免重叠）；Control n=28，HighDose n=28，LowDose n=29。ANOVA，p < 0.0001，Holm 校正后 p = 0.0001，η² = 0.208。图中显著性括号来自 Holm 校正的成对 Welch t 检验（Control vs HighDose: p_holm = 0.0005983；HighDose vs LowDose: p_holm = 5.385e-05）。数据来源：measurements.csv。
 - `figures/fig2_age.png`（同时有 .pdf/.svg）：**按 group 分组的 age 分布**（单位 years）。箱体为四分位距（Q1–Q3），中位线为中位数，须为 1.5×IQR，点表示每个观测（均匀抖动以免重叠）；Control n=30，HighDose n=30，LowDose n=30。ANOVA，p = 0.6468，Holm 校正后 p = 0.6468，η² = 0.010。数据来源：measurements.csv。
+- `figures/fig3_panel_group.png`（同时有 .pdf/.svg）：**多面板图**：(A) score（mg/L），Control n=28，HighDose n=28，LowDose n=29，ANOVA，p < 0.0001；(B) age（years），Control n=30，HighDose n=30，LowDose n=30，ANOVA，p = 0.6468。每个面板的箱体为四分位距（Q1–Q3），须为 1.5×IQR，点为单个观测；面板字母位于每个面板左上角；数据来源：measurements.csv。
+- `figures/fig4_bar_sex.png`（同时有 .pdf/.svg）：**按 group 分组的 sex 类别计数**。柱高为该组中各类别的观测数，柱顶数字为计数；Control n=30；HighDose n=30；LowDose n=30；共 90 行。chi-square，p = 1.0000，Cramér's V = 0.000。数据来源：measurements.csv。
 
 - 选型：**box_strip** — multi-group design with a categorical grouping column and numeric outcomes: show the full distribution per group, not only a summary bar
   - 未采用 bar with only the mean：hides the spread and the sample size; a bar length is read as a ratio and a truncated axis exaggerates it
