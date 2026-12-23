@@ -46,7 +46,11 @@
        "add_bullets",
        "remove_bullet",
        "delete_notes",
-       "set_footer"
+       "set_footer",
+       "set_chart",
+       "set_chart_data",
+       "set_table",
+       "set_table_cell"
       ]
      },
      "slide": {
