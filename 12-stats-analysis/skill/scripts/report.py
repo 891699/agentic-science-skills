@@ -92,6 +92,33 @@ def self_check(table: dict, result: dict) -> dict:
             ok = False
             checks.append({"check": "test_n", "ok": False,
                            "detail": f"{test.get('outcome')}: reported n={total}, data gives {recomputed}"})
+    regression = result.get("regression") or {}
+    if regression.get("fitted") and regression.get("diagnostics"):
+        diagnostics = regression["diagnostics"]
+        residuals = (regression.get("model") or {}).get("residuals") or []
+        mean_residual = sum(residuals) / len(residuals) if residuals else None
+        scale = max([abs(value) for value in residuals] + [1.0])
+        residual_ok = mean_residual is not None and abs(mean_residual) <= 1e-6 * scale
+        checks.append({"check": "diagnostics:residual_mean", "ok": residual_ok})
+        vif_ok = all(isinstance(value, (int, float)) and value >= 1.0
+                     for value in (diagnostics.get("vif") or {}).values())
+        checks.append({"check": "diagnostics:vif", "ok": bool(vif_ok)})
+        cooks = diagnostics.get("cooks_distance") or {}
+        threshold = cooks.get("threshold")
+        expected = 4.0 / regression.get("n") if regression.get("n") else None
+        cooks_ok = (threshold is not None and expected is not None and
+                    abs(threshold - expected) <= 1e-4)
+        checks.append({"check": "diagnostics:cooks_threshold", "ok": cooks_ok})
+        if not (residual_ok and vif_ok and cooks_ok):
+            ok = False
+    for test in result.get("group_categorical") or []:
+        counts = test.get("table") or []
+        total = sum(sum(row) for row in counts)
+        p_value = test.get("p")
+        valid = total > 0 and (p_value is None or 0.0 <= p_value <= 1.0)
+        checks.append({"check": f"category_test:{test.get('outcome')}", "ok": valid})
+        if not valid:
+            ok = False
     checks.append({"check": "tests_checked", "ok": ok})
 
     return {"status": "pass" if ok else "fail", "checks": checks,
