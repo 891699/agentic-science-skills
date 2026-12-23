@@ -149,6 +149,26 @@ def describe_regression(regression: dict) -> list[str]:
         ci = coef.get("ci")
         lines.append(f"- {coef['term']}：每增加 1 个单位，{regression['target']} 平均变化 "
                      f"{fmt_num(coef['estimate'])}（{ci_text(ci)}），{fmt_p(coef.get('p'))}。")
+    diagnostics = regression.get("diagnostics") or {}
+    if diagnostics:
+        vif = diagnostics.get("vif") or {}
+        if vif:
+            lines.append("共线性（VIF）：" + "，".join(f"{name}={value}" for name, value in
+                                                    vif.items()) + "。")
+        norm = diagnostics.get("residual_normality") or {}
+        if norm.get("p") is not None:
+            lines.append(f"残差正态性（{norm.get('test')}）：{fmt_p(norm['p'])}。")
+        bp = diagnostics.get("breusch_pagan") or {}
+        if bp.get("p") is not None:
+            lines.append(f"Breusch-Pagan 异方差检验：LM={fmt_num(bp.get('lm'))}，"
+                         f"df={bp.get('df')}，{fmt_p(bp['p'])}。")
+        cooks = diagnostics.get("cooks_distance") or {}
+        if cooks:
+            lines.append(f"影响点：Cook 距离阈值 {cooks.get('threshold')}，"
+                         f"超过阈值的观测 {cooks.get('above_4_over_n')} 个"
+                         f"（最大 {cooks.get('max')}）。")
+        for warning in diagnostics.get("warnings") or []:
+            lines.append(f"诊断提示：{warning}")
     lines.append("回归系数是模型内的条件关联，不自动等于因果关系；预测变量之间存在相关时，"
                  "单个系数的解释需谨慎。")
     return lines
@@ -214,6 +234,17 @@ def interpretation_block(result: dict) -> dict:
                     f"{effect_size_text(pair.get('effect'))}。")
         else:
             test_lines.append(describe_group_comparison(test))
+
+    for test in result.get("group_categorical") or []:
+        if test.get("p") is None:
+            continue
+        fisher = test.get("fisher") or {}
+        test_lines.append(
+            f"[分类结局 {test.get('outcome')} × {test.get('group')}] {test.get('method')}："
+            f"statistic={fmt_num(test.get('statistic'))}，{fmt_p(test.get('p'))}"
+            + (f"，Fisher {fmt_p(fisher.get('p'))}" if fisher.get("p") is not None else "")
+            + (f"，Cramér's V={fmt_num(test.get('cramers_v'))}"
+               if test.get("cramers_v") is not None else "") + "。")
 
     regression_lines = []
     if result.get("regression"):
