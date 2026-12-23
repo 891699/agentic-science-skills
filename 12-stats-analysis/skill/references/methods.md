@@ -61,3 +61,31 @@ to the raw p for every test; the report states the family size.
 
 No imputation, no automatic outlier removal, no model selection by p-value shopping, no
 causal claims from observational data.
+
+
+## Regression diagnostics (round 2)
+
+With design matrix X (intercept + predictors) and residuals e = y − Xβ:
+
+- **VIF** of predictor j: regress x_j on the other predictors, VIF_j = 1/(1−R²_j); > 5 is
+  flagged.
+- **Residual normality**: Shapiro–Wilk (D'Agostino K² when n > 5000; n < 20 cannot be
+  checked); p < 0.05 is flagged as "t/F p-values are approximate".
+- **Breusch–Pagan**: regress e² on the predictors; LM = n·R² ~ chi-square(df = k); p < 0.05
+  flags unequal variance.
+- **Leverage**: h_ii = x_iᵀ(XᵀX)⁻¹x_i; mean k/n; count above 2k/n reported.
+- **Cook's distance**: D_i = e_i²/(k·s²) · h_ii/(1−h_ii)²; 4/n rule reported together with
+  the maximum and the count above it.
+
+## Categorical outcome by group (round 2)
+
+For a categorical column with c levels against a group with g levels: form the g×c table on
+complete pairs; chi-square test; Fisher exact when g = c = 2 and a cell count is < 5; report
+Cramér's V = sqrt(χ²/(n·(min(g,c)−1))). The result is written to `group_categorical` and
+tested in the self-check (table non-empty, p in [0, 1]).
+
+## Significance brackets and panels (round 2)
+
+Box panels show Holm-adjusted pairwise Welch t-tests (p_holm < 0.05) as brackets above the
+boxes; a multi-panel overview repeats each box + strip panel with letters A–D and its own
+test p when 2–4 numeric outcomes have a primary test.
