@@ -61,7 +61,39 @@
      "page": 2,
      "quote": "At 2 C the electrode delivered 312 mAh g-1"
     }
-   ]
+   ],
+   "chart": {
+    "type": "bar",
+    "categories": [
+     "1 C",
+     "2 C",
+     "5 C"
+    ],
+    "series": [
+     {
+      "name": "This work",
+      "values": [
+       340,
+       312,
+       260
+      ]
+     },
+     {
+      "name": "Reference",
+      "values": [
+       300,
+       270,
+       210
+      ]
+     }
+    ],
+    "x_title": "Rate",
+    "y_title": "Capacity (mAh g-1)",
+    "data_labels": true,
+    "number_format": "0",
+    "label": "Chart 1",
+    "caption": "Rate capability of the porous carbon electrode"
+   }
   },
   {
    "id": "S4",
