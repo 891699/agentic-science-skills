@@ -110,6 +110,9 @@
     "slide_number_text": "1",
     "captions": 0,
     "tables": 0,
+    "charts": 0,
+    "decorations": [],
+    "decoration_overlaps": [],
     "explicit_fonts": [],
     "pictures": []
    },
@@ -126,6 +129,9 @@
     "slide_number_text": "2",
     "captions": 0,
     "tables": 0,
+    "charts": 0,
+    "decorations": [],
+    "decoration_overlaps": [],
     "explicit_fonts": [],
     "pictures": []
    },
@@ -142,11 +148,15 @@
     "slide_number_text": "3",
     "captions": 0,
     "tables": 0,
+    "charts": 0,
+    "decorations": [],
+    "decoration_overlaps": [],
     "explicit_fonts": [],
     "pictures": [
      {
       "shape": "Picture 3",
       "aspect_preserved": true,
+      "cropped": false,
       "source_aspect": 1.5625,
       "placed_aspect": 1.5625
      }
@@ -165,6 +175,9 @@
     "slide_number_text": "4",
     "captions": 0,
     "tables": 0,
+    "charts": 0,
+    "decorations": [],
+    "decoration_overlaps": [],
     "explicit_fonts": [],
     "pictures": []
    },
@@ -181,6 +194,9 @@
     "slide_number_text": "5",
     "captions": 0,
     "tables": 0,
+    "charts": 0,
+    "decorations": [],
+    "decoration_overlaps": [],
     "explicit_fonts": [],
     "pictures": []
    }
@@ -209,8 +225,8 @@
   }
  ],
  "run": {
-  "started": "2026-12-21T21:56:55.351654",
-  "seconds": 5.93,
+  "started": "2026-12-23T23:37:14.033190",
+  "seconds": 6.21,
   "tool": "deck-skill/1.0"
  }
 }
