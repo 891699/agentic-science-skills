@@ -171,6 +171,10 @@ def _tokenize(text: str):
                 tokens.append((current, False))
                 current = ""
             tokens.append((char, True))
+        elif char == " ":
+            current += char
+            tokens.append((current, False))
+            current = ""
         else:
             current += char
     if current:
@@ -356,10 +360,78 @@ def _placeholder_types(profile: dict, layout_name: str) -> set[str]:
     return set()
 
 
-def _safe_area(prs) -> dict:
+def _overlap(a: dict, b: dict) -> float:
+    left = max(a["left"], b["left"])
+    top = max(a["top"], b["top"])
+    right = min(a["left"] + a["width"], b["left"] + b["width"])
+    bottom = min(a["top"] + a["height"], b["top"] + b["height"])
+    return max(0.0, right - left) * max(0.0, bottom - top)
+
+
+def _reserved_rects(prs, layout) -> list[dict]:
+    """Decoration shapes on the layout and its master (logo, band, rule) that are not
+    placeholders; background-sized shapes are ignored."""
+    rects: list[dict] = []
+    seen: set[tuple] = set()
+    slide_w = prs.slide_width / EMU_PER_INCH
+    slide_h = prs.slide_height / EMU_PER_INCH
+    sources = [layout]
+    try:
+        sources.append(layout.slide_master)
+    except Exception:  # noqa: BLE001
+        pass
+    for source in sources:
+        try:
+            shapes = list(source.shapes)
+        except Exception:  # noqa: BLE001
+            continue
+        for shape in shapes:
+            if getattr(shape, "is_placeholder", False):
+                continue
+            try:
+                left = shape.left / EMU_PER_INCH
+                top = shape.top / EMU_PER_INCH
+                width = shape.width / EMU_PER_INCH
+                height = shape.height / EMU_PER_INCH
+            except Exception:  # noqa: BLE001
+                continue
+            if width <= 0 or height <= 0:
+                continue
+            if width * height >= 0.6 * slide_w * slide_h:
+                continue
+            key = (round(left, 2), round(top, 2), round(width, 2), round(height, 2))
+            if key in seen:
+                continue
+            seen.add(key)
+            rects.append({"name": str(shape.name), "left": round(left, 2),
+                          "top": round(top, 2), "width": round(width, 2),
+                          "height": round(height, 2)})
+    return rects
+
+
+def _safe_area(prs, reserved: list[dict] | None = None) -> dict:
+    """A content box that stays clear of layout/master decorations."""
     width = prs.slide_width / EMU_PER_INCH
     height = prs.slide_height / EMU_PER_INCH
-    return {"left": 0.5, "top": 1.35, "width": width - 1.0, "height": height - 1.85}
+    area = {"left": 0.5, "top": 1.35, "width": width - 1.0, "height": height - 1.85}
+    for rect in reserved or []:
+        if rect["width"] >= 0.5 * width:
+            if rect["top"] < 0.35 * height:
+                area["top"] = max(area["top"], rect["top"] + rect["height"] + 0.08)
+                area["height"] = height - 0.5 - area["top"]
+            elif rect["top"] + rect["height"] > 0.85 * height:
+                area["height"] = min(area["height"], rect["top"] - area["top"] - 0.08)
+        elif rect["height"] >= 0.5 * height:
+            if rect["left"] < 0.25 * width:
+                new_left = rect["left"] + rect["width"] + 0.08
+                area["width"] = max(0.5, area["left"] + area["width"] - new_left)
+                area["left"] = new_left
+            elif rect["left"] + rect["width"] > 0.75 * width:
+                area["width"] = min(area["width"],
+                                    max(0.5, rect["left"] - area["left"] - 0.08))
+    area["width"] = max(1.0, area["width"])
+    area["height"] = max(1.0, area["height"])
+    return area
 
 
 def _content_rect(slide, prs, layout_name: str, profile: dict) -> dict:
@@ -411,8 +483,44 @@ def _add_textbox(slide, box: dict, text_items, fonts: dict, sizes: list[float],
     return shape, fit
 
 
-def _place_picture(slide, path: Path, box: dict, crop=None) -> dict:
+def _place_picture(slide, path: Path, box: dict, crop=None, fit: str = "contain") -> dict:
     from pptx.util import Inches  # type: ignore
+    meta = {"file": path.name, "fit": fit}
+    if str(fit).lower() == "cover":
+        picture = slide.shapes.add_picture(str(path), Inches(box["left"]), Inches(box["top"]),
+                                           width=Inches(box["width"]),
+                                           height=Inches(box["height"]))
+        image_w, image_h = picture.image.size
+        source_ratio = image_w / image_h if image_h else 1.0
+        box_ratio = box["width"] / box["height"]
+        crop_meta = {}
+        if isinstance(crop, (list, tuple)) and len(crop) == 4:
+            picture.crop_left, picture.crop_top = float(crop[0]), float(crop[1])
+            picture.crop_right = float(1.0 - crop[2])
+            picture.crop_bottom = float(1.0 - crop[3])
+            crop_meta = {"crop": list(crop)}
+        elif source_ratio > box_ratio:
+            excess = 1.0 - box_ratio / source_ratio
+            picture.crop_left = excess / 2
+            picture.crop_right = excess / 2
+            crop_meta = {"crop_left": round(excess / 2, 4), "crop_right": round(excess / 2, 4)}
+        else:
+            excess = 1.0 - source_ratio / box_ratio
+            picture.crop_top = excess / 2
+            picture.crop_bottom = excess / 2
+            crop_meta = {"crop_top": round(excess / 2, 4), "crop_bottom": round(excess / 2, 4)}
+        visible_w = image_w * (1.0 - picture.crop_left - picture.crop_right)
+        visible_h = image_h * (1.0 - picture.crop_top - picture.crop_bottom)
+        visible_ratio = visible_w / visible_h if visible_h else None
+        meta.update({"left_in": round(box["left"], 2), "top_in": round(box["top"], 2),
+                     "width_in": round(box["width"], 2), "height_in": round(box["height"], 2),
+                     "source_aspect": round(source_ratio, 4),
+                     "visible_aspect": round(visible_ratio, 4) if visible_ratio else None,
+                     "placed_aspect": round(box_ratio, 4),
+                     "cropped": crop_meta,
+                     "aspect_preserved": bool(visible_ratio and
+                                              abs(visible_ratio - box_ratio) < 0.02)})
+        return meta
     picture = slide.shapes.add_picture(str(path), Inches(box["left"]), Inches(box["top"]),
                                        width=Inches(box["width"]))
     source_ratio = picture.width / picture.height
@@ -426,18 +534,25 @@ def _place_picture(slide, path: Path, box: dict, crop=None) -> dict:
         picture.crop_left, picture.crop_top = float(crop[0]), float(crop[1])
         picture.crop_right = float(1.0 - crop[2])
         picture.crop_bottom = float(1.0 - crop[3])
-    return {"file": path.name, "left_in": round(picture.left / EMU_PER_INCH, 2),
-            "top_in": round(picture.top / EMU_PER_INCH, 2),
-            "width_in": round(picture.width / EMU_PER_INCH, 2),
-            "height_in": round(picture.height / EMU_PER_INCH, 2),
-            "source_aspect": round(source_ratio, 4), "placed_aspect": round(placed_ratio, 4),
-            "aspect_preserved": abs(source_ratio - placed_ratio) < 0.02}
+    meta.update({"left_in": round(picture.left / EMU_PER_INCH, 2),
+                 "top_in": round(picture.top / EMU_PER_INCH, 2),
+                 "width_in": round(picture.width / EMU_PER_INCH, 2),
+                 "height_in": round(picture.height / EMU_PER_INCH, 2),
+                 "source_aspect": round(source_ratio, 4),
+                 "placed_aspect": round(placed_ratio, 4),
+                 "aspect_preserved": abs(source_ratio - placed_ratio) < 0.02})
+    return meta
+
+
+def _caption_height(text: str) -> float:
+    """Caption boxes get two lines when the caption is long enough to wrap."""
+    return 0.52 if len(str(text or "")) > 48 else 0.34
 
 
 def _caption_box(slide, box: dict, text: str, fonts: dict, color_hex: str | None) -> dict:
     from pptx.enum.text import PP_ALIGN  # type: ignore
     from pptx.util import Pt  # type: ignore
-    height = 0.34
+    height = _caption_height(text)
     top = box["top"] + box["height"] - height if box.get("height") else box.get("top", 0)
     shape, fit = _add_textbox(slide, {"left": box["left"], "top": top, "width": box["width"],
                                       "height": height}, [text], fonts, [11, 10, 9], False,
@@ -488,6 +603,120 @@ def _add_table(slide, box: dict, table_spec: dict, fonts: dict, theme_colours: d
             "width_in": round(box["width"], 2), "height_in": round(box["height"], 2)}
 
 
+CHART_TYPES = {"bar": "COLUMN_CLUSTERED", "column": "COLUMN_CLUSTERED",
+               "bar_horizontal": "BAR_CLUSTERED", "line": "LINE_MARKERS", "pie": "PIE",
+               "doughnut": "DOUGHNUT", "scatter": "XY_SCATTER"}
+
+
+def _add_chart(slide, box: dict, chart_spec: dict, fonts: dict, theme_colours: dict) -> dict:
+    """A native PowerPoint chart (editable, theme-coloured) from plan data."""
+    from pptx.chart.data import CategoryChartData, XyChartData  # type: ignore
+    from pptx.dml.color import RGBColor  # type: ignore
+    from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION  # type: ignore
+    from pptx.util import Inches, Pt  # type: ignore
+
+    chart_type = str(chart_spec.get("type") or "bar").lower()
+    kind = CHART_TYPES.get(chart_type, "COLUMN_CLUSTERED")
+    series = chart_spec.get("series") or []
+    if kind == "XY_SCATTER":
+        if len(series) == 1 and "x" not in (series[0] or {}) and chart_spec.get("x"):
+            series = [{"name": series[0].get("name") or "series",
+                       "x": chart_spec.get("x"),
+                       "values": series[0].get("values") or []}]
+        data = XyChartData()
+        for item in series:
+            item = item or {}
+            add = data.add_series(str(item.get("name") or "series"))
+            xs = item.get("x") or chart_spec.get("x") or []
+            ys = item.get("values") or item.get("y") or []
+            for x_value, y_value in zip(xs, ys):
+                add.add_data_point(float(x_value), float(y_value))
+        chart_type_enum = XL_CHART_TYPE.XY_SCATTER
+    else:
+        data = CategoryChartData()
+        data.categories = [str(item) for item in (chart_spec.get("categories") or [])]
+        for item in series:
+            item = item or {}
+            data.add_series(str(item.get("name") or "series"),
+                            [float(value) for value in (item.get("values") or [])])
+        chart_type_enum = getattr(XL_CHART_TYPE, kind)
+
+    shape = slide.shapes.add_chart(chart_type_enum, Inches(box["left"]), Inches(box["top"]),
+                                   Inches(box["width"]), Inches(box["height"]), data)
+    chart = shape.chart
+    base_font = float(chart_spec.get("font_pt") or 10)
+    chart.font.size = Pt(base_font)
+    title = chart_spec.get("title")
+    if title:
+        chart.has_title = True
+        chart.chart_title.text_frame.text = str(title)
+    else:
+        chart.has_title = False
+    legend = chart_spec.get("legend")
+    if legend is None:
+        legend = len(series) > 1 or kind in ("PIE", "DOUGHNUT")
+    chart.has_legend = bool(legend)
+    if chart.has_legend:
+        try:
+            chart.legend.include_in_layout = False
+            chart.legend.position = XL_LEGEND_POSITION.BOTTOM
+            chart.legend.font.size = Pt(max(8.0, base_font - 1))
+        except Exception:  # noqa: BLE001
+            pass
+    if kind not in ("PIE", "DOUGHNUT"):
+        try:
+            if chart_spec.get("x_title"):
+                chart.category_axis.has_title = True
+                chart.category_axis.axis_title.text_frame.text = str(chart_spec["x_title"])
+                chart.category_axis.axis_title.text_frame.paragraphs[0].font.size =                     Pt(max(8.0, base_font - 1))
+            if chart_spec.get("y_title"):
+                chart.value_axis.has_title = True
+                chart.value_axis.axis_title.text_frame.text = str(chart_spec["y_title"])
+                chart.value_axis.axis_title.text_frame.paragraphs[0].font.size =                     Pt(max(8.0, base_font - 1))
+            chart.category_axis.tick_labels.font.size = Pt(max(8.0, base_font - 1))
+            chart.value_axis.tick_labels.font.size = Pt(max(8.0, base_font - 1))
+        except Exception:  # noqa: BLE001
+            pass
+    accents = [str(theme_colours.get(f"accent{index}")).lstrip("#")
+               for index in range(1, 7) if theme_colours.get(f"accent{index}")]
+    try:
+        plot = chart.plots[0]
+        if chart_spec.get("data_labels"):
+            plot.has_data_labels = True
+            labels = plot.data_labels
+            labels.font.size = Pt(max(8.0, base_font - 1))
+            if chart_spec.get("number_format"):
+                labels.number_format = str(chart_spec["number_format"])
+                labels.number_format_is_linked = False
+        if chart_spec.get("gap_width"):
+            plot.gap_width = int(chart_spec["gap_width"])
+    except Exception:  # noqa: BLE001
+        pass
+    for index, serie in enumerate(chart.series):
+        colour = accents[index % len(accents)] if accents else None
+        if not colour:
+            continue
+        try:
+            if kind in ("PIE", "DOUGHNUT"):
+                for point_index, point in enumerate(serie.points):
+                    point_colour = accents[point_index % len(accents)]
+                    point.format.fill.solid()
+                    point.format.fill.fore_color.rgb = RGBColor.from_string(point_colour)
+            else:
+                serie.format.fill.solid()
+                serie.format.fill.fore_color.rgb = RGBColor.from_string(colour)
+                if kind in ("LINE_MARKERS",):
+                    serie.format.line.color.rgb = RGBColor.from_string(colour)
+        except Exception:  # noqa: BLE001
+            continue
+    return {"type": chart_type, "series": len(series),
+            "categories": len(chart_spec.get("categories") or []),
+            "title": title, "font_pt": base_font,
+            "theme_colours_used": accents[:len(series)] if accents else [],
+            "left_in": round(box["left"], 2), "top_in": round(box["top"], 2),
+            "width_in": round(box["width"], 2), "height_in": round(box["height"], 2)}
+
+
 def build(plan: dict, template: Path, profile: dict, base_dir: Path, out_dir: Path) -> dict:
     from pptx import Presentation  # type: ignore
     from pptx.enum.text import PP_ALIGN  # type: ignore
@@ -504,13 +733,16 @@ def build(plan: dict, template: Path, profile: dict, base_dir: Path, out_dir: Pa
     records = []
     effective_slides = []
     figure_numbers: list[str] = []
+    chart_numbers: list[str] = []
 
     def make_slide(spec: dict, role: str, layout, page_number: int):
         layout_name = layout.name
         types = _placeholder_types(profile, layout_name)
+        reserved = _reserved_rects(prs, layout)
         slide = prs.slides.add_slide(layout)
         record = {"slide": page_number, "role": role, "layout": layout_name,
                   "layout_placeholders": sorted(types), "figures": [], "tables": [],
+                  "charts": [], "decorations": [item["name"] for item in reserved],
                   "overflow": False, "fallbacks": []}
         title_text = str(spec.get("title") or "")
         title_shape = slide.shapes.title
@@ -527,8 +759,9 @@ def build(plan: dict, template: Path, profile: dict, base_dir: Path, out_dir: Pa
             record["title"] = {"text_len": len(title_text), **fit}
             record["overflow"] = record["overflow"] or not fit["fits"]
         else:
-            box = {"left": 0.4, "top": 0.25, "width": prs.slide_width / EMU_PER_INCH - 0.8,
-                   "height": 0.95}
+            area = _safe_area(prs, reserved)
+            box = {"left": 0.4, "top": max(0.25, area["top"] - 1.0),
+                   "width": prs.slide_width / EMU_PER_INCH - 0.8, "height": 0.95}
             _, fit = _add_textbox(slide, box, [title_text], fonts, TITLE_SIZES, False,
                                   align=PP_ALIGN.LEFT, color_hex=text_colour)
             record["fallbacks"].append({"placeholder": "title", "kind": "textbox",
@@ -561,21 +794,24 @@ def build(plan: dict, template: Path, profile: dict, base_dir: Path, out_dir: Pa
             label = item.get("label")
             if label:
                 figure_numbers.append(str(label))
+            caption_text = (f"{label}. {caption}" if label and caption
+                            else str(label or caption or ""))
             if caption or label:
-                box["height"] = max(0.8, box["height"] - 0.36)
+                box["height"] = max(0.8, box["height"] - _caption_height(caption_text) - 0.02)
             try:
-                placed = _place_picture(slide, path, box, item.get("crop"))
+                placed = _place_picture(slide, path, box, item.get("crop"),
+                                        str(item.get("fit") or "contain"))
             except Exception as error:  # noqa: BLE001
                 record["figures"].append({"file": path.name, "error": str(error)[:200]})
                 continue
             if caption or label:
-                text = f"{label}. {caption}" if label and caption else str(label or caption)
-                placed["caption"] = _caption_box(slide, box, text, fonts, text_colour)
+                placed["caption"] = _caption_box(slide, box, caption_text, fonts, text_colour)
             record["figures"].append(placed)
 
     def fill_body(slide, record, spec: dict, role: str, layout, holders, page_number: int,
                   fonts_local, figures_present: bool, layout_name: str):
         """Write bullets (placeholder or fallback text box); return box info for figures."""
+        reserved = _reserved_rects(prs, layout)
         subtitle = spec.get("subtitle")
         if subtitle and role == "title" and holders:
             holder = holders[0]
@@ -586,18 +822,74 @@ def build(plan: dict, template: Path, profile: dict, base_dir: Path, out_dir: Pa
             record["subtitle"] = True
             holders = holders[1:]
         elif subtitle:
-            box = {"left": 0.5, "top": 2.2, "width": prs.slide_width / EMU_PER_INCH - 1.0,
-                   "height": 0.9}
+            area = _safe_area(prs, reserved)
+            box = {"left": 0.5, "top": max(2.2, area["top"]),
+                   "width": prs.slide_width / EMU_PER_INCH - 1.0,
+                   "height": min(0.9, max(0.4, area["height"] - 0.3))}
             _, fit = _add_textbox(slide, box, [subtitle], fonts_local, [24, 20, 18], False,
                                   align=PP_ALIGN.CENTER, color_hex=text_colour)
             record["fallbacks"].append({"placeholder": "subtitle", "kind": "textbox",
                                         "box": box, "font_pt": fit.get("font_pt")})
             record["subtitle"] = True
         bullets = spec.get("bullets") or []
-        has_side = bool(figures_present or spec.get("table"))
+        has_side = bool(figures_present or spec.get("table") or spec.get("chart"))
         body_holder = None
         body_box = None
         figure_box = None
+        columns = spec.get("columns")
+        content_holders = [holder for holder in holders
+                           if _kind(holder) in ("BODY", "OBJECT", "TEXT")]
+        if columns and content_holders and not has_side:
+            column_records = []
+            total_bullets = 0
+            for column_index, bullet_list in enumerate(list(columns)[:2]):
+                if not bullet_list:
+                    continue
+                if column_index >= len(content_holders):
+                    record["fallbacks"].append(
+                        {"placeholder": f"column{column_index + 1}", "kind": "skipped",
+                         "reason": "the layout has fewer than two content placeholders"})
+                    continue
+                holder = content_holders[column_index]
+                holder.text_frame.word_wrap = True
+                holder.text_frame.clear()
+                texts = []
+                first = True
+                for item in bullet_list:
+                    if isinstance(item, str):
+                        text, level = item, 0
+                    else:
+                        text, level = item.get("text", ""), int(item.get("level", 0))
+                    paragraph = holder.text_frame.paragraphs[0] if first else \
+                        holder.text_frame.add_paragraph()
+                    first = False
+                    paragraph.text = str(text)
+                    paragraph.level = level
+                    texts.append(str(text))
+                box = {"width": holder.width / EMU_PER_INCH,
+                       "height": holder.height / EMU_PER_INCH}
+                fit = fit_size(texts, fonts_local, box["width"], box["height"], BODY_SIZES)
+                for paragraph in holder.text_frame.paragraphs:
+                    paragraph.font.size = Pt(fit["font_pt"])
+                _set_paragraph_style(holder.text_frame, BODY_SIZES, fonts_local, bullets=True)
+                record["overflow"] = record["overflow"] or not fit["fits"]
+                column_records.append({"column": column_index + 1,
+                                       "bullets": len(bullet_list), **fit})
+                total_bullets += len(bullet_list)
+            record["columns"] = column_records
+            record["body"] = {"bullets": total_bullets, "columns": len(column_records),
+                              "fits": all(item.get("fits") for item in column_records)
+                              if column_records else True}
+            return None, record["body"], 0, None, None
+        if columns:
+            record["fallbacks"].append(
+                {"placeholder": "columns", "kind": "merged",
+                 "reason": "side content or a single content placeholder: columns merged"})
+            merged = []
+            for bullet_list in list(columns)[:2]:
+                merged.extend(bullet_list or [])
+            if not bullets:
+                bullets = merged
         if bullets and holders:
             holder = holders[0]
             body_holder = holder
@@ -643,7 +935,7 @@ def build(plan: dict, template: Path, profile: dict, base_dir: Path, out_dir: Pa
                                            (holder_left + holder_w + 0.1)),
                               "height": holder_h}
         elif bullets:
-            box = _safe_area(prs)
+            box = _safe_area(prs, reserved)
             if has_side:
                 text_box = {"left": box["left"], "top": box["top"],
                             "width": box["width"] * 0.52, "height": box["height"]}
@@ -686,6 +978,18 @@ def build(plan: dict, template: Path, profile: dict, base_dir: Path, out_dir: Pa
         if wanted:
             for candidate in prs.slide_layouts:
                 if candidate.name.strip().lower() == str(wanted).strip().lower():
+                    layout = candidate
+                    break
+        elif spec.get("columns"):
+            for candidate in prs.slide_layouts:
+                content_count = 0
+                for shape in candidate.placeholders:
+                    try:
+                        if _kind(shape) in ("BODY", "OBJECT", "TEXT"):
+                            content_count += 1
+                    except Exception:  # noqa: BLE001
+                        continue
+                if content_count >= 2 and "title" in candidate.name.lower():
                     layout = candidate
                     break
         layout_name = layout.name
@@ -735,25 +1039,70 @@ def build(plan: dict, template: Path, profile: dict, base_dir: Path, out_dir: Pa
                                              "evidence": spec.get("evidence") or []},
                                     "role": role, "continuation": True})
                 continue
-        place_figures(slide, record, figure_box, figures)
         table_spec = spec.get("table")
-        if isinstance(table_spec, dict) and table_spec.get("columns"):
-            table_box = figure_box if figure_box else _content_rect(slide, prs, layout_name,
-                                                                    profile)
-            table_box = dict(table_box)
-            if table_spec.get("caption") or table_spec.get("label"):
-                table_box["height"] = max(0.8, table_box.get("height", 2.0) - 0.36)
-            try:
-                record["tables"].append(_add_table(slide, table_box, table_spec, fonts,
-                                                   theme_colours))
-                if table_spec.get("caption") or table_spec.get("label"):
-                    text = (f"{table_spec.get('label')}. {table_spec.get('caption')}"
-                            if table_spec.get("label") and table_spec.get("caption")
-                            else str(table_spec.get("label") or table_spec.get("caption")))
-                    record["table_caption"] = _caption_box(slide, table_box, text, fonts,
-                                                           text_colour)
-            except Exception as error:  # noqa: BLE001
-                record["tables"].append({"error": str(error)[:200]})
+        chart_spec = spec.get("chart")
+        has_table = isinstance(table_spec, dict) and bool(table_spec.get("columns"))
+        has_chart = isinstance(chart_spec, dict) and bool(chart_spec.get("series")
+                                                          or chart_spec.get("categories"))
+        figure_side_box = figure_box
+        chart_side_box = None
+        if has_chart and figure_box:
+            if figures:
+                half = (figure_box["width"] - 0.12) / 2
+                figure_side_box = dict(figure_box, width=half)
+                chart_side_box = dict(figure_box, left=figure_box["left"] + half + 0.12,
+                                      width=half)
+            else:
+                chart_side_box = dict(figure_box)
+        place_figures(slide, record, figure_side_box, figures)
+        if has_table or has_chart:
+            if chart_side_box is not None:
+                side_box = dict(chart_side_box)
+            elif figure_box:
+                side_box = dict(figure_box)
+            else:
+                side_box = dict(_content_rect(slide, prs, layout_name, profile))
+            table_box = dict(side_box)
+            chart_box = dict(side_box)
+            if has_table and has_chart:
+                half = (side_box["width"] - 0.12) / 2
+                table_box = dict(side_box, width=half)
+                chart_box = dict(side_box, left=side_box["left"] + half + 0.12, width=half)
+            if has_table:
+                table_caption = (f"{table_spec.get('label')}. {table_spec.get('caption')}"
+                                 if table_spec.get("label") and table_spec.get("caption")
+                                 else str(table_spec.get("label") or table_spec.get("caption")
+                                          or ""))
+                if table_caption:
+                    table_box["height"] = max(0.8, table_box.get("height", 2.0) -
+                                              _caption_height(table_caption) - 0.02)
+                try:
+                    record["tables"].append(_add_table(slide, table_box, table_spec, fonts,
+                                                       theme_colours))
+                    if table_caption:
+                        record["table_caption"] = _caption_box(slide, table_box, table_caption,
+                                                               fonts, text_colour)
+                except Exception as error:  # noqa: BLE001
+                    record["tables"].append({"error": str(error)[:200]})
+            if has_chart:
+                label = chart_spec.get("label")
+                if label:
+                    chart_numbers.append(str(label))
+                chart_caption = (f"{chart_spec.get('label')}. {chart_spec.get('caption')}"
+                                 if chart_spec.get("label") and chart_spec.get("caption")
+                                 else str(chart_spec.get("label") or chart_spec.get("caption")
+                                          or ""))
+                if chart_caption:
+                    chart_box["height"] = max(1.0, chart_box.get("height", 2.6) -
+                                              _caption_height(chart_caption) - 0.02)
+                try:
+                    record["charts"].append(_add_chart(slide, chart_box, chart_spec, fonts,
+                                                       theme_colours))
+                    if chart_caption:
+                        record["chart_caption"] = _caption_box(slide, chart_box, chart_caption,
+                                                               fonts, text_colour)
+                except Exception as error:  # noqa: BLE001
+                    record["charts"].append({"error": str(error)[:200]})
         for placeholder in layout.placeholders:
             kind = _kind(placeholder)
             if kind == "FOOTER":
@@ -784,6 +1133,7 @@ def build(plan: dict, template: Path, profile: dict, base_dir: Path, out_dir: Pa
     report = {"deck": deck_name, "template": template.name, "slides": len(records),
               "truncated": max(0, len(slides_plan) - max_slides),
               "font_resolution": fonts, "figure_numbers": figure_numbers,
+              "chart_numbers": chart_numbers,
               "theme_colours": theme_colours, "records": records}
     (out_dir / "layout_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1),
                                                 encoding="utf-8")
