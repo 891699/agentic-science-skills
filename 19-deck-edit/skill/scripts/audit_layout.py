@@ -65,6 +65,50 @@ def contrast_ratio(fore: str, back: str) -> float:
 
 
 
+def _reserved_rects(prs, layout) -> list[dict]:
+    rects = []
+    seen = set()
+    slide_w = prs.slide_width / EMU_PER_INCH
+    slide_h = prs.slide_height / EMU_PER_INCH
+    sources = [layout]
+    try:
+        sources.append(layout.slide_master)
+    except Exception:  # noqa: BLE001
+        pass
+    for source in sources:
+        try:
+            shapes = list(source.shapes)
+        except Exception:  # noqa: BLE001
+            continue
+        for shape in shapes:
+            if getattr(shape, "is_placeholder", False):
+                continue
+            try:
+                left = shape.left / EMU_PER_INCH
+                top = shape.top / EMU_PER_INCH
+                width = shape.width / EMU_PER_INCH
+                height = shape.height / EMU_PER_INCH
+            except Exception:  # noqa: BLE001
+                continue
+            if width <= 0 or height <= 0 or width * height >= 0.6 * slide_w * slide_h:
+                continue
+            key = (round(left, 2), round(top, 2), round(width, 2), round(height, 2))
+            if key in seen:
+                continue
+            seen.add(key)
+            rects.append({"name": str(shape.name), "left": left, "top": top,
+                          "width": width, "height": height})
+    return rects
+
+
+def _overlap_area(a: dict, b: dict) -> float:
+    left = max(a["left"], b["left"])
+    top = max(a["top"], b["top"])
+    right = min(a["left"] + a["width"], b["left"] + b["width"])
+    bottom = min(a["top"] + a["height"], b["top"] + b["height"])
+    return max(0.0, right - left) * max(0.0, bottom - top)
+
+
 def audit(deck: Path, template: Path, profile: dict | None, out_dir: Path) -> dict:
     from pptx import Presentation  # type: ignore
     prs = Presentation(str(deck))
@@ -79,7 +123,7 @@ def audit(deck: Path, template: Path, profile: dict | None, out_dir: Path) -> di
     body_sizes: set[float] = set()
     problems: list[str] = []
     title_geometry: dict[str, set] = {}
-    caption_prefixes = ("Figure", "Fig.", "Table", "图", "表")
+    caption_prefixes = ("Figure", "Fig.", "Chart", "Table", "图", "表")
     for index, slide in enumerate(prs.slides):
         info = {"slide": index + 1, "layout": slide.slide_layout.name}
         title_shape = slide.shapes.title
@@ -113,6 +157,9 @@ def audit(deck: Path, template: Path, profile: dict | None, out_dir: Path) -> di
         slide_number_text = None
         captions = 0
         tables = 0
+        charts = 0
+        overlaps = []
+        reserved = _reserved_rects(prs, slide.slide_layout)
         explicit_fonts: set[str] = set()
         pictures = []
         for shape in slide.shapes:
@@ -131,6 +178,15 @@ def audit(deck: Path, template: Path, profile: dict | None, out_dir: Path) -> di
                     captions += 1
             if getattr(shape, "has_table", False):
                 tables += 1
+            if getattr(shape, "has_chart", False):
+                charts += 1
+            if not shape.is_placeholder:
+                box = {"left": shape.left / EMU_PER_INCH, "top": shape.top / EMU_PER_INCH,
+                       "width": shape.width / EMU_PER_INCH,
+                       "height": shape.height / EMU_PER_INCH}
+                for rect in reserved:
+                    if _overlap_area(box, rect) > 0.05:
+                        overlaps.append({"shape": shape.name, "decoration": rect["name"]})
             if shape.has_text_frame:
                 for paragraph in shape.text_frame.paragraphs:
                     for run in paragraph.runs:
@@ -145,11 +201,16 @@ def audit(deck: Path, template: Path, profile: dict | None, out_dir: Path) -> di
             if shape.shape_type == 13 or getattr(shape, "image", None) is not None:
                 try:
                     image_w, image_h = shape.image.size
-                    src_ratio = image_w / image_h if image_h else None
+                    crop_w = 1.0 - (getattr(shape, "crop_left", 0.0) +
+                                    getattr(shape, "crop_right", 0.0))
+                    crop_h = 1.0 - (getattr(shape, "crop_top", 0.0) +
+                                    getattr(shape, "crop_bottom", 0.0))
+                    src_ratio = (image_w * crop_w) / (image_h * crop_h) if image_h else None
                     placed_ratio = shape.width / shape.height if shape.height else None
                     pictures.append({"shape": shape.name,
                                      "aspect_preserved": bool(src_ratio and placed_ratio and
                                                               abs(src_ratio - placed_ratio) < 0.03),
+                                     "cropped": bool(crop_w < 0.999 or crop_h < 0.999),
                                      "source_aspect": round(src_ratio, 4) if src_ratio else None,
                                      "placed_aspect": round(placed_ratio, 4) if placed_ratio
                                      else None})
@@ -169,7 +230,10 @@ def audit(deck: Path, template: Path, profile: dict | None, out_dir: Path) -> di
         info.update({"text_boxes_outside_placeholders": text_boxes, "placeholders": placeholders,
                      "body_size_pt": body_size, "footer": has_footer, "slide_number": has_number,
                      "slide_number_text": slide_number_text, "captions": captions,
-                     "tables": tables, "explicit_fonts": sorted(explicit_fonts),
+                     "tables": tables, "charts": charts,
+                     "decorations": [item["name"] for item in reserved],
+                     "decoration_overlaps": overlaps,
+                     "explicit_fonts": sorted(explicit_fonts),
                      "pictures": pictures})
         if has_number and slide_number_text not in (None, str(index + 1)):
             problems.append(f"slide {index + 1}: slide number text {slide_number_text!r} "
@@ -189,6 +253,9 @@ def audit(deck: Path, template: Path, profile: dict | None, out_dir: Path) -> di
             problems.append(f"slide {index + 1}: slide-number placeholder missing")
         if any(item.get("aspect_preserved") is False for item in pictures):
             problems.append(f"slide {index + 1}: picture aspect ratio changed (stretched)")
+        for item in overlaps:
+            problems.append(f"slide {index + 1}: shape {item['shape']!r} overlaps layout "
+                            f"decoration {item['decoration']!r}")
         slides_out.append(info)
 
     for layout_name, geometries in title_geometry.items():
