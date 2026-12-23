@@ -60,9 +60,16 @@ def build_figures(table: dict, types: dict, result: dict, dictionary: dict, out_
         group = plan.get("group")
         outcomes = plan.get("outcomes") or []
         if design in ("two-group", "multi-group") and group and outcomes:
-            for index, outcome in enumerate(outcomes[:limit], 1):
+            posthoc_pairs: dict[str, list] = {}
+            for test in (result.get("comparison") or {}).get("tests") or []:
+                if test.get("family") == "posthoc" and test.get("outcome"):
+                    posthoc_pairs.setdefault(test["outcome"], []).extend(test.get("pairs") or [])
+            index = 0
+            for outcome in outcomes[:limit]:
+                index += 1
                 stats = tests_by_outcome.get(outcome) or {}
-                fig, meta = plotting.box_strip(table, types, group, outcome, stats, units, cjk_ok)
+                fig, meta = plotting.box_strip(table, types, group, outcome, stats, units, cjk_ok,
+                                               pairwise=posthoc_pairs.get(outcome))
                 text = cap.group_caption(meta, outcome, group, stats, units, source_name, cjk_ok)
                 stem = f"fig{index}_{outcome}"
                 add(stem, "box + strip", fig, text, f"{outcome} by {group}", meta=meta)
@@ -80,6 +87,48 @@ def build_figures(table: dict, types: dict, result: dict, dictionary: dict, out_
                     {"figure": stem, "element": "title statistic", "field": "test",
                      "transform": stats.get("method") or "none",
                      "notes": f"p = {stats.get('p')}"}]
+                if meta.get("pairwise_shown"):
+                    mapping.append({
+                        "figure": stem, "element": "significance brackets",
+                        "field": "posthoc pairs",
+                        "transform": "Holm-adjusted pairwise Welch t",
+                        "notes": "; ".join(f"{item.get('left')} vs {item.get('right')}: "
+                                           f"p_holm={item.get('p_holm')}"
+                                           for item in meta["pairwise_shown"])})
+            panel_outcomes = [name for name in outcomes[:limit] if tests_by_outcome.get(name)]
+            if 2 <= len(panel_outcomes) <= 4:
+                fig, meta = plotting.panel_box_strip(table, types, group, panel_outcomes,
+                                                     tests_by_outcome, units, cjk_ok)
+                index += 1
+                stem = f"fig{index}_panel_{group}"
+                text = cap.panel_caption(meta, units, tests_by_outcome, source_name, cjk_ok)
+                add(stem, "multi-panel box + strip", fig, text,
+                    "panels: " + ", ".join(panel_outcomes), meta=meta)
+                mapping.append({
+                    "figure": stem, "element": "panel letter", "field": "outcomes",
+                    "transform": "A–" + chr(64 + len(panel_outcomes)),
+                    "notes": "; ".join(f"{item['letter']} = {item['outcome']}"
+                                       for item in meta["panels"])})
+            for test in result.get("group_categorical") or []:
+                column = test.get("outcome")
+                levels_lists = test.get("levels") or [[], []]
+                category_levels = levels_lists[1] if len(levels_lists) > 1 else []
+                if not column or column == group or not (2 <= len(category_levels) <= 8):
+                    continue
+                fig, meta = plotting.bar_counts(table, types, group, column, test, units, cjk_ok)
+                index += 1
+                stem = f"fig{index}_bar_{column}"
+                text = cap.bar_caption(meta, group, column, test, source_name, cjk_ok)
+                add(stem, "grouped bar of counts", fig, text, f"{column} by {group}", meta=meta)
+                mapping += [
+                    {"figure": stem, "element": "bar height", "field": column,
+                     "transform": "count per category per group",
+                     "notes": f"test = {test.get('method')}"},
+                    {"figure": stem, "element": "bar colour / legend", "field": column,
+                     "transform": "one colour per category (Okabe-Ito)", "notes": ""},
+                    {"figure": stem, "element": "title statistic", "field": "test",
+                     "transform": test.get("method") or "chi-square",
+                     "notes": f"p = {test.get('p')}"}]
         elif design == "regression" and (result.get("regression") or {}).get("fitted"):
             regression = result["regression"]
             target = plan.get("target")
