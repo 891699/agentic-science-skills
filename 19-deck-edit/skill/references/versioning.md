@@ -51,3 +51,11 @@ gets its source spec (evidence included; an added slide without evidence is matc
 slide by title). Verification uses this effective plan so evidence checks stay aligned after
 reordering or insertion; splits from the template adapter are also recorded there
 (`_continuation` slides).
+
+
+## Round 3 notes on slide order
+
+`duplicate_slide.after` is the 1-based slide index to insert after (default: right after the
+source). The slide-number placeholders (literal text clones) are renumbered to the final
+slide index after every add/delete/move/duplicate; the audit checks the index against the
+number text. A real `<a:fld>` slide-number field is left alone.
