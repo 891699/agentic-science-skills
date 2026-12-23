@@ -4,7 +4,7 @@
   "file": "versions/v0.pptx",
   "sha256": "fa65249f3c0babd1b429b62e8ff48b6197ca95cbac4391f58b70839fb466d37a",
   "slides": 4,
-  "timestamp": "2026-12-21T21:56:59.467854",
+  "timestamp": "2026-12-23T23:37:18.466767",
   "note": "input deck (before edits)",
   "operations": [],
   "diff": {
@@ -16,9 +16,9 @@
  {
   "version": "v2",
   "file": "versions/v2.pptx",
-  "sha256": "cada8a7f31103d02c5e3d1ef3fe50fa250a2e3993dd3ee0e0466ec04fa389cb4",
+  "sha256": "6c8e2ebcf7ef245b3c49409668137351d79cf1f3001ad9936606a85e93db8066",
   "slides": 5,
-  "timestamp": "2026-12-21T21:56:59.551509",
+  "timestamp": "2026-12-23T23:37:18.596453",
   "note": "group-meeting edit: tighter title, sharper gap wording, take-home slide",
   "operations": [
    {
