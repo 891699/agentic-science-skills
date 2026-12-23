@@ -24,6 +24,9 @@
  "figure_numbers": [
   "Figure 1"
  ],
+ "chart_numbers": [
+  "Chart 1"
+ ],
  "theme_colours": {
   "dk1": "#000000",
   "lt1": "#FFFFFF",
@@ -52,6 +55,8 @@
    ],
    "figures": [],
    "tables": [],
+   "charts": [],
+   "decorations": [],
    "overflow": false,
    "fallbacks": [],
    "title": {
@@ -80,6 +85,8 @@
    ],
    "figures": [],
    "tables": [],
+   "charts": [],
+   "decorations": [],
    "overflow": false,
    "fallbacks": [],
    "title": {
@@ -115,10 +122,11 @@
    "figures": [
     {
      "file": "fig1.png",
+     "fit": "contain",
      "left_in": 4.74,
      "top_in": 1.75,
-     "width_in": 4.76,
-     "height_in": 3.05,
+     "width_in": 2.32,
+     "height_in": 1.48,
      "source_aspect": 1.5625,
      "placed_aspect": 1.5625,
      "aspect_preserved": true,
@@ -131,6 +139,24 @@
     }
    ],
    "tables": [],
+   "charts": [
+    {
+     "type": "bar",
+     "series": 2,
+     "categories": 3,
+     "title": null,
+     "font_pt": 10.0,
+     "theme_colours_used": [
+      "4F81BD",
+      "C0504D"
+     ],
+     "left_in": 7.18,
+     "top_in": 1.75,
+     "width_in": 2.32,
+     "height_in": 4.41
+    }
+   ],
+   "decorations": [],
    "overflow": false,
    "fallbacks": [],
    "title": {
@@ -149,6 +175,12 @@
     "height_pt": 346.4,
     "fits": true
    },
+   "chart_caption": {
+    "shape": "TextBox 6",
+    "text": "Chart 1. Rate capability of the porous carbon electrode",
+    "font_pt": 10,
+    "top_in": 5.64
+   },
    "footer_added": true,
    "slide_number_added": true
   },
@@ -165,6 +197,8 @@
    ],
    "figures": [],
    "tables": [],
+   "charts": [],
+   "decorations": [],
    "overflow": false,
    "fallbacks": [],
    "title": {
@@ -199,6 +233,8 @@
    ],
    "figures": [],
    "tables": [],
+   "charts": [],
+   "decorations": [],
    "overflow": false,
    "fallbacks": [],
    "title": {
