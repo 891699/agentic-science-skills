@@ -167,6 +167,143 @@ def load_style(input_dir: Path, case: dict | None = None) -> dict:
     return normalise_style(style)
 
 
+def find_reference_files(input_dir: Path, case: dict | None = None) -> list[Path]:
+    """Reference figures that define the target style (not figures to restyle)."""
+    candidates: list[Path] = []
+    for path in sorted(input_dir.rglob("*")):
+        if not path.is_file() or path.suffix.lower() not in (".svg", ".png", ".jpg", ".jpeg",
+                                                            ".pdf"):
+            continue
+        relative = path.relative_to(input_dir)
+        parts = [part.lower() for part in relative.parts]
+        name = path.name.lower()
+        if any("reference" in part or "参考" in part for part in parts) or \
+                "reference" in name or "参考" in name:
+            candidates.append(path)
+    if isinstance(case, dict):
+        for key in ("reference", "reference_figure", "reference_figures", "style_reference",
+                    "style_reference_files"):
+            value = case.get(key)
+            values = value if isinstance(value, list) else [value]
+            for item in values:
+                if not isinstance(item, str) or not item:
+                    continue
+                path = input_dir / item
+                if path.exists() and path.is_file():
+                    candidates.append(path)
+                else:
+                    candidates.extend(list(input_dir.rglob(Path(item).name))[:1])
+    found: list[Path] = []
+    seen: set[str] = set()
+    for path in candidates:
+        key = str(path.resolve())
+        if key in seen:
+            continue
+        seen.add(key)
+        found.append(path)
+    return found
+
+
+def _infer_colours_from_image(path: Path):
+    from PIL import Image  # type: ignore
+    image = Image.open(path).convert("RGB")
+    image.thumbnail((400, 400))
+    counts = image.getcolors(maxcolors=1 << 20) or []
+    colours = []
+    for count, (red, green, blue) in counts:
+        if min(red, green, blue) >= 245:
+            continue  # white background
+        colours.append((count, "#%02x%02x%02x" % (red, green, blue)))
+    return colours
+
+
+def infer_style_from_reference(input_dir: Path, case: dict | None,
+                               style: dict) -> tuple[dict, dict]:
+    """Fill palette/font/size/stroke values from documented reference figures.
+
+    Explicit style requirements always win: a value is inferred only when the loaded style has
+    no explicit source for it separately. The provenance is recorded under style['inferred'].
+    """
+    from collections import Counter
+    references = find_reference_files(input_dir, case)
+    if not references:
+        return style, {}
+    colours: Counter = Counter()
+    fonts: Counter = Counter()
+    sizes: Counter = Counter()
+    strokes: Counter = Counter()
+    names: list[str] = []
+    for path in references:
+        names.append(path.name)
+        suffix = path.suffix.lower()
+        try:
+            if suffix == ".svg":
+                text = path.read_text(encoding="utf-8", errors="replace")
+                colours.update(match.lower() for match in HEX_RE.findall(text))
+                for value in re.findall(r'font-family=["\']([^"\']+)["\']', text):
+                    fonts[value.split(",")[0].strip()] += 1
+                for value in re.findall(r'font-size=["\']?([\d.]+)', text):
+                    try:
+                        sizes[float(value)] += 1
+                    except ValueError:
+                        continue
+                for value in re.findall(r'stroke-width=["\']?([\d.]+)', text):
+                    try:
+                        strokes[float(value)] += 1
+                    except ValueError:
+                        continue
+            elif suffix in (".png", ".jpg", ".jpeg"):
+                for count, colour in _infer_colours_from_image(path):
+                    colours[colour] += count
+        except Exception:  # noqa: BLE001
+            continue
+    explicit = str(style.get("source") or "")
+    inferred: dict = {"from": names}
+    palette: list[str] = []
+    for colour in [item for item, _ in colours.most_common(128)]:
+        if colour in ("#ffffff", "#000000"):
+            continue
+        red, green, blue = (int(colour[index:index + 2], 16) for index in (1, 3, 5))
+        if max(red, green, blue) - min(red, green, blue) <= 12 and \
+                (min(red, green, blue) <= 40 or min(red, green, blue) >= 230):
+            continue
+        if normalise_hex(colour) is None or colour in palette:
+            continue
+        palette.append(normalise_hex(colour))
+        if len(palette) >= 8:
+            break
+    if ":palette" not in explicit and len(palette) >= 2:
+        style["palette"] = palette
+        inferred["palette"] = palette
+    font_candidates = [name for name, _ in fonts.most_common(3) if name]
+    if ":font" not in explicit and font_candidates:
+        style["font_family"] = (font_candidates[:2] +
+                                [item for item in style.get("font_family") or []
+                                 if item not in font_candidates][:1])
+        inferred["font_family"] = style["font_family"]
+    if ":font" not in explicit and len(sizes) >= 2:
+        ordered = sorted(sizes)
+        if len(ordered) >= 3:
+            mapping = {"small": ordered[0], "tick": ordered[1], "label": ordered[-2],
+                       "title": ordered[-1]}
+        else:
+            mapping = {"small": ordered[0], "tick": ordered[0], "label": ordered[-1],
+                       "title": ordered[-1]}
+        style["font_sizes"] = {key: float(value) for key, value in mapping.items()}
+        inferred["font_sizes"] = style["font_sizes"]
+    if ":strokes" not in explicit and strokes:
+        ordered = sorted(strokes)
+        style["stroke_widths"] = {"thin": float(ordered[0]),
+                                  "normal": float(ordered[len(ordered) // 2]),
+                                  "thick": float(ordered[-1])}
+        inferred["stroke_widths"] = style["stroke_widths"]
+    if any(key in inferred for key in ("palette", "font_family", "font_sizes", "stroke_widths")):
+        style["source"] = (explicit + ", reference:" + ",".join(names[:3])).strip(", ")
+        style["inferred"] = inferred
+        style = normalise_style(style)
+    return style, inferred
+
+
 def normalise_style(style: dict) -> dict:
     style["palette"] = [normalise_hex(c) or c for c in style.get("palette") or DEFAULT_PALETTE]
     sizes = style.get("font_sizes") or {}
