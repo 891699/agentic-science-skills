@@ -21,7 +21,7 @@ The skill discovers the inputs and runs the right chain:
 
 | input found in `--input` | chain |
 |---|---|
-| paper + template + `slide_plan.json` | extract → figure crops → template profile + adapt (layout/placeholders/fonts/ladder/captions/tables) → verify → layout audit |
+| paper + template + `slide_plan.json` | extract → figure crops → template profile + adapt (layout/placeholders/fonts/ladder/captions/tables/**native charts / two columns / cover fit / decorations**) → verify → layout audit |
 | paper only (+ template) | extract → figure crops → **auto-drafted plan** (`slide_plan.auto.json`) → adapt → verify → audit |
 | starting deck + `edit_plan.json` | extract (if paper) → apply edits with versions/diff/lineage → verify (effective plan) → audit |
 | starting deck only | empty edit plan: normalise layout elements (footer/slide number), snapshot, verify → audit |
@@ -91,6 +91,27 @@ Round 2 additions:
   written mapping each final slide to its source plan spec (evidence included; added slides
   match a plan slide by title when they carry no evidence). Verification uses the effective
   plan, so evidence checks stay aligned after reordering/adding/deleting slides.
+
+Round 3 additions (native charts and tables; builder synced with the template skill):
+
+- the builder is the same template adapter: a plan can use `chart` (native PowerPoint chart:
+  bar/column/bar_horizontal/line/pie/doughnut/scatter, theme accent colours, axis titles and
+  data labels), `table`, `columns` (two-content layout) and `figure.fit: "cover"`; layout and
+  master decorations are detected and fallback boxes stay clear of them; the audit reports
+  charts, crop-aware picture aspect and decoration overlaps;
+- `set_chart` replaces the first chart of a slide in place (or adds one in the content
+  placeholder), rebuilding it as a native chart from the plan data with the deck's theme
+  accents; `set_chart_data` updates the data of the existing chart (categories and series for
+  a category chart, x + values for a scatter) while keeping its formatting;
+- `set_table` replaces the first table in place; `set_table_cell` edits one cell (row/col are
+  1-based and refer to the deck table, header row included);
+- `add_slide` accepts `table` and `chart` as well (with bullets the side area narrows to 46 %);
+- `duplicate_slide` copies title/body/notes, pictures, tables, charts (category and scatter,
+  re-created from their data) **and non-placeholder text boxes such as caption boxes**
+  (paragraph fonts preserved); its `after` field is the 1-based slide index to insert after
+  (default: right after the source slide);
+- slide-number placeholders are renumbered to the final slide index after every add / delete
+  / move / duplicate (a real `<a:fld>` slide-number field is left untouched);
 
 ## Versions, diff and rollback
 
@@ -170,8 +191,16 @@ element counts) · `slide_plan.effective.json` (after edits/splits) · `template
 - evidence checks need `paper.json`; without it, structure/template checks still run;
 - scanned PDFs without a text layer need OCR before extraction; figure crops are heuristic
   (image bbox or the band above the caption) and are skipped for non-PDF papers;
-- `duplicate_slide` copies text, notes and pictures but not tables; other shapes (charts,
-  connectors) are not duplicated;
+- `duplicate_slide` copies text, notes, pictures, tables, charts (category and scatter) and
+  non-placeholder text boxes; connectors, SmartArt and other exotic shapes are not copied;
+- `set_chart` rebuilds the chart: manual formatting of the original chart (series colours,
+  titles, fonts) is replaced by the theme accents and the plan-specified titles;
+  `set_chart_data` keeps the chart object and formatting (category charts; scatter needs
+  `x` + `values`);
+- `set_table` replaces the table object (same box) and re-applies the standard look (bold
+  header, fitted font); `set_table_cell` keeps cell formatting;
+- slide-number placeholders are literal text clones; real `<a:fld>` slide-number fields are
+  left untouched and keep their own numbering;
 - the font pairing/fallback and CJK `a:ea` handling apply to decks built by
   `adapt_template.py`; edited starting decks keep their existing run fonts (only the layout
   footer/slide-number clones get 10 pt);
