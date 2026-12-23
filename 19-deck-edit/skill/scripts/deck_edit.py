@@ -36,6 +36,8 @@ import shutil
 import sys
 from pathlib import Path
 
+EMU_PER_INCH = 914400
+
 
 def norm(text: str) -> str:
     return " ".join((text or "").split())
@@ -182,7 +184,103 @@ def _move_slide(prs, from0: int, to0: int) -> None:
     sld_ids.insert(to0, element)
 
 
-def _duplicate_slide(prs, index0: int, after0: int) -> int:
+def _remove_shape(shape) -> None:
+    element = shape._element
+    parent = element.getparent()
+    if parent is not None:
+        parent.remove(element)
+
+
+def _chart_shapes(slide) -> list:
+    return [shape for shape in slide.shapes if getattr(shape, "has_chart", False)]
+
+
+def _table_shapes(slide) -> list:
+    return [shape for shape in slide.shapes if getattr(shape, "has_table", False)]
+
+
+def _body_box(slide) -> dict | None:
+    title = slide.shapes.title
+    for shape in slide.placeholders:
+        kind = getattr(shape.placeholder_format.type, "name", "")
+        if kind in ("BODY", "OBJECT", "PICTURE", "TEXT") and shape != title:
+            return {"left": shape.left / EMU_PER_INCH, "top": shape.top / EMU_PER_INCH,
+                    "width": shape.width / EMU_PER_INCH, "height": shape.height / EMU_PER_INCH}
+    return None
+
+
+def _shape_box(shape) -> dict:
+    return {"left": shape.left / EMU_PER_INCH, "top": shape.top / EMU_PER_INCH,
+            "width": shape.width / EMU_PER_INCH, "height": shape.height / EMU_PER_INCH}
+
+
+def _spec_type(type_name: str) -> str:
+    name = str(type_name).upper()
+    if name.startswith("XY_SCATTER"):
+        return "scatter"
+    if name.startswith("BAR_"):
+        return "bar_horizontal"
+    if name.startswith("COLUMN") or name.startswith("BAR"):
+        return "bar"
+    if name.startswith("LINE"):
+        return "line"
+    if name.startswith("DOUGHNUT"):
+        return "doughnut"
+    if name.startswith("PIE"):
+        return "pie"
+    return "bar"
+
+
+def _chart_spec_from_chart(chart) -> dict:
+    """Read a chart back into the plan's chart spec (category charts and scatter)."""
+    type_name = str(getattr(chart.chart_type, "name", chart.chart_type))
+    spec: dict = {"type": _spec_type(type_name), "series": []}
+    if _spec_type(type_name) == "scatter":
+        namespaces = {"c": "http://schemas.openxmlformats.org/drawingml/2006/chart"}
+        try:
+            series_elements = chart._chartSpace.xpath(".//c:ser", namespaces=namespaces)
+        except Exception:  # noqa: BLE001
+            series_elements = []
+        for element, serie in zip(series_elements, chart.series):
+            xs = [float(value) for value in element.xpath("./c:xVal//c:pt/c:v/text()",
+                                                           namespaces=namespaces)]
+            ys = [float(value) for value in element.xpath("./c:yVal//c:pt/c:v/text()",
+                                                           namespaces=namespaces)]
+            if xs and ys:
+                spec["series"].append({"name": str(serie.name), "x": xs, "values": ys})
+        if not spec["series"]:
+            raise RuntimeError("scatter chart data could not be read")
+        return spec
+    try:
+        spec["categories"] = [str(item) for item in chart.plots[0].categories]
+    except Exception:  # noqa: BLE001
+        spec["categories"] = []
+    for serie in chart.series:
+        values = list(serie.values)
+        if any(value is None for value in values):
+            raise RuntimeError("chart has empty data points; not copied")
+        spec["series"].append({"name": str(serie.name),
+                               "values": [float(value) for value in values]})
+    return spec
+
+
+def _place_chart(slide, box: dict, spec: dict, theme_colours: dict) -> dict:
+    from adapt_template import _add_chart  # type: ignore
+    return _add_chart(slide, box, spec, {}, theme_colours or {})
+
+
+def _place_table(slide, box: dict, table_spec: dict, theme_colours: dict) -> dict:
+    from adapt_template import _add_table  # type: ignore
+    return _add_table(slide, box, table_spec, {}, theme_colours or {})
+
+
+def _fallback_box(prs) -> dict:
+    width = prs.slide_width / EMU_PER_INCH
+    height = prs.slide_height / EMU_PER_INCH
+    return {"left": 0.5, "top": 1.35, "width": width - 1.0, "height": height - 1.85}
+
+
+def _duplicate_slide(prs, index0: int, after0: int, theme_colours: dict | None = None) -> int:
     """Copy a slide's title/body/notes and pictures into a new slide with the same layout."""
     import io
     slides = list(prs.slides)
@@ -208,6 +306,50 @@ def _duplicate_slide(prs, index0: int, after0: int) -> int:
                 except Exception:  # noqa: BLE001
                     pass
                 pictures_copied += 1
+            except Exception:  # noqa: BLE001
+                continue
+    for shape in source.shapes:
+        if getattr(shape, "has_table", False):
+            try:
+                table = shape.table
+                columns = [cell.text for cell in table.rows[0].cells]
+                rows = [[cell.text for cell in row.cells] for row in list(table.rows)[1:]]
+                _place_table(new_slide, _shape_box(shape), {"columns": columns, "rows": rows},
+                             theme_colours or {})
+            except Exception:  # noqa: BLE001
+                continue
+        elif getattr(shape, "has_chart", False):
+            try:
+                spec = _chart_spec_from_chart(shape.chart)
+                _place_chart(new_slide, _shape_box(shape), spec, theme_colours or {})
+            except Exception:  # noqa: BLE001
+                continue
+        elif (shape.has_text_frame and not shape.is_placeholder
+              and shape.text_frame.text.strip()):
+            # caption boxes and other added text boxes
+            try:
+                copied_box = new_slide.shapes.add_textbox(shape.left, shape.top, shape.width,
+                                                          shape.height)
+                frame = copied_box.text_frame
+                frame.word_wrap = True
+                for index, paragraph in enumerate(shape.text_frame.paragraphs):
+                    target = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
+                    target.text = paragraph.text
+                    target.level = paragraph.level
+                    if paragraph.alignment is not None:
+                        target.alignment = paragraph.alignment
+                    if paragraph.font.size is not None:
+                        target.font.size = paragraph.font.size
+                    if paragraph.font.name:
+                        target.font.name = paragraph.font.name
+                    try:
+                        if paragraph.font.color and paragraph.font.color.rgb is not None:
+                            target.font.color.rgb = paragraph.font.color.rgb
+                    except Exception:  # noqa: BLE001
+                        pass
+                    for run_index, run in enumerate(paragraph.runs):
+                        if run_index < len(target.runs) and run.font.size is not None:
+                            target.runs[run_index].font.size = run.font.size
             except Exception:  # noqa: BLE001
                 continue
     if text["notes"]:
@@ -280,16 +422,17 @@ def _clone_placeholder(slide, layout_shape, text: str) -> bool:
 
 
 def ensure_layout_elements(prs, footer_text: str = "") -> dict:
-    """Clone the layout's FOOTER / SLIDE_NUMBER placeholders onto slides that lack them."""
-    added = {"footer": 0, "slide_number": 0, "slides": 0}
+    """Clone missing FOOTER / SLIDE_NUMBER placeholders and keep literal slide numbers in
+    step with the current slide index (a real slide-number field is left untouched)."""
+    added = {"footer": 0, "slide_number": 0, "renumbered": 0, "slides": 0}
     for index, slide in enumerate(prs.slides):
         layout = slide.slide_layout
+        number_shapes = [shape for shape in slide.placeholders
+                         if getattr(shape.placeholder_format.type, "name", "") == "SLIDE_NUMBER"]
         has_footer = any(
             getattr(shape.placeholder_format.type, "name", "") == "FOOTER"
             for shape in slide.placeholders)
-        has_number = any(
-            getattr(shape.placeholder_format.type, "name", "") == "SLIDE_NUMBER"
-            for shape in slide.placeholders)
+        has_number = bool(number_shapes)
         touched = False
         for placeholder in layout.placeholders:
             kind = getattr(placeholder.placeholder_format.type, "name", "")
@@ -303,6 +446,16 @@ def ensure_layout_elements(prs, footer_text: str = "") -> dict:
                 if _clone_placeholder(slide, placeholder, str(index + 1)):
                     added["slide_number"] += 1
                     touched = True
+        for shape in number_shapes:
+            try:
+                if '<a:fld' in shape.text_frame._txBody.xml:
+                    continue  # a real slide-number field updates itself
+                if (shape.text_frame.text or "").strip() != str(index + 1):
+                    shape.text_frame.text = str(index + 1)
+                    added["renumbered"] += 1
+                    touched = True
+            except Exception:  # noqa: BLE001
+                continue
         if touched:
             added["slides"] += 1
     return added
@@ -310,7 +463,8 @@ def ensure_layout_elements(prs, footer_text: str = "") -> dict:
 
 
 def apply_operations(prs, operations: list[dict], base_dir: Path,
-                     lineage: list | None = None) -> list[dict]:
+                     lineage: list | None = None,
+                     theme_colours: dict | None = None) -> list[dict]:
     applied = []
     for index, operation in enumerate(operations):
         op = (operation.get("op") or "").lower()
@@ -401,6 +555,23 @@ def apply_operations(prs, operations: list[dict], base_dir: Path,
                     if not path.is_absolute():
                         path = base_dir / path
                     _place_picture(slide, path, figure.get("crop"))
+                if operation.get("table") or operation.get("chart"):
+                    box = _body_box(slide) or _fallback_box(prs)
+                    if operation.get("bullets") and body is not None:
+                        full_left, full_width = box["left"], box["width"]
+                        keep_height = body.height
+                        body.width = int(body.width * 0.46)
+                        body.height = keep_height
+                        body_left = body.left / EMU_PER_INCH
+                        body_width = body.width / EMU_PER_INCH
+                        box = {"left": body_left + body_width + 0.1,
+                               "top": body.top / EMU_PER_INCH,
+                               "width": max(0.8, full_left + full_width - (body_left + body_width + 0.1)),
+                               "height": body.height / EMU_PER_INCH}
+                    if operation.get("table"):
+                        _place_table(slide, box, operation.get("table") or {}, theme_colours or {})
+                    if operation.get("chart"):
+                        _place_chart(slide, box, operation.get("chart") or {}, theme_colours or {})
                 if operation.get("notes"):
                     slide.notes_slide.notes_text_frame.text = str(operation["notes"])
                 after = operation.get("after")
@@ -436,14 +607,17 @@ def apply_operations(prs, operations: list[dict], base_dir: Path,
                 detail = {"from": operation["slide"], "to": operation["to"]}
             elif op == "duplicate_slide":
                 source_index = int(operation["slide"]) - 1
-                after_index = int(operation.get("after", operation["slide"])) - 1
-                total = _duplicate_slide(prs, source_index, after_index)
+                if operation.get("after") is not None:
+                    after_index = int(operation["after"])
+                else:
+                    after_index = source_index + 1
+                total = _duplicate_slide(prs, source_index, after_index, theme_colours)
                 if lineage is not None and 0 <= source_index < len(lineage):
                     copied = dict(lineage[source_index])
                     copied["duplicated_from"] = source_index + 1
                     lineage.insert(min(after_index, len(lineage)), copied)
                 detail = {"slide": operation["slide"], "slides": total,
-                          "note": "text, notes and pictures copied"}
+                          "note": "text, notes, pictures, tables and charts copied"}
             elif op == "add_bullets":
                 slide = prs.slides[int(operation["slide"]) - 1]
                 body = _body_placeholder(slide)
@@ -489,6 +663,102 @@ def apply_operations(prs, operations: list[dict], base_dir: Path,
                             shape.text_frame.text = text
                             touched += 1
                 detail = {"slides": touched, "text": text}
+            elif op == "set_chart":
+                slide = prs.slides[int(operation["slide"]) - 1]
+                chart_spec = dict(operation.get("chart") or {})
+                for key in ("type", "categories", "series", "title", "x_title", "y_title",
+                            "legend", "data_labels", "number_format", "gap_width", "font_pt"):
+                    if operation.get(key) is not None and key not in chart_spec:
+                        chart_spec[key] = operation.get(key)
+                if not chart_spec.get("series") and not chart_spec.get("categories"):
+                    raise RuntimeError("set_chart needs chart data (series/categories)")
+                charts = _chart_shapes(slide)
+                index = int(operation.get("index") or 1) - 1
+                replaced = False
+                if 0 <= index < len(charts):
+                    box = _shape_box(charts[index])
+                    _remove_shape(charts[index])
+                    replaced = True
+                else:
+                    box = _body_box(slide) or _fallback_box(prs)
+                detail = {"slide": operation["slide"], "replaced": replaced,
+                          "chart": _place_chart(slide, box, chart_spec, theme_colours or {})}
+            elif op == "set_chart_data":
+                slide = prs.slides[int(operation["slide"]) - 1]
+                charts = _chart_shapes(slide)
+                if not charts:
+                    raise RuntimeError("no chart on this slide")
+                index = int(operation.get("chart_index") or 1) - 1
+                if not (0 <= index < len(charts)):
+                    raise RuntimeError("chart_index out of range on this slide")
+                chart = charts[index].chart
+                type_name = str(getattr(chart.chart_type, "name", chart.chart_type))
+                new_series = operation.get("series") or []
+                if type_name.upper().startswith("XY_SCATTER"):
+                    from pptx.chart.data import XyChartData  # type: ignore
+                    if not new_series:
+                        raise RuntimeError("set_chart_data on a scatter chart needs series with "
+                                           "x and values")
+                    data = XyChartData()
+                    for item in new_series:
+                        add = data.add_series(str(item.get("name") or "series"))
+                        for x_value, y_value in zip(item.get("x") or [], item.get("values") or []):
+                            add.add_data_point(float(x_value), float(y_value))
+                    chart.replace_data(data)
+                    detail = {"slide": operation["slide"], "chart_index": index + 1,
+                              "mode": "scatter", "series": len(new_series)}
+                else:
+                    from pptx.chart.data import CategoryChartData  # type: ignore
+                    data = CategoryChartData()
+                    categories = operation.get("categories")
+                    if categories is None:
+                        categories = [str(item) for item in chart.plots[0].categories]
+                    data.categories = [str(item) for item in categories]
+                    if new_series:
+                        for item in new_series:
+                            data.add_series(str(item.get("name") or "series"),
+                                            [float(value) for value in (item.get("values") or [])])
+                    else:
+                        for serie in chart.series:
+                            data.add_series(str(serie.name),
+                                            [float(value) for value in serie.values])
+                    chart.replace_data(data)
+                    detail = {"slide": operation["slide"], "chart_index": index + 1,
+                              "categories": len(categories),
+                              "series": len(new_series) if new_series else len(chart.series)}
+            elif op == "set_table":
+                slide = prs.slides[int(operation["slide"]) - 1]
+                columns = operation.get("columns") or []
+                rows = operation.get("rows") or []
+                if not columns:
+                    raise RuntimeError("set_table needs columns")
+                tables = _table_shapes(slide)
+                index = int(operation.get("table_index") or 1) - 1
+                replaced = False
+                if 0 <= index < len(tables):
+                    box = _shape_box(tables[index])
+                    _remove_shape(tables[index])
+                    replaced = True
+                else:
+                    box = _body_box(slide) or _fallback_box(prs)
+                detail = {"slide": operation["slide"], "replaced": replaced,
+                          "table": _place_table(slide, box,
+                                                {"columns": columns, "rows": rows},
+                                                theme_colours or {})}
+            elif op == "set_table_cell":
+                slide = prs.slides[int(operation["slide"]) - 1]
+                tables = _table_shapes(slide)
+                index = int(operation.get("table_index") or 1) - 1
+                if not (0 <= index < len(tables)):
+                    raise RuntimeError("no table on this slide")
+                table = tables[index].table
+                row = int(operation.get("row") or 0) - 1
+                col = int(operation.get("col") or 0) - 1
+                if not (0 <= row < len(table.rows)) or not (0 <= col < len(table.columns)):
+                    raise RuntimeError("table cell out of range (row/col are 1-based)")
+                table.cell(row, col).text = str(operation.get("text") or "")
+                detail = {"slide": operation["slide"], "row": row + 1, "col": col + 1,
+                          "text": str(operation.get("text") or "")}
             else:
                 raise RuntimeError(f"unknown operation: {op}")
             applied.append({"index": index, "op": op, "ok": True, "detail": detail})
@@ -545,7 +815,14 @@ def main(argv: list[str] | None = None) -> int:
     before = _text_of(prs)
     out_name = deck_cfg.get("file_name") or deck_in.name
     lineage = [{"origin": index + 1} for index in range(len(prs.slides))]
-    applied = apply_operations(prs, plan.get("operations") or [], plan_path.parent, lineage)
+    theme_colours: dict = {}
+    try:
+        from template_profile import profile as profile_template  # type: ignore
+        theme_colours = ((profile_template(deck_in).get("theme") or {}).get("colours") or {})
+    except Exception:  # noqa: BLE001
+        theme_colours = {}
+    applied = apply_operations(prs, plan.get("operations") or [], plan_path.parent, lineage,
+                               theme_colours)
     failed = [item for item in applied if not item.get("ok")]
     layout_elements = {"footer": 0, "slide_number": 0, "slides": 0}
     if not failed and plan.get("ensure_layout_elements", True):
