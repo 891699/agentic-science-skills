@@ -62,7 +62,31 @@
      "page": 2,
      "quote": "verbatim result sentence"
     }
-   ]
+   ],
+   "chart": {
+    "type": "bar",
+    "categories": [
+     "1 C",
+     "2 C",
+     "5 C"
+    ],
+    "series": [
+     {
+      "name": "This work",
+      "values": [
+       340,
+       312,
+       260
+      ]
+     }
+    ],
+    "x_title": "Rate",
+    "y_title": "Capacity (mAh g-1)",
+    "data_labels": true,
+    "number_format": "0",
+    "label": "Chart 1",
+    "caption": "Rate capability"
+   }
   },
   {
    "id": "S4",
@@ -120,6 +144,23 @@
      "label": "Table 1"
     }
    ]
+  },
+  {
+   "id": "S6",
+   "layout": "Two Content",
+   "title": "Advantages and limitations",
+   "columns": [
+    [
+     "Fast kinetics",
+     "Stable cycling",
+     "Low cost"
+    ],
+    [
+     "Synthesis temperature",
+     "Pore size control"
+    ]
+   ],
+   "notes": "Read both columns; put the trade-off into words."
   }
  ]
 }
