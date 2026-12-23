@@ -50,6 +50,14 @@ python3 /skills/weekly-skill/scripts/run_case.py --input /input --out /app/outpu
 报告统计量不可定义并改秩检验；缺失 90% → 用剩余数据并给出有效 n 与警示；正态性无法检验
 （n<3）→ 标注；SQLite 打不开/无表 → 记录失败；无字典/规则 → 推断类型并标 `source: inferred`。
 
+## 好效果（第二轮迭代：回归诊断、分类结局与显著性标注）
+
+- **回归诊断**（`regression.diagnostics`，写入 `tests.json.regression_diagnostics`）：VIF（逐个预测变量对其余变量回归的 R² 反推，>5 告警）、残差 Shapiro/D'Agostino 正态性、Breusch–Pagan（残差平方对预测变量回归，LM=n·R²，χ² 检验，df=k）、杠杆值（max/mean/超过 2k/n 的个数）与 Cook 距离（max、超过 4/n 的个数、阈值）；诊断提示写入解读与报告，并在自检中核对残差均值≈0、VIF≥1、Cook 阈值=4/n。Concrete 数据实测：VIF 最高 7.49（告警）、残差正态性 p≈0.003、BP p≈9e-26、79/1030 超过 4/n（按设计报告计数而非裁决）。
+- **分组 × 分类结局检验**：分组设计里除分组列外的分类变量（2–12 水平）做 χ²（稀疏 2×2 用 Fisher），写入 `group_categorical`、`tests.csv`/`tests.json` 与解读（含 Cramér's V）；演示的 `sex` 列由 χ² p=1.000、V=0.000 呈现。
+- **显著性括号与面板**：箱线图叠加 **Holm 校正成对比较括号**（p_holm<0.05；* ** ***，p≥0.001 时标 p 值），图注逐对列 p_holm；2–4 个数值指标另出 **A–D 多面板图**；分类结局出分组计数柱状图；图件按序编号。demo 现为 4 张图：score 箱线（带括号）、age 箱线、A/B 面板、sex 柱状图。
+- **自检扩展**：新增 `diagnostics:residual_mean`、`diagnostics:vif`、`diagnostics:cooks_threshold` 与 `category_test:<字段>` 检查。
+- **验证**：demo `success`、`self_check pass`（14 项）；UCI Iris 5 图 / 22 检查、Wine 5 图 / 31 检查均 `success`；Concrete 回归 `success`（VIF/BP/正态性/Cook 诊断齐全）；先前第二轮图表与敏感性/缺失分析保持通过。
+
 ## 好效果（本轮迭代）
 
 - **成图升级**：由“一张简单 PNG”升级为按设计选型的**图表**（分组→箱线+散点；回归→散点+OLS 线与系数森林图 95% CI；多数值列→相关热图格内标 r；配对→斜率图；其他→直方图+密度），同时导出 **PNG 300 dpi + PDF + SVG**，附**自包含图注**（n、箱体/须定义、检验+p+效应量、单位、来源），`figure_spec.json` 写明选型理由与被拒图型，`mapping.csv` 给出元素→字段→变换；Okabe–Ito 配色 + 冗余编码，灰度可读。
