@@ -36,3 +36,18 @@ Run through this when a figure is added or replaced.
 - [ ] `result.json` has `case_id` and all `output_contract` fields mapped
 - [ ] `asset_map.json` has sha256 and `used_in` for every asset
 - [ ] `limits` lists anything that could not be done (PNG, rasteriser, unsupported input)
+
+
+## Round 2 checklist additions
+
+- every unified figure has a PNG preview (300 dpi) and `validation.json` records the
+  rasteriser and `png_previews`;
+- `restyle_diff.json` lists only style attributes and `geometry_changed` is false; the
+  structure hash of source vs output matches (`structure_preserved`);
+- raster figures are palette-mapped (`palette_share` ≈ 1.0) and reported as raster in
+  `result.json.figures`;
+- `<image href>` references to assets are attributed in `asset_map.json.used_in`, as are
+  image nodes of built figures;
+- reference figures are excluded from the outputs and their style parts are recorded in
+  `style.inferred`;
+- `figures/series_preview.png` shows the whole series side by side.
