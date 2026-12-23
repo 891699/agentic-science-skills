@@ -22,20 +22,25 @@
   "validation": "validation.json",
   "report": "report.md",
   "raw": "raw/",
+  "restyle_diff": "restyle_diff.json",
+  "series_preview": "figures/series_preview.png",
   "log": "run.log"
  },
  "figures": [
   {
    "figure": "fig1_workflow.svg",
    "svg": "fig1_workflow.unified.svg",
-   "png": null
+   "png": "fig1_workflow.unified.png",
+   "raster": false
   },
   {
    "figure": "fig2_workflow.svg",
    "svg": "fig2_workflow.unified.svg",
-   "png": null
+   "png": "fig2_workflow.unified.png",
+   "raster": false
   }
  ],
+ "series_preview": "series_preview.png",
  "style": {
   "palette": [
    "#0072b2",
@@ -97,12 +102,18 @@
     "#d55e00"
    ]
   },
+  "rasteriser": [
+   "pymupdf"
+  ],
+  "png_previews": 2,
+  "raster_figures": 0,
+  "series_preview": "series_preview.png",
   "ok": true,
   "figures_detail": [
    {
     "figure": "fig1_workflow.svg",
     "output_svg": "fig1_workflow.unified.svg",
-    "output_png": null,
+    "output_png": "fig1_workflow.unified.png",
     "style_ok": true,
     "preserved_ok": true,
     "problems": []
@@ -110,7 +121,7 @@
    {
     "figure": "fig2_workflow.svg",
     "output_svg": "fig2_workflow.unified.svg",
-    "output_png": null,
+    "output_png": "fig2_workflow.unified.png",
     "style_ok": true,
     "preserved_ok": true,
     "problems": []
@@ -135,13 +146,10 @@
    "sha256": "961967cdcc638286d435bb39b467397fbdf7b106bf3e8d1a36c22a96968fc93c"
   }
  ],
- "limits": [
-  "fig1_workflow.svg: no SVG rasteriser installed (cairosvg, rsvg-convert, inkscape); the editable SVG is the deliverable, PNG preview not produced",
-  "fig2_workflow.svg: no SVG rasteriser installed (cairosvg, rsvg-convert, inkscape); the editable SVG is the deliverable, PNG preview not produced"
- ],
+ "limits": [],
  "run": {
-  "started": "2026-12-17T15:33:02.037781",
-  "wall_s": 0.18,
+  "started": "2026-12-23T23:52:15.627529",
+  "wall_s": 1.91,
   "tool": "figure-series-skill/1.0"
  }
 }
