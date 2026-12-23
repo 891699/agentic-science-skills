@@ -75,6 +75,27 @@
    "op": "set_footer",
    "slide": "all",
    "text": "Group meeting"
+  },
+  {
+   "op": "set_chart_data",
+   "slide": 2,
+   "series": [
+    {
+     "name": "This work",
+     "values": [
+      345,
+      318,
+      265
+     ]
+    }
+   ]
+  },
+  {
+   "op": "set_table_cell",
+   "slide": 3,
+   "row": 2,
+   "col": 3,
+   "text": "91% at 500 cycles"
   }
  ]
 }
