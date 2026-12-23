@@ -55,3 +55,20 @@ picture. Without a content placeholder the picture is placed below the title (84
   `edit_report.json.lineage`, `history.json[*].lineage`, and (with `--plan`)
   `slide_plan.effective.json`, which maps each final slide to its source spec for evidence
   verification.
+
+
+## Round 3: charts and tables
+
+| op | fields | effect |
+|---|---|---|
+| `set_chart` | `slide`, `chart` (or top-level `type`/`categories`/`series`/`title`/`x_title`/`y_title`/`legend`/`data_labels`/`number_format`/`gap_width`), `index` | replaces the nth chart of the slide in its box, or adds one in the content placeholder; native chart from plan data, theme accents |
+| `set_chart_data` | `slide`, `series` (`[{name, values}]`; scatter `[{name, x, values}]`), `categories` (optional), `chart_index` | replaces the chart data in place, keeping the chart object and its formatting |
+| `set_table` | `slide`, `columns`, `rows`, `table_index` | replaces the nth table in its box (bold header, fitted font) |
+| `set_table_cell` | `slide`, `row`, `col`, `text`, `table_index` | edits one cell; `row`/`col` are 1-based, header is row 1 |
+
+- `add_slide` accepts `table` and `chart`; with bullets the side area narrows to 46 %.
+- `duplicate_slide` copies charts (category and scatter, re-created from data), tables,
+  pictures and non-placeholder text boxes (caption boxes) — paragraph font sizes are kept;
+  `after` is the 1-based slide index to insert after (default: right after the source).
+- slide-number placeholders are renumbered to the final index after add/delete/move/duplicate;
+  real slide-number fields are untouched.
