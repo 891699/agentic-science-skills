@@ -1,50 +1,246 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "slide plan",
-  "type": "object",
-  "properties": {
-    "deck": {
-      "type": "object",
-      "properties": {
-        "title": {"type": "string"},
-        "language": {"type": "string"},
-        "max_slides": {"type": "integer"},
-        "file_name": {"type": "string"}
-      }
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "title": "slide plan",
+ "type": "object",
+ "properties": {
+  "deck": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
     },
-    "slides": {
+    "language": {
+     "type": "string"
+    },
+    "max_slides": {
+     "type": "integer"
+    },
+    "file_name": {
+     "type": "string"
+    }
+   }
+  },
+  "slides": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "layout": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "subtitle": {
+      "type": "string"
+     },
+     "bullets": {
       "type": "array",
       "items": {
-        "type": "object",
-        "properties": {
-          "id": {"type": "string"},
-          "layout": {"type": "string"},
-          "title": {"type": "string"},
-          "subtitle": {"type": "string"},
-          "bullets": {
-            "type": "array",
-            "items": {"oneOf": [{"type": "string"},
-                                 {"type": "object", "properties": {"text": {"type": "string"},
-                                                                   "level": {"type": "integer"}}}]}
-          },
-          "figure": {
-            "type": "object",
-            "properties": {"path": {"type": "string"}, "label": {"type": "string"},
-                           "crop": {"type": "array", "items": {"type": "number"}}}
-          },
-          "notes": {"type": "string"},
-          "evidence": {
-            "type": "array",
-            "items": {"type": "object",
-                      "properties": {"type": {"enum": ["text", "figure", "table"]},
-                                     "page": {"type": "integer"},
-                                     "quote": {"type": "string"},
-                                     "label": {"type": "string"}}}
-          }
+       "oneOf": [
+        {
+         "type": "string"
         },
-        "required": ["title"]
+        {
+         "type": "object",
+         "properties": {
+          "text": {
+           "type": "string"
+          },
+          "level": {
+           "type": "integer"
+          }
+         }
+        }
+       ]
       }
-    }
-  },
-  "required": ["slides"]
+     },
+     "figure": {
+      "type": "object",
+      "properties": {
+       "path": {
+        "type": "string"
+       },
+       "label": {
+        "type": "string"
+       },
+       "caption": {
+        "type": "string"
+       },
+       "crop": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       },
+       "fit": {
+        "type": "string",
+        "enum": [
+         "contain",
+         "cover"
+        ]
+       }
+      }
+     },
+     "notes": {
+      "type": "string"
+     },
+     "evidence": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "type": {
+         "enum": [
+          "text",
+          "figure",
+          "table"
+         ]
+        },
+        "page": {
+         "type": "integer"
+        },
+        "quote": {
+         "type": "string"
+        },
+        "label": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "figures": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "label": {
+         "type": "string"
+        },
+        "caption": {
+         "type": "string"
+        },
+        "crop": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         }
+        },
+        "fit": {
+         "type": "string",
+         "enum": [
+          "contain",
+          "cover"
+         ]
+        }
+       }
+      }
+     },
+     "table": {
+      "type": "object",
+      "properties": {
+       "columns": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "rows": {
+        "type": "array",
+        "items": {
+         "type": "array"
+        }
+       },
+       "label": {
+        "type": "string"
+       },
+       "caption": {
+        "type": "string"
+       }
+      }
+     },
+     "role": {
+      "type": "string"
+     },
+     "columns": {
+      "type": "array",
+      "items": {
+       "type": "array"
+      }
+     },
+     "chart": {
+      "type": "object",
+      "properties": {
+       "type": {
+        "type": "string",
+        "enum": [
+         "bar",
+         "column",
+         "bar_horizontal",
+         "line",
+         "pie",
+         "doughnut",
+         "scatter"
+        ]
+       },
+       "categories": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "series": {
+        "type": "array",
+        "items": {
+         "type": "object"
+        }
+       },
+       "title": {
+        "type": "string"
+       },
+       "x_title": {
+        "type": "string"
+       },
+       "y_title": {
+        "type": "string"
+       },
+       "legend": {
+        "type": "boolean"
+       },
+       "data_labels": {
+        "type": "boolean"
+       },
+       "number_format": {
+        "type": "string"
+       },
+       "gap_width": {
+        "type": "number"
+       },
+       "label": {
+        "type": "string"
+       },
+       "caption": {
+        "type": "string"
+       },
+       "font_pt": {
+        "type": "number"
+       }
+      }
+     }
+    },
+    "required": [
+     "title"
+    ]
+   }
+  }
+ },
+ "required": [
+  "slides"
+ ]
 }
