@@ -338,5 +338,51 @@
     "LowDose": 0.1494604197178928
    }
   }
- }
+ },
+ "group_categorical": [
+  {
+   "test": "chi-square",
+   "statistic": 0.0,
+   "df": 2,
+   "p": 1.0,
+   "n": 90,
+   "cramers_v": 0.0,
+   "expected_min": 15.0,
+   "group": "group",
+   "outcome": "sex",
+   "groups": [
+    "Control",
+    "HighDose",
+    "LowDose"
+   ],
+   "levels": [
+    [
+     "Control",
+     "HighDose",
+     "LowDose"
+    ],
+    [
+     "F",
+     "M"
+    ]
+   ],
+   "table": [
+    [
+     15,
+     15
+    ],
+    [
+     15,
+     15
+    ],
+    [
+     15,
+     15
+    ]
+   ],
+   "method": "chi-square",
+   "why": "categorical outcome sex by group: whether the category distribution differs between groups"
+  }
+ ],
+ "regression_diagnostics": {}
 }
