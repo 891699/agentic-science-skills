@@ -44,7 +44,9 @@ placeholders.
 
 1. **Role → layout**: slide 1 → title layout (title + subtitle placeholders); `role:
    "section"` → section-header layout if present; otherwise a title-and-content layout; a
-   `layout` name given in the plan is honoured when it exists in the template.
+   `layout` name given in the plan is honoured when it exists in the template. A slide with
+   `columns` prefers the template's two-content layout (the first layout whose name contains
+   "title" and that has two or more content placeholders).
 2. **Fonts (latin / east-asian pairing)**: the template's theme major/minor faces are read;
    a face installed on this machine is inherited unchanged. A missing face is replaced by an
    installed fallback, marked in `font_resolution` (`requested`, `resolved`, `available`,
@@ -57,6 +59,10 @@ placeholders.
    is written into a text box inside the safe area (title 0.4 in margins, body 0.5 in) and
    recorded under `fallbacks` (`placeholder`, `kind`, `box`, `font_pt`); the same rule applies
    to subtitles on content layouts.
+   **Decorations**: non-placeholder shapes on the layout and its master (logo, band, rule —
+   anything smaller than 60 % of the slide) are collected as `reserved`; the safe area is
+   shrunk away from full-width top/bottom bands and full-height left/right strips, so fallback
+   text boxes do not cover them. The audit re-checks overlaps.
 4. **Size ladder & overflow policy**: titles 40→20 pt, bodies 28→16 pt (table 18→10 pt). The
    largest size whose measured wrapped height fits the placeholder is used. When the body
    still does not fit at the floor, the bullets are **split onto a continuation slide**
@@ -66,18 +72,39 @@ placeholders.
    is what verification uses.
 5. **Figures**: inside the content placeholder geometry (narrowed to 46 % when bullets are
    present), several figures split the area with a 0.12 in gap, the aspect ratio is kept
-   (no stretching), optional `crop`. **Captions**: a figure with `label` and/or `caption`
-   gets a caption box right under the picture (`Figure 1. caption`, 11→9 pt, aligned
-   centre); the labels are collected in `figure_numbers`. An unsupported or missing image is
-   caught per figure and recorded (`missing` / `error`), the rest of the slide still builds.
+   (no stretching), optional `crop`. A figure with `fit: "cover"` fills the container and is
+   centre-cropped (the visible aspect equals the container; the crop amounts are recorded);
+   the default is `contain`. **Captions**: a figure with `label` and/or `caption` gets a
+   caption box right under the picture (`Figure 1. caption`, 11→9 pt, aligned centre; the
+   box is 0.34 in high, or 0.52 in for captions longer than 48 characters); the labels are
+   collected in `figure_numbers`. An unsupported or missing image is caught per figure and
+   recorded (`missing` / `error`), the rest of the slide still builds.
 6. **Tables**: `table: {columns, rows, label, caption}` → a native PowerPoint table in the
    content area (or the table/picture placeholder geometry when present), header row bold,
    font fitted from the table ladder, optional caption box under the table.
-7. **Footer / slide number**: the layout's FOOTER and SLIDE_NUMBER placeholders are cloned
+7. **Native charts** (editable, theme-coloured): `chart` in the plan —
+   `{type: bar | column | bar_horizontal | line | pie | doughnut | scatter, categories: [...],
+   series: [{name, values}] (scatter: {name, x, values} or top-level x), title, x_title,
+   y_title, legend, data_labels, number_format, gap_width, label, caption, font_pt}`.
+   The chart is built with python-pptx as a real chart object; series take the template's
+   theme accents (`accent1…accent6`) in order, series 0 is used point-by-point for pie /
+   doughnut; the legend is on the bottom and outside the plot area, only when there are
+   several series (or for pie/doughnut) unless `legend` says otherwise; category/value axis
+   titles and tick-label sizes are set from `font_pt`; optional data labels honour
+   `number_format`. With bullets the chart uses the right-hand area (46 % body, 54 % side);
+   a figure and a chart share that side area 50/50; a table and a chart share it 50/50. The
+   caption box sits under the chart; the label is collected in `chart_numbers`. An error is
+   recorded per chart (`charts[].error`), the slide still builds.
+8. **Two-column bullets**: `columns: [[bullets…], [bullets…]]` fills the layout's two
+   content placeholders, each with its own size-ladder fit (`layout_report.records[].columns`).
+   If the chosen layout has only one content placeholder, or the slide also carries side
+   content (figure/table/chart), the two lists are merged into one list and the fallback is
+   recorded (`columns` merged/skipped) — no bullet is dropped.
+9. **Footer / slide number**: the layout's FOOTER and SLIDE_NUMBER placeholders are cloned
    into the slide (10 pt); the slide number text equals the slide index (the batch audit
    checks it).
-8. **Notes**: written to the notes page when the plan has them; notes are not generated
-   automatically.
+10. **Notes**: written to the notes page when the plan has them; notes are not generated
+    automatically.
 
 ## Audits
 
@@ -98,7 +125,10 @@ numbers vs paper, render (LibreOffice → PDF → PNG) when available.
 - footer / slide-number placeholders present when the template defines them and the slide
   number text equals the slide index;
 - every shape inside the slide (0.2 in margin);
-- pictures keep the source aspect ratio; caption and table counts per slide;
+- pictures keep the source aspect ratio (the crop from `fit: cover` is accounted for);
+  caption, table and **chart** counts per slide;
+- **layout-decoration overlaps**: no added (non-placeholder) shape overlaps a non-placeholder
+  layout/master shape; the decoration names are listed per slide;
 - **theme text/background contrast ratio** (WCAG) reported and flagged below 3.0;
 - when `render/deck.pdf` exists: page count == slide count, page size == slide size, each
   slide title appears in its PDF page text, PDF fonts listed.
@@ -110,7 +140,10 @@ splits) · `template_profile.json` · `layout_report.json` (role→layout, font 
 ladder choices, fallbacks, splits, figures/tables/captions, footer/number) ·
 `layout_audit.json` · `validation.json` · `evidence_map.json` · `paper.json`/`paper.md` ·
 `report.md` · `render/` (when rendered) · `result.json` (`case_id`, `output_contract`
-mapping, inputs, deck, layout_report, limits).
+mapping, inputs, deck, layout_report, limits). `layout_report.json` carries
+`figure_numbers`, `chart_numbers`, and per slide `figures`, `tables`, `charts`, `columns`,
+`decorations`, `fallbacks`; `layout_audit.json` adds `charts`, `decorations`,
+`decoration_overlaps`, and crop-aware picture aspect.
 
 ## Failure handling
 
@@ -126,6 +159,10 @@ mapping, inputs, deck, layout_report, limits).
 | figure path missing | skipped and listed in `layout_report.figures` as `missing`; other figures still placed |
 | unsupported image format | that figure is recorded with `error`, the slide still builds |
 | table has no columns | recorded `table error`; the rest of the slide still builds |
+| chart has no series/categories | recorded `charts[].error`; the rest of the slide still builds |
+| unknown chart type | falls back to a clustered column chart and records the requested type |
+| `columns` on a layout with fewer than two content placeholders, or with side content | the two lists are merged into one and the fallback is recorded; no bullet is dropped |
+| a layout/master decoration overlaps the fallback area | the safe area is shrunk away from the band/strip; the audit still reports any remaining overlap |
 | slide count > `max_slides` | excess dropped, `truncated` reported (splits count toward the limit) |
 | LibreOffice absent | deck valid; no render; `limits` states it |
 | evidence quote/number not found | validation failure (same checks as the paper-to-deck skill) |
@@ -143,7 +180,16 @@ mapping, inputs, deck, layout_report, limits).
   original slide count may differ from the built count (see `slide_plan.effective.json`);
 - captions are only added when the plan provides `label`/`caption`; they are not OCRed from
   the figure;
-- the table font ladder is a height heuristic, not a cell-by-cell fit;
+- the table font ladder is a height heuristic, not a cell-by-cell fit; the native chart
+  supports bar/column/horizontal-bar/line/pie/doughnut/scatter only — no log axes, error
+  bars, trend lines or secondary axes; chart data is taken from the plan as given (it is not
+  recomputed or validated against the paper);
+- `fit: "cover"` crops the image (centre crop) instead of stretching; the removed pixels are
+  not shown, and the crop amounts are recorded per figure;
+- decoration avoidance covers full-width top/bottom bands and full-height left/right strips;
+  arbitrary floating decorations (e.g. a small logo in the middle of the content area) are
+  not avoided automatically, only reported by the audit;
+- `columns` handles bullets only; two-column figure/table/chart layouts are not modelled;
 - picture placeholders of the template are used as geometry, not via `insert_picture` (so the
   picture is not auto-cropped to the frame);
 - the contrast audit covers the theme's text/background pair, not every accent fill;
@@ -155,24 +201,25 @@ mapping, inputs, deck, layout_report, limits).
 ## Minimal example
 
 `examples/demo-input/` is **synthetic** (EXAMPLE ONLY): a 2-page paper PDF, the default
-python-pptx template (11 layouts, footer and slide-number placeholders, theme font Calibri),
-a 5-slide `slide_plan.json` with one figure. Run:
+python-pptx template (11 layouts, footer and slide-number placeholders, theme font Calibri,
+theme accents accent1–6), a 5-slide `slide_plan.json` with one figure **and one native bar
+chart**. Run:
 
 ```bash
 python3 ../submission/scripts/run_case.py --input examples/demo-input --out examples/demo-output
 ```
 
-Results: `deck.pptx` (5 slides: Title Slide + 4 × Title and Content), titles fitted 32–40 pt,
-bodies 28 pt, figure 4.76×3.05 in with aspect preserved and a "Figure 1" caption box,
-footer + slide number on every slide, theme font Calibri resolved and available, East-Asian
-font resolution recorded (Noto Sans SC), `validation.ok = true`, `layout_audit.ok = true`
-(contrast ratio 21.0, slide numbers match the index, no title-geometry drift), only `limits`
-entry: no LibreOffice → no render.
+Results: `deck.pptx` (5 slides), titles fitted 32–40 pt, bodies 28 pt, figure 4.2×3.0 in with
+aspect preserved and a "Figure 1" caption, **native chart** (2 series, categories 1 C/2 C/5 C,
+axis titles, data labels, theme accent colours) with its caption, footer + slide number on
+every slide, `validation.ok = true`, `layout_audit.ok = true` (contrast 21.0, slide numbers
+match, charts=1, no decoration overlap), only `limits` entry: no LibreOffice → no render.
 
-Edge cases exercised during development: Chinese titles/bullets (ea face applied, validation
-ok); 6 very long bullets split onto three slides (no overflow, effective plan verified);
-a two-column table with caption (audit counts 1 table / 1 caption); a "Title Only" layout
-with bullets (fallback text box recorded, validation ok).
+Edge cases exercised during development (`tools/edge_bold.py`): bar + scatter + doughnut
+charts with captions (3 charts, alias chart_numbers), a "Two Content" slide with two bullet
+columns, a cover-fit figure (no aspect-ratio problem reported), and a "Title Only" layout on
+a template with a footer band (fallback text box stops above the band; decorations listed);
+in every case `validation.ok = true` and `layout_audit.ok = true`.
 
 ## Files
 
@@ -182,7 +229,7 @@ scripts/run_case.py       discovery + chain → result.json
 scripts/template_profile.py  layouts/placeholders/theme/roles → template_profile.json
 scripts/extract_paper.py  pages/sections/captions → paper.json/paper.md
 scripts/deck_to_plan.py   starting deck → slide_plan.json (text + notes)
-scripts/adapt_template.py role→layout, placeholders+fallback, font pairing, size ladder, split, figures/captions, tables, footer/number, footer/number
+scripts/adapt_template.py role→layout, placeholders+fallback, decoration-aware safe area, font pairing, size ladder, split, figures/captions/cover, tables, native charts, two columns, footer/number, footer/number
 scripts/verify_deck.py    template audit, overflow, evidence, numbers, notes, render
 scripts/audit_layout.py   batch consistency + render/PPTX agreement
 references/template-adaptation.md, size-ladder.md, consistency-audit.md, failure-modes.md
