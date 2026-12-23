@@ -89,3 +89,25 @@ plan, else the placeholder's own text. Slide number: the page index.
   caption;
 - **fallback**: a missing title/body/subtitle placeholder is replaced by a text box in the
   safe area and recorded under `fallbacks` (`placeholder`, `kind`, `box`, `font_pt`).
+
+
+## Round 3: charts, two columns, cover fit, decorations
+
+- **Native charts** (`chart` in the plan): bar/column/bar_horizontal/line/pie/doughnut/scatter
+  built with python-pptx; series use theme accents in order, pie/doughnut colour points;
+  legend bottom & outside, only when several series or pie; axis titles and tick sizes from
+  `font_pt`; data labels + number format; caption box + `chart_numbers`; errors recorded per
+  chart. Layout: bullets take 46 % left, chart 54 % right; figure+chart split 50/50; table+chart
+  split 50/50.
+- **Two-column bullets** (`columns`): the adapter prefers a two-content layout (name contains
+  "title", ≥2 content placeholders), fills both content placeholders with independent
+  size-ladder fits; if only one placeholder exists or the slide has side content the lists
+  are merged and the fallback is recorded.
+- **Cover fit** (`figure.fit`): "contain" (default) keeps the whole image; "cover" fills the
+  container and centre-crops the excess; crop amounts recorded; verification/audit use the
+  visible aspect.
+- **Decorations**: layout/master non-placeholder shapes (excluding background-sized ones) are
+  recorded as `decorations`; the fallback safe area shrinks away from top/bottom bands and
+  left/right strips; the audit reports any overlap with an added shape.
+- **Caption height**: caption boxes are 0.52 in when the caption is longer than 48 characters
+  (two lines), 0.34 in otherwise; the space is subtracted from the figure/table/chart box.
