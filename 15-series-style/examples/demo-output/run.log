@@ -1,5 +1,6 @@
-15:33:01 case_id=demo-series-001 input=examples\demo-input
-15:33:01 style: palette=6 colours, font=Arial
-15:33:01 figures=['fig1_workflow.svg', 'fig2_workflow.svg'] assets=['qc_badge.svg']
-15:33:02 restyled fig1_workflow.svg -> fig1_workflow.unified.svg: style_ok=True preserved=True
-15:33:02 restyled fig2_workflow.svg -> fig2_workflow.unified.svg: style_ok=True preserved=True
+23:52:13 case_id=demo-series-001 input=examples\demo-input
+23:52:13 style: palette=6 colours, font=Arial
+23:52:13 figures=['fig1_workflow.svg', 'fig2_workflow.svg'] assets=['qc_badge.svg'] references=[]
+23:52:15 restyled fig1_workflow.svg -> fig1_workflow.unified.svg: style_ok=True preserved=True
+23:52:15 restyled fig2_workflow.svg -> fig2_workflow.unified.svg: style_ok=True preserved=True
+23:52:15 series preview: series_preview.png (2 figures)
