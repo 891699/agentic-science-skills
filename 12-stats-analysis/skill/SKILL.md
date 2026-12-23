@@ -95,6 +95,21 @@ types, and records the query it used.
 12. **Missingness analysis** — per-column missing counts/rates, and per group for each
     outcome plus a chi-square test of whether missingness differs between groups
     (`missingness.json`). Reported so a differential dropout cannot hide.
+13. **Regression diagnostics** — when OLS is fitted, `regression.diagnostics` records: VIF
+    per predictor (R² of each predictor on the others; flag > 5), Shapiro/D'Agostino on the
+    residuals, Breusch-Pagan (n·R² from regressing squared residuals on the predictors,
+    chi-square with df = k), leverage (max, mean, count above 2k/n) and Cook's distance
+    (max, count above 4/n, threshold). Warnings (VIF>5, non-normal residuals, unequal
+    variance, observations above 4/n) are stated in the report and checked by the self-check.
+14. **Categorical outcomes in a group design** — for every categorical column other than the
+    group (2–12 levels) a chi-square test of the group × category table is added to
+    `group_categorical` (Fisher exact for a sparse 2×2), written to `tests.csv`/`tests.json`
+    and drawn as grouped count bars; the interpretation quotes Cramér's V.
+15. **Significance marks and panels** — box panels carry **Holm-adjusted pairwise brackets**
+    (post-hoc pairs with p_holm < 0.05: `*` < 0.05, `**` < 0.01, `***` < 0.001, p printed
+    when ≥ 0.001); 2–4 numeric outcomes additionally produce a **multi-panel figure with
+    panel letters A–D**; categorical outcomes get grouped count bars; captions define the
+    brackets/panels/counts; figures are numbered sequentially.
 
 ## Outputs (under `--out`)
 
@@ -103,7 +118,7 @@ types, and records the query it used.
 | `result.json` | `case_id`, `status`, `results` (contract field names → artifact), `analysis` (plan, descriptives, tests, assumptions, regression, correlations, outliers, interpretation), `limits`, `uncertainty`, `self_check`, `environment`, `run` |
 | `report.md` | the human report: design, data quality, descriptive table, tests, interpretation, caveats, self-check |
 | `descriptives.csv` | per variable: n, missing, mean, SD, median, Q1, Q3, min, max, skew, kurtosis, mean CI |
-| `tests.csv` / `tests.json` | every test: outcome, comparison, method, statistic, df, p, p_holm, effect size, effect CI |
+| `tests.csv` / `tests.json` | every test: outcome, comparison, method, statistic, df, p, p_holm, effect size, effect CI; `tests.json` also carries `group_categorical` (categorical-outcome tests) and `regression_diagnostics` |
 | `assumptions.json` | Shapiro p per group, Levene p, whether each assumption passed, the rule that chose the test |
 | `analysis_plan.json` | the design, the columns used and why they were chosen |
 | `data_profile.json` | missing counts, duplicate rows, IQR/z outliers, types, dictionary entries |
@@ -158,6 +173,17 @@ types, and records the query it used.
 - Very high-dimensional tables are summarised as a correlation matrix between numeric columns
   (Holm-corrected) rather than one model per variable.
 - A figure is produced only when matplotlib is installed; the numbers do not depend on it.
+- Regression diagnostics are approximations: VIF uses auxiliary OLS R², Breusch-Pagan uses
+  LM = n·R² with chi-square df = number of predictors, Shapiro/D'Agostino on the residuals,
+  Cook's distance with the 4/n rule (at large n many rows exceed 4/n by construction — the
+  count and maximum are reported, not a verdict). They flag problems; they do not replace
+  robust standard errors, transformation or dropping a variable.
+- Categorical-outcome tests use complete pairs only, are reported separately (not in the
+  Holm family of the numeric outcomes) and are skipped when a column has more than 12 levels;
+  the chi-square expected-count warning is reported and Fisher exact is used only for a
+  sparse 2×2.
+- The multi-panel figure is drawn for the first 2–4 numeric outcomes with a primary test; the
+  per-outcome figures stay available.
 
 ## Minimal example
 
@@ -170,7 +196,9 @@ python3 /skills/weekly-skill/scripts/run_case.py --input examples/demo-input --o
 ```
 
 It selects the multi-group design (group = `group`), compares `score` and `age` across the
-three groups, and reports one box plot. **The example is synthetic and is not an official
+three groups, tests `sex` (categorical) by group, and draws: box + strip per outcome with
+Holm pairwise brackets (score), a 2-panel A/B overview, and grouped count bars for sex
+(plus captions, mapping and sequential figure numbers). **The example is synthetic and is not an official
 case result.** The method was checked against published reference values on public datasets
 (Iris: sepal-length ANOVA F(2,147) = 119.265; Wine: alcohol ANOVA F(2,175) = 135.078;
 Concrete: OLS R² = 0.6155, n = 1030) — see `SUBMISSION.md` in the submission root.
