@@ -51,3 +51,12 @@ adapter chose and why), `evidence_map.json` (evidence per slide).
 - font resolution and explicit run fonts listed per slide (`explicit_fonts`);
 - when a render exists, page count, page size, titles-in-PDF and PDF fonts are checked as
   before; the overflow estimate uses the deck theme font.
+
+
+## Round 3 checks
+
+- picture aspect uses the **visible** image area when the picture is cropped (`fit: cover`):
+  `source_aspect = image_w*(1-crop_left-crop_right) / (image_h*(1-crop_top-crop_bottom))`;
+- chart count per slide (native charts), decoration shape list per slide, and any overlap
+  between an added non-placeholder shape and a layout/master decoration (> 0.05 in²);
+- caption prefixes count Figure / Fig. / Chart / Table / 图 / 表.
