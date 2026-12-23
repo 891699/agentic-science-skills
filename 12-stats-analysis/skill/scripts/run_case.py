@@ -344,6 +344,13 @@ def main(argv: list[str] | None = None) -> int:
                            "eta_squared": test.get("eta_squared"),
                            "effect_ci_low": ((test.get("effect") or {}).get("ci") or {}).get("low"),
                            "effect_ci_high": ((test.get("effect") or {}).get("ci") or {}).get("high")})
+    for test in result.get("group_categorical") or []:
+        tests_flat.append({"outcome": test.get("outcome"),
+                           "comparison": f"category distribution by {test.get('group')}",
+                           "method": test.get("method"), "statistic": test.get("statistic"),
+                           "df": test.get("df"), "p": test.get("p"), "p_holm": None,
+                           "effect_size": None, "eta_squared": test.get("cramers_v"),
+                           "effect_ci_low": None, "effect_ci_high": None})
     with (out_dir / "tests.csv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=["outcome", "comparison", "method", "statistic",
                                                     "df", "p", "p_holm", "effect_size",
@@ -352,7 +359,11 @@ def main(argv: list[str] | None = None) -> int:
         writer.writeheader()
         for row in tests_flat:
             writer.writerow(row)
-    (out_dir / "tests.json").write_text(json.dumps(jsonable(result.get("comparison") or {}),
+    tests_payload = dict(result.get("comparison") or {})
+    tests_payload["group_categorical"] = result.get("group_categorical") or []
+    tests_payload["regression_diagnostics"] = \
+        (result.get("regression") or {}).get("diagnostics") or {}
+    (out_dir / "tests.json").write_text(json.dumps(jsonable(tests_payload),
                                                    ensure_ascii=False, indent=1), encoding="utf-8")
     (out_dir / "assumptions.json").write_text(
         json.dumps(jsonable(result.get("comparison", {}).get("assumptions") or {}),
