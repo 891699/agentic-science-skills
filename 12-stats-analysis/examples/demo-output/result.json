@@ -438,6 +438,51 @@
     }
    }
   },
+  "group_categorical": [
+   {
+    "test": "chi-square",
+    "statistic": 0.0,
+    "df": 2,
+    "p": 1.0,
+    "n": 90,
+    "cramers_v": 0.0,
+    "expected_min": 15.0,
+    "group": "group",
+    "outcome": "sex",
+    "groups": [
+     "Control",
+     "HighDose",
+     "LowDose"
+    ],
+    "levels": [
+     [
+      "Control",
+      "HighDose",
+      "LowDose"
+     ],
+     [
+      "F",
+      "M"
+     ]
+    ],
+    "table": [
+     [
+      15,
+      15
+     ],
+     [
+      15,
+      15
+     ],
+     [
+      15,
+      15
+     ]
+    ],
+    "method": "chi-square",
+    "why": "categorical outcome sex by group: whether the category distribution differs between groups"
+   }
+  ],
   "categorical": [
    {
     "test": "chi-square",
@@ -562,7 +607,8 @@
     "[事后比较 score] Control vs HighDose：均值差 -4.69，p = 0.0003，Holm p = 0.0005983，Cohen's d = -1.07 (95% CI [-3.25, -0.319])。",
     "[事后比较 score] Control vs LowDose：均值差 -1.68，p = 0.1596，Holm p = 0.1596，Cohen's d = -0.385 (95% CI [-1.79, 0.133])。",
     "[事后比较 score] HighDose vs LowDose：均值差 3.01，p < 0.0001，Holm p = 5.385e-05，Cohen's d = 1.25 (95% CI [0.757, 1.9])。",
-    "ANOVA：统计量 = 0.438，df = 2, 87，p = 0.6468（Holm 校正后 p = 0.6468） η² = 0.00997：组别解释了约 1.0% 的总变异。 方法依据：all groups pass Shapiro and Levene。"
+    "ANOVA：统计量 = 0.438，df = 2, 87，p = 0.6468（Holm 校正后 p = 0.6468） η² = 0.00997：组别解释了约 1.0% 的总变异。 方法依据：all groups pass Shapiro and Levene。",
+    "[分类结局 sex × group] chi-square：statistic=0，p = 1.0000，Cramér's V=0。"
    ],
    "regression": [],
    "correlations": [],
@@ -718,6 +764,10 @@
      "ok": true
     },
     {
+     "check": "category_test:sex",
+     "ok": true
+    },
+    {
      "check": "tests_checked",
      "ok": true
     },
@@ -752,9 +802,17 @@
     {
      "check": "figure_values:age:LowDose",
      "ok": true
+    },
+    {
+     "check": "figure_files:fig3_panel_group",
+     "ok": true
+    },
+    {
+     "check": "figure_files:fig4_bar_sex",
+     "ok": true
     }
    ],
-   "n_checks": 11
+   "n_checks": 14
   },
   "environment": {
    "python": "3.14.7",
@@ -782,7 +840,9 @@
   "main_file": "measurements.csv",
   "figures": [
    "fig1_score.png",
-   "fig2_age.png"
+   "fig2_age.png",
+   "fig3_panel_group.png",
+   "fig4_bar_sex.png"
   ],
   "figure_details": [
    {
@@ -792,23 +852,23 @@
      {
       "format": "png",
       "file": "fig1_score.png",
-      "bytes": 57399,
+      "bytes": 55647,
       "dpi": 300
      },
      {
       "format": "pdf",
       "file": "fig1_score.pdf",
-      "bytes": 14929,
+      "bytes": 15118,
       "dpi": null
      },
      {
       "format": "svg",
       "file": "fig1_score.svg",
-      "bytes": 27902,
+      "bytes": 27634,
       "dpi": null
      }
     ],
-    "caption": "**按 group 分组的 score 分布**（单位 mg/L）。箱体为四分位距（Q1–Q3），中位线为中位数，须为 1.5×IQR，点表示每个观测（均匀抖动以免重叠）；Control n=28，HighDose n=28，LowDose n=29。ANOVA，p < 0.0001，Holm 校正后 p = 0.0001，η² = 0.208。数据来源：measurements.csv。",
+    "caption": "**按 group 分组的 score 分布**（单位 mg/L）。箱体为四分位距（Q1–Q3），中位线为中位数，须为 1.5×IQR，点表示每个观测（均匀抖动以免重叠）；Control n=28，HighDose n=28，LowDose n=29。ANOVA，p < 0.0001，Holm 校正后 p = 0.0001，η² = 0.208。图中显著性括号来自 Holm 校正的成对 Welch t 检验（Control vs HighDose: p_holm = 0.0005983；HighDose vs LowDose: p_holm = 5.385e-05）。数据来源：measurements.csv。",
     "detail": "score by group",
     "meta": {
      "groups": {
@@ -840,7 +900,23 @@
       "LowDose"
      ],
      "outcome": "score",
-     "group": "group"
+     "group": "group",
+     "pairwise_shown": [
+      {
+       "left": "Control",
+       "right": "HighDose",
+       "p_holm": 0.0005983425716509531,
+       "p": 0.00029917128582547655,
+       "mark": "***"
+      },
+      {
+       "left": "HighDose",
+       "right": "LowDose",
+       "p_holm": 5.385129541668472e-05,
+       "p": 1.7950431805561575e-05,
+       "mark": "***"
+      }
+     ]
     }
    },
    {
@@ -898,7 +974,119 @@
       "LowDose"
      ],
      "outcome": "age",
-     "group": "group"
+     "group": "group",
+     "pairwise_shown": []
+    }
+   },
+   {
+    "figure": "fig3_panel_group",
+    "chart": "multi-panel box + strip",
+    "files": [
+     {
+      "format": "png",
+      "file": "fig3_panel_group.png",
+      "bytes": 89309,
+      "dpi": 300
+     },
+     {
+      "format": "pdf",
+      "file": "fig3_panel_group.pdf",
+      "bytes": 22742,
+      "dpi": null
+     },
+     {
+      "format": "svg",
+      "file": "fig3_panel_group.svg",
+      "bytes": 54679,
+      "dpi": null
+     }
+    ],
+    "caption": "**多面板图**：(A) score（mg/L），Control n=28，HighDose n=28，LowDose n=29，ANOVA，p < 0.0001；(B) age（years），Control n=30，HighDose n=30，LowDose n=30，ANOVA，p = 0.6468。每个面板的箱体为四分位距（Q1–Q3），须为 1.5×IQR，点为单个观测；面板字母位于每个面板左上角；数据来源：measurements.csv。",
+    "detail": "panels: score, age",
+    "meta": {
+     "panels": [
+      {
+       "letter": "A",
+       "outcome": "score",
+       "p": 6.954933424014197e-05,
+       "method": "ANOVA",
+       "n_per_group": {
+        "Control": 28,
+        "HighDose": 28,
+        "LowDose": 29
+       }
+      },
+      {
+       "letter": "B",
+       "outcome": "age",
+       "p": 0.646818140441372,
+       "method": "ANOVA",
+       "n_per_group": {
+        "Control": 30,
+        "HighDose": 30,
+        "LowDose": 30
+       }
+      }
+     ],
+     "group": "group",
+     "outcomes": [
+      "score",
+      "age"
+     ]
+    }
+   },
+   {
+    "figure": "fig4_bar_sex",
+    "chart": "grouped bar of counts",
+    "files": [
+     {
+      "format": "png",
+      "file": "fig4_bar_sex.png",
+      "bytes": 35519,
+      "dpi": 300
+     },
+     {
+      "format": "pdf",
+      "file": "fig4_bar_sex.pdf",
+      "bytes": 12379,
+      "dpi": null
+     },
+     {
+      "format": "svg",
+      "file": "fig4_bar_sex.svg",
+      "bytes": 12722,
+      "dpi": null
+     }
+    ],
+    "caption": "**按 group 分组的 sex 类别计数**。柱高为该组中各类别的观测数，柱顶数字为计数；Control n=30；HighDose n=30；LowDose n=30；共 90 行。chi-square，p = 1.0000，Cramér's V = 0.000。数据来源：measurements.csv。",
+    "detail": "sex by group",
+    "meta": {
+     "levels": [
+      "Control",
+      "HighDose",
+      "LowDose"
+     ],
+     "categories": [
+      "F",
+      "M"
+     ],
+     "counts": {
+      "Control": {
+       "F": 15,
+       "M": 15
+      },
+      "HighDose": {
+       "F": 15,
+       "M": 15
+      },
+      "LowDose": {
+       "F": 15,
+       "M": 15
+      }
+     },
+     "group": "group",
+     "column": "sex",
+     "n": 90
     }
    }
   ],
@@ -988,6 +1176,10 @@
     "ok": true
    },
    {
+    "check": "category_test:sex",
+    "ok": true
+   },
+   {
     "check": "tests_checked",
     "ok": true
    },
@@ -1022,9 +1214,17 @@
    {
     "check": "figure_values:age:LowDose",
     "ok": true
+   },
+   {
+    "check": "figure_files:fig3_panel_group",
+    "ok": true
+   },
+   {
+    "check": "figure_files:fig4_bar_sex",
+    "ok": true
    }
   ],
-  "n_checks": 11
+  "n_checks": 14
  },
  "environment": {
   "python": "3.14.7",
@@ -1167,23 +1367,23 @@
     {
      "format": "png",
      "file": "fig1_score.png",
-     "bytes": 57399,
+     "bytes": 55647,
      "dpi": 300
     },
     {
      "format": "pdf",
      "file": "fig1_score.pdf",
-     "bytes": 14929,
+     "bytes": 15118,
      "dpi": null
     },
     {
      "format": "svg",
      "file": "fig1_score.svg",
-     "bytes": 27902,
+     "bytes": 27634,
      "dpi": null
     }
    ],
-   "caption": "**按 group 分组的 score 分布**（单位 mg/L）。箱体为四分位距（Q1–Q3），中位线为中位数，须为 1.5×IQR，点表示每个观测（均匀抖动以免重叠）；Control n=28，HighDose n=28，LowDose n=29。ANOVA，p < 0.0001，Holm 校正后 p = 0.0001，η² = 0.208。数据来源：measurements.csv。",
+   "caption": "**按 group 分组的 score 分布**（单位 mg/L）。箱体为四分位距（Q1–Q3），中位线为中位数，须为 1.5×IQR，点表示每个观测（均匀抖动以免重叠）；Control n=28，HighDose n=28，LowDose n=29。ANOVA，p < 0.0001，Holm 校正后 p = 0.0001，η² = 0.208。图中显著性括号来自 Holm 校正的成对 Welch t 检验（Control vs HighDose: p_holm = 0.0005983；HighDose vs LowDose: p_holm = 5.385e-05）。数据来源：measurements.csv。",
    "detail": "score by group",
    "meta": {
     "groups": {
@@ -1215,7 +1415,23 @@
      "LowDose"
     ],
     "outcome": "score",
-    "group": "group"
+    "group": "group",
+    "pairwise_shown": [
+     {
+      "left": "Control",
+      "right": "HighDose",
+      "p_holm": 0.0005983425716509531,
+      "p": 0.00029917128582547655,
+      "mark": "***"
+     },
+     {
+      "left": "HighDose",
+      "right": "LowDose",
+      "p_holm": 5.385129541668472e-05,
+      "p": 1.7950431805561575e-05,
+      "mark": "***"
+     }
+    ]
    }
   },
   {
@@ -1273,7 +1489,119 @@
      "LowDose"
     ],
     "outcome": "age",
-    "group": "group"
+    "group": "group",
+    "pairwise_shown": []
+   }
+  },
+  {
+   "figure": "fig3_panel_group",
+   "chart": "multi-panel box + strip",
+   "files": [
+    {
+     "format": "png",
+     "file": "fig3_panel_group.png",
+     "bytes": 89309,
+     "dpi": 300
+    },
+    {
+     "format": "pdf",
+     "file": "fig3_panel_group.pdf",
+     "bytes": 22742,
+     "dpi": null
+    },
+    {
+     "format": "svg",
+     "file": "fig3_panel_group.svg",
+     "bytes": 54679,
+     "dpi": null
+    }
+   ],
+   "caption": "**多面板图**：(A) score（mg/L），Control n=28，HighDose n=28，LowDose n=29，ANOVA，p < 0.0001；(B) age（years），Control n=30，HighDose n=30，LowDose n=30，ANOVA，p = 0.6468。每个面板的箱体为四分位距（Q1–Q3），须为 1.5×IQR，点为单个观测；面板字母位于每个面板左上角；数据来源：measurements.csv。",
+   "detail": "panels: score, age",
+   "meta": {
+    "panels": [
+     {
+      "letter": "A",
+      "outcome": "score",
+      "p": 6.954933424014197e-05,
+      "method": "ANOVA",
+      "n_per_group": {
+       "Control": 28,
+       "HighDose": 28,
+       "LowDose": 29
+      }
+     },
+     {
+      "letter": "B",
+      "outcome": "age",
+      "p": 0.646818140441372,
+      "method": "ANOVA",
+      "n_per_group": {
+       "Control": 30,
+       "HighDose": 30,
+       "LowDose": 30
+      }
+     }
+    ],
+    "group": "group",
+    "outcomes": [
+     "score",
+     "age"
+    ]
+   }
+  },
+  {
+   "figure": "fig4_bar_sex",
+   "chart": "grouped bar of counts",
+   "files": [
+    {
+     "format": "png",
+     "file": "fig4_bar_sex.png",
+     "bytes": 35519,
+     "dpi": 300
+    },
+    {
+     "format": "pdf",
+     "file": "fig4_bar_sex.pdf",
+     "bytes": 12379,
+     "dpi": null
+    },
+    {
+     "format": "svg",
+     "file": "fig4_bar_sex.svg",
+     "bytes": 12722,
+     "dpi": null
+    }
+   ],
+   "caption": "**按 group 分组的 sex 类别计数**。柱高为该组中各类别的观测数，柱顶数字为计数；Control n=30；HighDose n=30；LowDose n=30；共 90 行。chi-square，p = 1.0000，Cramér's V = 0.000。数据来源：measurements.csv。",
+   "detail": "sex by group",
+   "meta": {
+    "levels": [
+     "Control",
+     "HighDose",
+     "LowDose"
+    ],
+    "categories": [
+     "F",
+     "M"
+    ],
+    "counts": {
+     "Control": {
+      "F": 15,
+      "M": 15
+     },
+     "HighDose": {
+      "F": 15,
+      "M": 15
+     },
+     "LowDose": {
+      "F": 15,
+      "M": 15
+     }
+    },
+    "group": "group",
+    "column": "sex",
+    "n": 90
    }
   }
  ],
@@ -1322,8 +1650,8 @@
   "dpi": 300
  },
  "run": {
-  "started": "2026-12-19T16:12:18.279589",
-  "wall_s": 1.92,
+  "started": "2026-12-24T00:06:04.568445",
+  "wall_s": 2.41,
   "tool": "stats-analysis-skill/1.1"
  },
  "descriptives": "descriptives.csv",
