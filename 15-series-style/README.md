@@ -49,6 +49,16 @@ kit 并注明 `source: default`；无 SVG 光栅化器（cairosvg/rsvg-convert/i
 SVG 并把 PNG 缺失写进 `limits`；`figure_spec.json` 缺节点/边 → 跳过并记录；未知颜色 →
 映射到最近调色板色并记录；没有图稿 → `failed` 并说明。
 
+## 好效果（本轮迭代）
+
+- **PNG 预览补全**：此前环境没有 cairosvg/rsvg/inkscape，重构出的 SVG 无 PNG 预览（交付缺项）；现在光栅化顺序加入 **PyMuPDF（pymupdf/fitz）**，演示两张统一 SVG 都产出 300 dpi PNG（`rasteriser: pymupdf`、`png_previews` 计数进 validation）；并新增 `figures/series_preview.png` 系列总览拼图。
+- **栅格图稿不再放弃**：输入为 PNG/JPEG 时，按样式工具包调色板做**无抖动颜色映射**（Pillow），输出统一 PNG 并用 SVG 包装（内嵌 data URI），与矢量图交付同一组文件；`check_raster_style` 校验调色板占比并在 limits 中如实说明文字/几何仍是栅格不可编辑。
+- **参考图样式推断**：当输入提供参考图（路径/文件名含 `reference`/`参考`，或 `case.json` 的 `reference*` 字段）且没有显式样式要求时，从参考图推断**调色板**（按频率取色，剔除白/黑与近灰）、**字体**、**字号**（排序映射到 small/tick/label/title）与**线宽**（min/中位/max）；显式要求优先；来源写入 `style.inferred` 与 `style.source`，参考图本身不参与重构、不进入输出。
+- **仅样式改动可证明**：新增**非样式属性结构哈希**（几何、id、`href` 等）比对（`preserved.structure_preserved`）与 `restyle_diff.json`（逐属性改动计数；`geometry_changed` 必须为 false），把“内容未动”从文字断言变成可核验记录。
+- **素材对应关系补全**：扫描重构后 SVG 的 `<image href>` 把引用的素材记入 `asset_map.used_in`；新建图的图像节点同样归并到素材映射（此前 only built 节点记录，重构图引用缺失）。
+- **参考/素材分类修正**：资产判定由“整条路径含 asset/素材”改为按目录段/文件名判定，避免 `fig_with_asset.svg` 这类图稿被误判为素材；`assets/` 目录、文件名以 asset 开头/含 素材、`.pdf` 仍归资产。
+- **回归**：demo `success`（2 张统一 SVG + 2 张 PNG + 系列总览，`validation.ok=true`，`structure_preserved=true`，`restyle_diff.geometry_changed=false`）；混合边界（PNG 图稿、引用素材的 SVG、图像节点新增图）`success`，raster 1 张、PNG 预览 4 张、素材 used_in 正确；参考图推断场景 `success`（调色板 `#012a4a/#2a6f97/#a9d6e5/#333333`、Times New Roman、18/13/10，参考图不出现在输出）。
+
 ## 好效果
 
 **实际做过的验证（合成样例，非正式测试结果）**：
