@@ -87,8 +87,12 @@ def check_preserved(source_text: str, output_text: str) -> dict:
         problems.append("embedded image count changed")
     if source.get("viewBox") != output.get("viewBox"):
         problems.append("viewBox changed")
+    if source.get("structure_sha256") != output.get("structure_sha256"):
+        problems.append("non-style attributes changed (geometry, ids or image references)")
     return {"ok": not problems, "problems": problems, "texts": len(output["texts"]),
-            "elements": sum(output["counts"].values())}
+            "elements": sum(output["counts"].values()),
+            "structure_preserved": source.get("structure_sha256") ==
+                                   output.get("structure_sha256")}
 
 
 def series_consistency(reports: list[dict], style: dict) -> dict:
@@ -117,3 +121,27 @@ def validate_pair(source_text: str, output_text: str, style: dict) -> dict:
     preserved = check_preserved(source_text, output_text)
     return {"style": style_check, "preserved": preserved,
             "ok": style_check["ok"] and preserved["ok"]}
+
+
+def check_raster_style(png_path, style: dict) -> dict:
+    """Palette check for a unified raster figure (colours after mapping to the kit palette)."""
+    try:
+        from PIL import Image  # type: ignore
+    except Exception:  # noqa: BLE001
+        return {"ok": None, "note": "Pillow not available"}
+    try:
+        image = Image.open(png_path).convert("RGB")
+        colours = image.getcolors(maxcolors=1 << 22) or []
+        hexes = sorted({"#%02x%02x%02x" % colour for _, colour in colours})
+        allowed = set(style.get("palette") or []) | {style.get("text_color"),
+                                                     style.get("background"),
+                                                     style.get("edge_color")}
+        allowed = {str(item).lower() for item in allowed if item}
+        in_palette = [colour for colour in hexes if colour.lower() in allowed]
+        share = round(len(in_palette) / max(1, len(hexes)), 3)
+        return {"ok": share >= 0.99, "palette_share": share, "colour_count": len(hexes),
+                "fonts": [], "sizes": [], "strokes": [],
+                "colours_used": hexes[:40], "problems": [] if share >= 0.99 else
+                [f"only {share:.0%} of the raster colours are in the kit palette"]}
+    except Exception as error:  # noqa: BLE001
+        return {"ok": False, "note": str(error)[:160], "problems": [str(error)[:160]]}
