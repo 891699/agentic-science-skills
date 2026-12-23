@@ -10,6 +10,8 @@ to the values in the style kit. Every rewrite is recorded, so a reviewer can see
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -18,6 +20,12 @@ import stylekit
 
 SVG_NS = "http://www.w3.org/2000/svg"
 XLINK_NS = "http://www.w3.org/1999/xlink"
+STYLE_ATTRIBUTES = {"fill", "stroke", "stroke-width", "font-size", "font-family",
+                    "font-weight", "font-style", "style", "class", "opacity",
+                    "fill-opacity", "stroke-opacity", "stroke-linecap",
+                    "stroke-linejoin", "stroke-dasharray", "shape-rendering",
+                    "color", "stop-color", "flood-color", "lighting-color",
+                    "text-decoration"}
 ET.register_namespace("", SVG_NS)
 ET.register_namespace("xlink", XLINK_NS)
 
@@ -146,9 +154,48 @@ def content_summary(svg_text: str) -> dict:
         counts[tag] = counts.get(tag, 0) + 1
         if tag == "image":
             images += 1
+    structure = []
+    for element in root.iter():
+        if not isinstance(element.tag, str):
+            continue
+        tag = element.tag.split("}")[-1]
+        attrs = {key.split("}")[-1]: value for key, value in element.attrib.items()
+                 if key.split("}")[-1] not in STYLE_ATTRIBUTES}
+        structure.append([tag, attrs])
+    digest = hashlib.sha256(json.dumps(structure, sort_keys=True,
+                                       ensure_ascii=False).encode("utf-8")).hexdigest()
     return {"texts": [text for text in texts if text], "counts": counts, "images": images,
             "viewBox": root.get("viewBox"), "width": root.get("width"),
-            "height": root.get("height")}
+            "height": root.get("height"), "structure_sha256": digest,
+            "structure_elements": len(structure)}
+
+
+def attribute_diff(source_text: str, output_text: str) -> dict:
+    """Which attributes actually changed from source to restyled SVG (style vs structure)."""
+    source_root = ET.fromstring(source_text)
+    output_root = ET.fromstring(output_text)
+    before = [element for element in source_root.iter() if isinstance(element.tag, str)]
+    after = [element for element in output_root.iter() if isinstance(element.tag, str)]
+    changed: dict[str, int] = {}
+    elements_changed = 0
+    for source_element, output_element in zip(before, after):
+        keys = set(source_element.attrib) | set(output_element.attrib)
+        touched = False
+        for key in keys:
+            if source_element.get(key) != output_element.get(key):
+                name = key.split("}")[-1]
+                changed[name] = changed.get(name, 0) + 1
+                touched = True
+        if (source_element.text or "") != (output_element.text or "") and \
+                source_element.tag.split("}")[-1] in ("style",):
+            changed["style#text"] = changed.get("style#text", 0) + 1
+            touched = True
+        if touched:
+            elements_changed += 1
+    return {"elements": len(before), "elements_changed": elements_changed,
+            "changed_attributes": dict(sorted(changed.items())),
+            "geometry_changed": any(name not in STYLE_ATTRIBUTES and name not in ("style#text",)
+                                    for name in changed)}
 
 
 def rasterise(svg_path: Path, png_path: Path, dpi: int = 300) -> dict:
@@ -157,6 +204,21 @@ def rasterise(svg_path: Path, png_path: Path, dpi: int = 300) -> dict:
         import cairosvg  # type: ignore
         cairosvg.svg2png(url=str(svg_path), write_to=str(png_path), output_width=2400)
         return {"tool": "cairosvg", "ok": True, "file": png_path.name}
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        try:
+            import pymupdf as fitz  # type: ignore
+        except Exception:  # noqa: BLE001
+            import fitz  # type: ignore
+        document = fitz.open(str(svg_path))
+        page = document[0]
+        pixmap = page.get_pixmap(dpi=int(dpi), alpha=False)
+        pixmap.save(str(png_path))
+        pixels = [int(pixmap.width), int(pixmap.height)]
+        document.close()
+        return {"tool": "pymupdf", "ok": True, "file": png_path.name, "dpi": int(dpi),
+                "pixels": pixels}
     except Exception:  # noqa: BLE001
         pass
     import shutil
@@ -178,5 +240,5 @@ def rasterise(svg_path: Path, png_path: Path, dpi: int = 300) -> dict:
             continue
     return {"tool": None, "ok": False,
             "file": None,
-            "reason": "no SVG rasteriser installed (cairosvg, rsvg-convert, inkscape); "
+            "reason": "no SVG rasteriser installed (cairosvg, pymupdf, rsvg-convert, inkscape); "
                       "the editable SVG is the deliverable, PNG preview not produced"}
