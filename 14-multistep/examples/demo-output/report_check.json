@@ -1,8 +1,8 @@
 {
  "status": "pass",
  "checked": {
-  "numbers_in_report": 55,
-  "ledger_entries": 55,
+  "numbers_in_report": 66,
+  "ledger_entries": 63,
   "unsourced": [],
   "unsourced_count": 0
  },
