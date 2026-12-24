@@ -47,6 +47,13 @@ traceback 摘录，`result.json.status` 降为 `partial`（import 失败则 `fai
 `mapping.csv`、`numbers_ledger.csv`、`report_check.json`、`steps.jsonl`、`checkpoints/`、
 `data_profile.json`、`raw/`、`run.log`。
 
+## 好效果（本轮迭代）
+
+- **分析步升级**（与统计/可视化技能同源模块）：回归新增 **诊断**（VIF、残差正态性、Breusch–Pagan、杠杆值、Cook 距离及告警），分组设计新增 **分类结局 χ²/Fisher**；写入 `tests.json`（`group_categorical`、`regression_diagnostics`）与 `tests.csv`。
+- **可视化步升级**：箱线图叠加 **Holm 成对比较括号**；2–4 个数值指标追加 **A–D 多面板图**；分类结局出 **分组计数柱状图**；均带图注与元素→字段映射行。
+- **报告与数字台账**：报告新增“摘要中的分类结局比较”“分类结局 × 分组”表与“回归诊断”段；新增数字全部按来源登记进台账（`group_categorical.<outcome>.p/statistic/cramers_v`、`regression.diagnostics.*`、告警句子用 `add_from_text` 登记），`report_check` 仍为 0 unsourced。
+- **验证**：demo `success`（5 步 ok，3 张图：2 箱线 + A/B 面板，63 条台账，0 unsourced）；分类结局边界（group+score+sex）`success`（箱线 + 计数柱状图，报告含分类结局表，0 unsourced）；UCI Concrete 回归 `success`（散点+系数图、回归诊断块：VIF 1.12–7.49、残差正态性 p=0.002986、BP p=9.205e-26、79 个观测超过 0.0039 阈值，149 条台账，0 unsourced）。
+
 ## 好效果
 
 **公开数据集实跑（开发期验证，非正式案例结果）**：
