@@ -279,8 +279,12 @@ def main(argv: list[str] | None = None) -> int:
         plan = result.get("plan") or plan
         (out_dir / "analysis_plan.json").write_text(json.dumps(jsonable(plan), ensure_ascii=False,
                                                               indent=1), encoding="utf-8")
+        tests_payload = dict(result.get("comparison") or {})
+        tests_payload["group_categorical"] = result.get("group_categorical") or []
+        tests_payload["regression_diagnostics"] = \
+            (result.get("regression") or {}).get("diagnostics") or {}
         (out_dir / "tests.json").write_text(
-            json.dumps(jsonable(result.get("comparison") or {}), ensure_ascii=False, indent=1),
+            json.dumps(jsonable(tests_payload), ensure_ascii=False, indent=1),
             encoding="utf-8")
         (out_dir / "assumptions.json").write_text(
             json.dumps(jsonable((result.get("comparison") or {}).get("assumptions") or {}),
@@ -311,6 +315,12 @@ def main(argv: list[str] | None = None) -> int:
                          "method": test.get("method"), "statistic": test.get("statistic"),
                          "p": test.get("p"), "p_holm": test.get("p_holm"),
                          "effect": (test.get("effect") or {}).get("d")})
+        for test in result.get("group_categorical") or []:
+            rows.append({"outcome": test.get("outcome"),
+                         "comparison": f"category distribution by {test.get('group')}",
+                         "method": test.get("method"), "statistic": test.get("statistic"),
+                         "p": test.get("p"), "p_holm": None,
+                         "effect": test.get("cramers_v")})
         if rows:
             with (out_dir / "tests.csv").open("w", encoding="utf-8", newline="") as handle:
                 writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
@@ -344,8 +354,13 @@ def main(argv: list[str] | None = None) -> int:
         if matplotlib_ok:
             figures_dir = out_dir / "figures"
             tests_by_outcome = {}
+            posthoc_pairs: dict[str, list] = {}
             for test in (analysis.get("comparison") or {}).get("tests") or []:
-                if test.get("family") != "posthoc" and test.get("outcome"):
+                if test.get("family") == "posthoc":
+                    if test.get("outcome"):
+                        posthoc_pairs.setdefault(test["outcome"], []).extend(
+                            test.get("pairs") or [])
+                elif test.get("outcome"):
                     tests_by_outcome[test["outcome"]] = test
             index = 0
             if plan.get("group") and plan.get("outcomes"):
@@ -353,7 +368,8 @@ def main(argv: list[str] | None = None) -> int:
                     index += 1
                     fig, meta = plotting.box_strip(table, types, plan["group"], outcome,
                                                    tests_by_outcome.get(outcome) or {},
-                                                   units, cjk_ok)
+                                                   units, cjk_ok,
+                                                   pairwise=posthoc_pairs.get(outcome))
                     stem = f"fig{index}_{outcome}"
                     files = style.save_figure(fig, figures_dir, stem)
                     import matplotlib.pyplot as plt  # type: ignore
@@ -371,6 +387,63 @@ def main(argv: list[str] | None = None) -> int:
                          "transform": f"unit={units.get(outcome) or 'n/a'}", "notes": ""},
                         {"figure": stem, "element": "box/points", "field": outcome,
                          "transform": "Q1/median/Q3/1.5×IQR; all points", "notes": ""}]
+                    if meta.get("pairwise_shown"):
+                        mapping_rows.append({
+                            "figure": stem, "element": "significance brackets",
+                            "field": "posthoc pairs",
+                            "transform": "Holm-adjusted pairwise Welch t",
+                            "notes": "; ".join(f"{item.get('left')} vs {item.get('right')}: "
+                                               f"p_holm={item.get('p_holm')}"
+                                               for item in meta["pairwise_shown"])})
+                panel_outcomes = [name for name in (plan.get("outcomes") or [])[:4]
+                                  if tests_by_outcome.get(name)]
+                if 2 <= len(panel_outcomes) <= 4:
+                    fig, meta = plotting.panel_box_strip(table, types, plan["group"],
+                                                         panel_outcomes, tests_by_outcome,
+                                                         units, cjk_ok)
+                    index += 1
+                    stem = f"fig{index}_panel_{plan['group']}"
+                    files = style.save_figure(fig, figures_dir, stem)
+                    import matplotlib.pyplot as plt  # type: ignore
+                    plt.close(fig)
+                    text = cap.panel_caption(meta, units, tests_by_outcome, ctx["main_file"],
+                                             cjk_ok)
+                    figures.append({"figure": stem, "chart": "panel_box_strip", "files": files,
+                                    "caption": text})
+                    captions.append(f"### 图 {index} — {stem}\n\n{text}")
+                    mapping_rows.append({
+                        "figure": stem, "element": "panel letter", "field": "outcomes",
+                        "transform": "A–" + chr(64 + len(panel_outcomes)),
+                        "notes": "; ".join(f"{item['letter']} = {item['outcome']}"
+                                           for item in meta["panels"])})
+                for test in analysis.get("group_categorical") or []:
+                    column = test.get("outcome")
+                    levels_lists = test.get("levels") or [[], []]
+                    category_levels = levels_lists[1] if len(levels_lists) > 1 else []
+                    if not column or column == plan.get("group") or \
+                            not (2 <= len(category_levels) <= 8):
+                        continue
+                    fig, meta = plotting.bar_counts(table, types, plan["group"], column, test,
+                                                    units, cjk_ok)
+                    index += 1
+                    stem = f"fig{index}_bar_{column}"
+                    files = style.save_figure(fig, figures_dir, stem)
+                    import matplotlib.pyplot as plt  # type: ignore
+                    plt.close(fig)
+                    text = cap.bar_caption(meta, plan["group"], column, test, ctx["main_file"],
+                                           cjk_ok)
+                    figures.append({"figure": stem, "chart": "bar_counts", "files": files,
+                                    "caption": text})
+                    captions.append(f"### 图 {index} — {stem}\n\n{text}")
+                    mapping_rows += [
+                        {"figure": stem, "element": "bar height", "field": column,
+                         "transform": "count per category per group",
+                         "notes": f"test = {test.get('method')}"},
+                        {"figure": stem, "element": "bar colour / legend", "field": column,
+                         "transform": "one colour per category (Okabe-Ito)", "notes": ""},
+                        {"figure": stem, "element": "title statistic", "field": "test",
+                         "transform": test.get("method") or "chi-square",
+                         "notes": f"p = {test.get('p')}"}]
             elif plan.get("design") == "regression" and (analysis.get("regression") or {}).get("fitted"):
                 regression = analysis["regression"]
                 regression["model"] = regression.get("model") or {}
@@ -513,6 +586,20 @@ def main(argv: list[str] | None = None) -> int:
             compare_sentences.append(part)
         if compare_sentences:
             lines.append("主要比较：" + "；".join(compare_sentences) + "。")
+        categorical_sentences = []
+        for test in analysis.get("group_categorical") or []:
+            if test.get("p") is None:
+                continue
+            outcome = test.get("outcome")
+            p_text = L.add(f"cat_p_summary:{outcome}", test.get("p"),
+                           f"group_categorical.{outcome}.p", fmt="{:.4g}", stage="analyze")
+            v_text = L.add(f"cat_v_summary:{outcome}", test.get("cramers_v"),
+                           f"group_categorical.{outcome}.cramers_v", fmt="{:.3f}",
+                           stage="analyze") if test.get("cramers_v") is not None else "n/a"
+            categorical_sentences.append(
+                f"**{outcome}**（{test.get('method')}，p = {p_text}，Cramér's V = {v_text}）")
+        if categorical_sentences:
+            lines.append("分类结局比较：" + "；".join(categorical_sentences) + "。")
         regression = analysis.get("regression") or {}
         if regression.get("fitted"):
             r2 = L.add("r2", regression["model"].get("r_squared"),
@@ -608,6 +695,26 @@ def main(argv: list[str] | None = None) -> int:
                              f"d = {effect_text} |")
         else:
             lines.append("无分组比较（相关/回归设计见下）。")
+        categorical_tests = analysis.get("group_categorical") or []
+        if categorical_tests:
+            lines.append("")
+            lines.append("### 分类结局 × 分组")
+            lines.append("")
+            lines.append("| 结局 | 分组 | 方法 | 统计量 | p | Cramér's V |")
+            lines.append("|---|---|---|---|---|---|")
+            for test in categorical_tests:
+                outcome = test.get("outcome")
+                stat_text = L.add(f"cat_stat:{outcome}", test.get("statistic"),
+                                  f"group_categorical.{outcome}.statistic", fmt="{:.4g}",
+                                  stage="analyze") if test.get("statistic") is not None else "n/a"
+                p_text = L.add(f"cat_p:{outcome}", test.get("p"),
+                               f"group_categorical.{outcome}.p", fmt="{:.4g}",
+                               stage="analyze") if test.get("p") is not None else "n/a"
+                v_text = L.add(f"cat_v:{outcome}", test.get("cramers_v"),
+                               f"group_categorical.{outcome}.cramers_v", fmt="{:.3f}",
+                               stage="analyze") if test.get("cramers_v") is not None else "n/a"
+                lines.append(f"| {outcome} | {test.get('group')} | {test.get('method')} | "
+                             f"{stat_text} | {p_text} | {v_text} |")
         if regression.get("fitted"):
             lines.append("")
             lines.append("### 回归系数（95% CI）")
@@ -629,6 +736,43 @@ def main(argv: list[str] | None = None) -> int:
                                f"regression.coefficients.{coef['term']}.p", fmt="{:.4g}",
                                stage="analyze") if coef.get("p") is not None else "n/a"
                 lines.append(f"| {coef['term']} | {est} | [{low}, {high}] | {p_text} |")
+        diagnostics = regression.get("diagnostics") or {}
+        if diagnostics:
+            lines.append("")
+            lines.append("### 回归诊断")
+            lines.append("")
+            for name, value in (diagnostics.get("vif") or {}).items():
+                if value is None:
+                    continue
+                vif_text = L.add(f"vif:{name}", value,
+                                 f"regression.diagnostics.vif.{name}", fmt="{:.3g}",
+                                 stage="analyze")
+                lines.append(f"- `{name}` 的 VIF = {vif_text}")
+            norm = diagnostics.get("residual_normality") or {}
+            if norm.get("p") is not None:
+                norm_text = L.add("diag_norm_p", norm.get("p"),
+                                  "regression.diagnostics.residual_normality.p",
+                                  fmt="{:.4g}", stage="analyze")
+                lines.append(f"- 残差正态性（{norm.get('test')}）p = {norm_text}")
+            bp = diagnostics.get("breusch_pagan") or {}
+            if bp.get("p") is not None:
+                bp_text = L.add("diag_bp_p", bp.get("p"),
+                                "regression.diagnostics.breusch_pagan.p", fmt="{:.4g}",
+                                stage="analyze")
+                lines.append(f"- Breusch-Pagan p = {bp_text}")
+            cooks = diagnostics.get("cooks_distance") or {}
+            if cooks:
+                count_text = L.add("diag_cooks_count", cooks.get("above_4_over_n"),
+                                   "regression.diagnostics.cooks_distance.above_4_over_n",
+                                   fmt="{:.0f}", stage="analyze")
+                threshold_text = L.add("diag_cooks_threshold", cooks.get("threshold"),
+                                       "regression.diagnostics.cooks_distance.threshold",
+                                       fmt="{:.4g}", stage="analyze")
+                lines.append(f"- Cook 距离超过阈值 {threshold_text} 的观测 {count_text} 个")
+            for warning in diagnostics.get("warnings") or []:
+                L.add_from_text(warning, "regression.diagnostics.warnings", stage="analyze",
+                                note="diagnostic warning as printed")
+                lines.append(f"- 诊断提示：{warning}")
         lines.append("")
         lines.append("## 6. 图")
         lines.append("")
