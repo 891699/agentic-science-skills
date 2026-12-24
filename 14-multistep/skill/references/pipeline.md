@@ -37,3 +37,18 @@ something failed later in the chain; `failed` when the import step could not rea
 2. `environment.json`, `analysis_plan.json`, `numbers_ledger.csv` and `raw/` (with sha256) are
    the evidence; `tests.json` holds every test parameter.
 3. Seeds: jitter and bootstrap use `20250101`.
+
+
+## Round 2: diagnostics, categorical outcomes and new figures
+
+- **analyze** also returns `group_categorical` (chi-square/Fisher of a categorical column
+  against the group) and `regression.diagnostics` (VIF, residual normality, Breusch-Pagan,
+  leverage, Cook's distance, warnings); both are written into `tests.json` and the
+  categorical rows into `tests.csv`.
+- **visualize** adds Holm-adjusted pairwise brackets to box panels, a multi-panel A–D
+  overview for 2–4 numeric outcomes, and grouped count bars for categorical outcomes; each
+  new figure gets a caption and mapping rows like the other figures.
+- **report** adds a “分类结局 × 分组” table and a “回归诊断” block; every number is added to the
+  ledger with its source path (`group_categorical.*`, `regression.diagnostics.*`), and the
+  warning sentences are registered with `add_from_text`, so `report_check` still reports 0
+  unsourced numbers.
