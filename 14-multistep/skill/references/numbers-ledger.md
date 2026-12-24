@@ -35,3 +35,15 @@ entries, unsourced 0; Concrete 133 entries, unsourced 0.
 Rerun the chain (`--resume` will skip steps whose inputs did not change). If a step's inputs
 changed, it recomputes and the ledger is rebuilt; a number that no longer has a source makes
 `report_check` fail instead of silently staying in the text.
+
+
+## Sources added in round 2
+
+| keys | source |
+|---|---|
+| `cat_p_summary:<outcome>`, `cat_stat:<outcome>`, `cat_v:<outcome>` | `group_categorical.<outcome>.p` / `.statistic` / `.cramers_v` |
+| `vif:<predictor>` | `regression.diagnostics.vif.<predictor>` |
+| `diag_norm_p` | `regression.diagnostics.residual_normality.p` |
+| `diag_bp_p` | `regression.diagnostics.breusch_pagan.p` |
+| `diag_cooks_count`, `diag_cooks_threshold` | `regression.diagnostics.cooks_distance.above_4_over_n` / `.threshold` |
+| diagnostics warning numbers | `regression.diagnostics.warnings` via `add_from_text` |
