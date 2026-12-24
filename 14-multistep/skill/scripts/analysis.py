@@ -308,8 +308,10 @@ def run_regression(table: dict, types: dict, plan: dict) -> dict:
         result_corr = sc.pearson(x_data[name], y)
         result_corr.update({"predictor": name})
         correlations.append(result_corr)
+    diagnostics = regression_diagnostics(x_data, y, result)
     return {"target": target, "predictors": predictors, "n": len(y), "fitted": True,
-            "model": result, "target_correlations": correlations}
+            "model": result, "target_correlations": correlations,
+            "diagnostics": diagnostics}
 
 
 def run_paired(table: dict, types: dict, plan: dict) -> dict:
@@ -377,6 +379,123 @@ def run_categorical(table: dict, types: dict, plan: dict) -> list[dict]:
     return out
 
 
+def run_group_categorical(table: dict, types: dict, plan: dict) -> list[dict]:
+    """Categorical outcome by the grouping column: chi-square (Fisher for a sparse 2x2)."""
+    group = plan.get("group")
+    if not group:
+        return []
+    out = []
+    for column in plan.get("categorical") or []:
+        if column == group:
+            continue
+        group_levels = levels(table, group)
+        column_levels = levels(table, column)
+        if len(group_levels) < 2 or not (2 <= len(column_levels) <= 12):
+            continue
+        gi = table["columns"].index(group)
+        ci = table["columns"].index(column)
+        counts = [[0 for _ in column_levels] for _ in group_levels]
+        for row in table["rows"]:
+            left = (row[gi] if gi < len(row) else "").strip()
+            right = (row[ci] if ci < len(row) else "").strip()
+            if dataio.is_missing(left) or dataio.is_missing(right):
+                continue
+            if left in group_levels and right in column_levels:
+                counts[group_levels.index(left)][column_levels.index(right)] += 1
+        total = sum(sum(row) for row in counts)
+        if total == 0:
+            continue
+        result = sc.chi2_contingency(counts)
+        result.update({"group": group, "outcome": column, "groups": group_levels,
+                       "levels": [group_levels, column_levels], "table": counts, "n": total,
+                       "method": "chi-square"})
+        if len(group_levels) == 2 and len(column_levels) == 2 and \
+                min(min(row) for row in counts) < 5:
+            fisher = sc.fisher_exact(counts)
+            result["fisher"] = fisher
+            result["method"] = "Fisher exact (2x2, cell < 5)"
+            if fisher.get("p") is not None:
+                result["p"] = fisher["p"]
+                result["statistic"] = fisher.get("odds_ratio")
+                result["df"] = None
+        result["why"] = (f"categorical outcome {column} by {group}: whether the category "
+                         f"distribution differs between groups")
+        out.append(result)
+    return out
+
+
+def regression_diagnostics(x_data: dict, y: list[float], model: dict) -> dict:
+    """VIF, residual normality, Breusch-Pagan, leverage and Cook's distance."""
+    try:
+        import numpy as np  # type: ignore
+    except Exception:  # noqa: BLE001
+        return {"error": "numpy unavailable"}
+    names = list(x_data)
+    n = len(y)
+    residuals = np.asarray(model.get("residuals") or [], dtype=float)
+    diagnostics: dict = {}
+    vif: dict = {}
+    for name in names:
+        others = {other: x_data[other] for other in names if other != name}
+        if not others:
+            vif[name] = 1.0
+            continue
+        fitted = sc.ols(others, x_data[name])
+        r2 = fitted.get("r_squared")
+        vif[name] = round(1.0 / max(1e-12, 1.0 - r2), 3) if isinstance(r2, (int, float)) else None
+    diagnostics["vif"] = vif
+    max_vif = max([value for value in vif.values() if isinstance(value, (int, float))] or [1.0])
+    diagnostics["multicollinearity"] = {"max_vif": round(float(max_vif), 3),
+                                        "flag": bool(max_vif > 5.0), "threshold": 5.0}
+    diagnostics["residual_normality"] = sc.normality_test([float(v) for v in residuals])
+    if residuals.size:
+        squared = [float(v) ** 2 for v in residuals]
+        bp_model = sc.ols(x_data, squared)
+        r2 = bp_model.get("r_squared")
+        lm = float(n * r2) if isinstance(r2, (int, float)) else None
+        diagnostics["breusch_pagan"] = {
+            "test": "Breusch-Pagan", "lm": round(lm, 4) if lm is not None else None,
+            "df": len(names),
+            "p": sc.chi2_sf(lm, len(names)) if lm is not None and names else None}
+        try:
+            design = np.column_stack([np.ones(n)] +
+                                     [np.asarray(x_data[name], dtype=float) for name in names])
+            inverse = np.linalg.inv(design.T @ design)
+            leverage = np.einsum("ij,jk,ik->i", design, inverse, design)
+            k = design.shape[1]
+            sse = float(np.sum(residuals ** 2))
+            sigma2 = sse / max(1, n - k)
+            if sigma2 > 0:
+                cook = (residuals ** 2 / (k * sigma2)) * \
+                    (leverage / np.maximum(1e-12, (1.0 - leverage) ** 2))
+            else:
+                cook = np.zeros(n)
+            threshold = 4.0 / n
+            diagnostics["leverage"] = {"max": round(float(np.max(leverage)), 4),
+                                       "mean": round(float(np.mean(leverage)), 4),
+                                       "high_count": int(np.sum(leverage > 2.0 * k / n))}
+            diagnostics["cooks_distance"] = {"max": round(float(np.max(cook)), 4),
+                                             "above_4_over_n": int(np.sum(cook > threshold)),
+                                             "threshold": round(threshold, 4)}
+        except Exception as error:  # noqa: BLE001
+            diagnostics["leverage"] = {"error": str(error)[:120]}
+    warnings = []
+    if diagnostics["multicollinearity"]["flag"]:
+        warnings.append("VIF>5: predictors are correlated; coefficients may be unstable")
+    norm = diagnostics.get("residual_normality") or {}
+    if norm.get("p") is not None and norm["p"] < 0.05:
+        warnings.append("residual normality rejected (p<0.05): t/F p-values are approximate")
+    bp = diagnostics.get("breusch_pagan") or {}
+    if bp.get("p") is not None and bp["p"] < 0.05:
+        warnings.append("Breusch-Pagan rejects equal variance: consider robust SE or a "
+                        "transformation")
+    cooks = diagnostics.get("cooks_distance") or {}
+    if cooks.get("above_4_over_n"):
+        warnings.append(f"{cooks['above_4_over_n']} observation(s) exceed Cook's distance 4/n")
+    diagnostics["warnings"] = warnings
+    return diagnostics
+
+
 def analyse(table: dict, types: dict, profile_info: dict, dictionary: dict, rules: dict,
             task_text: str) -> dict:
     plan = build_plan(table, types, dictionary, rules, task_text)
@@ -391,6 +510,7 @@ def analyse(table: dict, types: dict, profile_info: dict, dictionary: dict, rule
         result["paired"] = run_paired(table, types, plan)
     if plan["design"] in ("two-group", "multi-group"):
         result["comparison"] = run_comparison(table, types, plan)
+        result["group_categorical"] = run_group_categorical(table, types, plan)
     if plan["design"] == "regression" and plan["target"]:
         result["regression"] = run_regression(table, types, plan)
         result["correlation"] = run_correlation(table, types, plan)
