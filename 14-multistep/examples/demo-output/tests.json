@@ -338,5 +338,7 @@
     "LowDose": 0.08803397317746092
    }
   }
- }
+ },
+ "group_categorical": [],
+ "regression_diagnostics": {}
 }
