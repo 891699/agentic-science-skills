@@ -37,6 +37,12 @@ def group_caption(meta: dict, outcome: str, group: str, stats: dict, units: dict
             p_text += f"，Cohen's d = {effect['d']:.2f}"
             if effect.get("ci"):
                 p_text += f"（95% CI {effect['ci'].get('low'):.2f}–{effect['ci'].get('high'):.2f}）"
+    if meta.get("pairwise_shown"):
+        pairs_text = "；".join(
+            f"{item.get('left')} vs {item.get('right')}: "
+            f"p_holm = {(item.get('p_holm') if item.get('p_holm') is not None else item.get('p')):.4g}"
+            for item in meta["pairwise_shown"])
+        p_text += f"。图中显著性括号来自 Holm 校正的成对 Welch t 检验（{pairs_text}）"
     return (f"**按 {group} 分组的 {outcome} 分布**{unit_text}。箱体为四分位距（Q1–Q3），"
             f"中位线为中位数，须为 1.5×IQR，点表示每个观测（均匀抖动以免重叠）；"
             f"{n_text}。{p_text}。数据来源：{source}。")
@@ -83,3 +89,37 @@ def time_caption(meta: dict, units: dict, source: str) -> str:
     return (f"**{meta.get('value')} 的时间序列**（单位：{(units or {}).get(meta.get('value'), '未给出')}）。"
             f"横轴为 {meta.get('date')}，n = {meta.get('n')}；折线连接按时间排序的观测。"
             f"数据来源：{source}。")
+
+
+def bar_caption(meta: dict, group: str, column: str, stats: dict | None, source: str,
+                cjk_ok: bool) -> str:
+    counts = meta.get("counts") or {}
+    levels = meta.get("levels") or []
+    n_text = "；".join(f"{level} n={sum((counts.get(level) or {}).values())}" for level in levels)
+    p_text = ""
+    if stats and stats.get("p") is not None:
+        p_text = f"{stats.get('method') or stats.get('test') or 'chi-square'}，{fmt_p(stats.get('p'))}"
+        if stats.get("cramers_v") is not None:
+            p_text += f"，Cramér's V = {stats['cramers_v']:.3f}"
+    return (f"**按 {group} 分组的 {column} 类别计数**。柱高为该组中各类别的观测数，"
+            f"柱顶数字为计数；{n_text}；共 {meta.get('n')} 行。{p_text}。"
+            f"数据来源：{source}。")
+
+
+def panel_caption(meta: dict, units: dict, stats_by_outcome: dict, source: str,
+                  cjk_ok: bool) -> str:
+    parts = []
+    for item in meta.get("panels") or []:
+        outcome = item.get("outcome")
+        unit = (units or {}).get(outcome)
+        stats = stats_by_outcome.get(outcome) or {}
+        text = f"({item.get('letter')}) {outcome}" + (f"（{unit}）" if unit else "")
+        n_per = item.get("n_per_group") or {}
+        if n_per:
+            text += "，" + "，".join(f"{level} n={count}" for level, count in n_per.items())
+        if stats.get("p") is not None:
+            text += f"，{stats.get('method')}，{fmt_p(stats.get('p'))}"
+        parts.append(text)
+    return ("**多面板图**：" + "；".join(parts) +
+            "。每个面板的箱体为四分位距（Q1–Q3），须为 1.5×IQR，点为单个观测；"
+            "面板字母位于每个面板左上角；数据来源：" + source + "。")
