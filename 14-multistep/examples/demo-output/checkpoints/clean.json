@@ -1,0 +1,186 @@
+{
+ "signature": "45aac61ad46aef13",
+ "context": {
+  "case_id": "demo-chain-001",
+  "input_dir": "examples\\demo-input",
+  "out_dir": "examples\\demo-output",
+  "case": {
+   "case_id": "demo-chain-001",
+   "output_contract": {
+    "report": "report",
+    "cleaned": "cleaned table",
+    "figure": "figures",
+    "numbers": "number ledger"
+   },
+   "note": "EXAMPLE ONLY synthetic demo, not an official case"
+  },
+  "signature": "45aac61ad46aef13",
+  "ledger": "<ledger.Ledger object at 0x000002630D8AB0E0>",
+  "table_path": "examples\\demo-input\\measurements.csv",
+  "dictionary": {
+   "sample_id": {
+    "field": "sample_id",
+    "unit": "",
+    "type": "text",
+    "description": "样品编号"
+   },
+   "group": {
+    "field": "group",
+    "unit": "",
+    "type": "categorical",
+    "description": "分组（Control/LowDose/HighDose）"
+   },
+   "activity": {
+    "field": "activity",
+    "unit": "nmol/min",
+    "type": "numeric",
+    "description": "酶活性"
+   },
+   "weight": {
+    "field": "weight",
+    "unit": "mg",
+    "type": "numeric",
+    "description": "样品重量"
+   }
+  },
+  "rules": {
+   "group": "group",
+   "outcomes": [
+    "activity",
+    "weight"
+   ],
+   "alpha": 0.05,
+   "_note": "EXAMPLE ONLY synthetic rules"
+  },
+  "task_text": "",
+  "types": {
+   "sample_id": {
+    "kind": "categorical",
+    "non_missing": 76,
+    "n": 76
+   },
+   "group": {
+    "kind": "categorical",
+    "non_missing": 76,
+    "n": 76
+   },
+   "activity": {
+    "kind": "numeric",
+    "non_missing": 75,
+    "n": 76
+   },
+   "weight": {
+    "kind": "numeric",
+    "non_missing": 75,
+    "n": 76
+   }
+  },
+  "profile": {
+   "missing": {
+    "sample_id": 0,
+    "group": 0,
+    "activity": 1,
+    "weight": 1
+   },
+   "sentinel_cells": 0,
+   "duplicate_rows": 1,
+   "outlier_iqr": {
+    "activity": [
+     19,
+     21
+    ],
+    "weight": [
+     57
+    ]
+   },
+   "outlier_z3": {
+    "activity": [
+     21
+    ],
+    "weight": []
+   },
+   "n_rows": 76,
+   "n_columns": 4
+  },
+  "sources": [
+   {
+    "name": "measurements.csv",
+    "bytes": 1991,
+    "sha256": "2b59f4c409dcdeed8d21b8191299134b6ae8fd5454b0628f72aae7adfcf86861"
+   },
+   {
+    "name": "dictionary.csv",
+    "bytes": 185,
+    "sha256": "3f5423bbab3a7cbc1e711fc94dc9b22d3963ea40397e75b1c9cc65502a56719a"
+   },
+   {
+    "name": "rules.json",
+    "bytes": 131,
+    "sha256": "aac5a0a050db5f712dae6cd7252b3778479663c921caa294fbc921d18a22b2d4"
+   }
+  ],
+  "main_file": "measurements.csv",
+  "mapping_rows": [
+   {
+    "raw_name": "sample_id",
+    "standard_name": "sample_id",
+    "type": "categorical",
+    "unit": "",
+    "in_dictionary": "yes",
+    "description": "样品编号",
+    "non_missing": 76
+   },
+   {
+    "raw_name": "group",
+    "standard_name": "group",
+    "type": "categorical",
+    "unit": "",
+    "in_dictionary": "yes",
+    "description": "分组（Control/LowDose/HighDose）",
+    "non_missing": 76
+   },
+   {
+    "raw_name": "activity",
+    "standard_name": "activity",
+    "type": "numeric",
+    "unit": "nmol/min",
+    "in_dictionary": "yes",
+    "description": "酶活性",
+    "non_missing": 75
+   },
+   {
+    "raw_name": "weight",
+    "standard_name": "weight",
+    "type": "numeric",
+    "unit": "mg",
+    "in_dictionary": "yes",
+    "description": "样品重量",
+    "non_missing": 75
+   }
+  ],
+  "cleaning": {
+   "rows_before": 76,
+   "rows_after": 75,
+   "duplicates_removed": 1,
+   "id_columns": [
+    "sample_id"
+   ],
+   "missing_cells": 2,
+   "sentinel_cells": 0,
+   "outlier_counts_iqr": {
+    "activity": 2,
+    "weight": 1
+   },
+   "policy": {
+    "impute": false,
+    "duplicates": "removed only when an id column exists",
+    "outliers": "flagged, kept"
+   }
+  }
+ },
+ "outputs": [
+  "examples\\demo-output\\cleaned.csv",
+  "examples\\demo-output\\cleaning_report.json"
+ ],
+ "outputs_ok": true
+}
