@@ -1,11 +1,11 @@
-14:48:10 case_id=demo-chain-001 input=examples\demo-input resume=False
-14:48:10 imported measurements.csv: 76 rows x 4 cols
-14:48:10 step import: ok (0.01s)
-14:48:10 cleaned: 76 -> 75 rows, 1 duplicates removed, 2 missing cells
-14:48:10 step clean: ok (0.0s)
-14:48:10 analysed: design=multi-group tests=5
-14:48:10 step analyze: ok (0.42s)
-14:48:12 visualised: 2 figures
-14:48:12 step visualize: ok (1.43s)
-14:48:12 report: 55 ledger entries, unsourced numbers=0
-14:48:12 step report: ok (0.11s)
+23:27:47 case_id=demo-chain-001 input=examples\demo-input resume=False
+23:27:47 imported measurements.csv: 76 rows x 4 cols
+23:27:47 step import: ok (0.01s)
+23:27:47 cleaned: 76 -> 75 rows, 1 duplicates removed, 2 missing cells
+23:27:47 step clean: ok (0.0s)
+23:27:47 analysed: design=multi-group tests=5
+23:27:47 step analyze: ok (0.17s)
+23:27:48 visualised: 3 figures
+23:27:48 step visualize: ok (1.31s)
+23:27:48 report: 63 ledger entries, unsourced numbers=0
+23:27:48 step report: ok (0.08s)
