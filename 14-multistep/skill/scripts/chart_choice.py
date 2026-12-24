@@ -53,6 +53,20 @@ def choose(plan: dict, types: dict, table: dict) -> dict:
             rejected.append({"chart": "one combined panel per outcome",
                              "why": "more than 4 outcomes do not fit readably; one figure per "
                                     "outcome is used instead"})
+        categorical_extra = [c for c in categorical if c != plan.get("group")]
+        if outcome_count == 0 and categorical_extra:
+            return {"chart": "grouped bar of category counts",
+                    "reason": "the grouping column has a categorical outcome and no numeric "
+                              "outcome: bar heights show how many observations fall in each "
+                              "category per group",
+                    "rejected": [
+                        {"chart": "pie chart", "why": "groups with different n do not form one "
+                                                      "whole"},
+                        {"chart": "box plot", "why": "a box plot needs a numeric outcome"},
+                    ],
+                    "x": plan.get("group"), "y": categorical_extra[:1], "error_bars": None,
+                    "annotate": "counts on the bars, n per group, chi-square/Fisher p in the "
+                                "title and caption"}
         return {"chart": "box_strip", "reason": reason, "rejected": rejected,
                 "x": plan.get("group"), "y": plan.get("outcomes") or numeric,
                 "error_bars": None,
@@ -116,6 +130,14 @@ def choose(plan: dict, types: dict, table: dict) -> dict:
                     "rejected": [{"chart": "histogram", "why": "it discards the time order"}],
                     "x": date_column, "y": numeric[:1], "error_bars": None,
                     "annotate": "time axis formatted, n in caption"}
+        if not numeric and categorical:
+            return {"chart": "bar of category counts",
+                    "reason": "categorical columns only: a count bar per category shows the "
+                              "distribution",
+                    "rejected": [{"chart": "pie chart", "why": "counts with different totals "
+                                                                 "are hard to compare"}],
+                    "x": categorical[0], "y": categorical[:1], "error_bars": None,
+                    "annotate": "n and counts in the caption"}
         return {"chart": "histogram with density line",
                 "reason": "one numeric column with no group: show the shape of the distribution",
                 "rejected": [{"chart": "box plot only", "why": "a box plot of a single group "
