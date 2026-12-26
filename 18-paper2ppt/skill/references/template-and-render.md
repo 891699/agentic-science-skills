@@ -36,3 +36,17 @@ report never claims a render it did not make.
 - text runs inherit the template theme (no explicit font names set);
 - pictures are embedded as pictures (one per figure), not as slide backgrounds;
 - speaker notes are stored on the notes page.
+
+
+## Round 2: shared template adapter
+
+- with a template the pipeline now runs `template_profile.py` → `build_deck_adapted.py`
+  (which calls `adapt_template.build` and writes `build_report.json` / `speaker_notes.md`) →
+  `verify_deck.py --template` (on the effective plan) → `audit_layout.py`.
+- behaviour added by the adapter: placeholder fallbacks, theme font pairing with explicit
+  fallback faces and CJK `a:ea`, measured size ladder, continuation-slide splitting instead of
+  shrinking below the floor, figure captions and `fit: cover`, native tables and charts,
+  two-column bullets, decoration-aware safe areas, slide-number renumbering.
+- the no-template path still uses `build_deck.py`; the template path is recorded by
+  `template_profile.json` + `layout_report.json` and its template-fidelity proof by
+  `validation.json.template` (masters/layouts/theme byte-identical).
