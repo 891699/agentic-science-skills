@@ -4,12 +4,33 @@ Deck: deck.pptx
 Slides: 4 / 10
 Overall: OK
 
-| # | title | evidence | notes | numbers |
-|---|---|---|---|---|
-| 1 | Porous Carbon Electrodes for High-Rate Sodium Stor | ok | ok | ok |
-| 2 | Gap: pore size and rate capability are not linked  | ok | ok | ok |
-| 3 | Result: 312 mAh g-1 at 2 C, 91% after 500 cycles | ok | ok | ok |
-| 4 | Mechanism and limitations | ok | ok | ok |
+| # | title | evidence | notes | numbers | overflow |
+|---|---|---|---|---|---|
+| 1 | Porous Carbon Electrodes for High-Rate Sodium Stor | ok | ok | ok | ok |
+| 2 | Gap: pore size and rate capability are not linked  | ok | ok | ok | ok |
+| 3 | Result: 312 mAh g-1 at 2 C, 91% after 500 cycles | ok | ok | ok | ok |
+| 4 | Mechanism and limitations | ok | ok | ok | ok |
+
+## Template audit
+
+{
+ "template": "template.pptx",
+ "masters_unchanged": true,
+ "layouts_unchanged": true,
+ "theme_unchanged": true,
+ "layout_count_template": 22,
+ "slide_size_matches": true,
+ "slide_size_in": [
+  10.0,
+  7.5
+ ],
+ "layouts_used_exist_in_template": true,
+ "theme_fonts": [
+  "Calibri"
+ ],
+ "theme_fonts_missing": [],
+ "explicit_run_fonts": []
+}
 
 ## Render
 
