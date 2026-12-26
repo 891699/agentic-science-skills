@@ -156,21 +156,30 @@ def main(argv: list[str] | None = None) -> int:
 
     deck_name = None
     validation = None
+    layout_audit = None
     evidence_map = None
     rendered = None
     if plan_path and paper_json.exists():
-        code = run_script("build_deck.py", [str(plan_path), str(paper_json),
-                                            str(template_path) if template_path else "none",
-                                            str(out_dir)], log)
+        if template_path and template_path.exists():
+            run_script("template_profile.py", [str(template_path), str(out_dir)], log)
+            code = run_script("build_deck_adapted.py", [str(plan_path), str(paper_json),
+                                                        str(template_path), str(out_dir)], log)
+        else:
+            code = run_script("build_deck.py", [str(plan_path), str(paper_json), "none",
+                                                str(out_dir)], log)
         if code != 0:
-            limits.append("build_deck.py failed; deck not produced")
+            limits.append("build step failed; deck not produced")
         else:
             plan = json.loads(plan_path.read_text(encoding="utf-8"))
             deck_name = (plan.get("deck") or {}).get("file_name") or "deck.pptx"
             deck_path = out_dir / deck_name
             if deck_path.exists():
-                run_script("verify_deck.py", [str(deck_path), str(paper_json), str(plan_path),
-                                              str(out_dir)], log)
+                effective_plan = out_dir / "slide_plan.effective.json"
+                verify_plan = effective_plan if effective_plan.exists() else plan_path
+                run_script("verify_deck.py", [str(deck_path), str(paper_json),
+                                              str(verify_plan), str(out_dir)] +
+                           (["--template", str(template_path)]
+                            if template_path and template_path.exists() else []), log)
                 if (out_dir / "validation.json").exists():
                     validation = json.loads((out_dir / "validation.json").read_text(encoding="utf-8"))
                     rendered = validation.get("render")
@@ -180,6 +189,18 @@ def main(argv: list[str] | None = None) -> int:
                         limits.append("validation: " + failure)
                 if (out_dir / "evidence_map.json").exists():
                     evidence_map = "evidence_map.json"
+                if template_path and template_path.exists():
+                    profile_path = out_dir / "template_profile.json"
+                    if not profile_path.exists():
+                        run_script("template_profile.py", [str(template_path), str(out_dir)], log)
+                    run_script("audit_layout.py", [str(deck_path), str(template_path),
+                                                   str(out_dir), "--profile",
+                                                   str(profile_path)], log)
+                    if (out_dir / "layout_audit.json").exists():
+                        layout_audit = json.loads((out_dir / "layout_audit.json").read_text(
+                            encoding="utf-8"))
+                        for problem in layout_audit.get("problems") or []:
+                            limits.append("layout: " + problem)
             else:
                 limits.append("deck file not found after build")
     else:
@@ -220,8 +241,13 @@ def main(argv: list[str] | None = None) -> int:
                    "plan": Path(plan_path).name if plan_path else None,
                    "deck": deck_name or "slide_plan.template.json",
                    "evidence_map": evidence_map or None, "validation": "validation.json",
+                   "layout_audit": "layout_audit.json" if (out_dir / "layout_audit.json").exists()
+                   else None,
+                   "template_profile": "template_profile.json"
+                   if (out_dir / "template_profile.json").exists() else None,
                    "notes": "speaker_notes.md", "render": "render/", "log": "run.log"})
-    ok = bool(deck_name and validation and validation.get("ok"))
+    ok = bool(deck_name and validation and validation.get("ok") and
+              (layout_audit is None or layout_audit.get("ok")))
     status = "success" if ok else ("partial" if paper_json.exists() else "failed")
     result = {"schema": "paper2ppt/result/1.0", "case_id": case_id, "status": status,
               "output_contract": case.get("output_contract"), "results": mapped,
@@ -233,10 +259,11 @@ def main(argv: list[str] | None = None) -> int:
                        "auto": auto_plan},
               "deck": {"file": deck_name, "slides_built": rendered and validation.get("n_slides")
                        if validation else None},
-              "validation": validation, "limits": limits, "sources": sources,
+              "validation": validation, "layout_audit": layout_audit,
+              "limits": limits, "sources": sources,
               "run": {"started": started.isoformat(),
                       "seconds": round((dt.datetime.now() - started).total_seconds(), 2),
-                      "tool": "paper2ppt/1.0"}}
+                      "tool": "paper2ppt/1.1"}}
     (out_dir / "result.json").write_text(json.dumps(jsonable(result), ensure_ascii=False, indent=1),
                                          encoding="utf-8")
     print(json.dumps({"status": status, "deck": deck_name,
