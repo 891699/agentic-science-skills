@@ -2,13 +2,32 @@
  "deck": "deck.pptx",
  "n_slides": 4,
  "max_slides": 10,
- "template_layouts_used": [
+ "layouts_used": [
   "Title Slide",
   "Title and Content"
  ],
+ "template_audit": {
+  "template": "template.pptx",
+  "masters_unchanged": true,
+  "layouts_unchanged": true,
+  "theme_unchanged": true,
+  "layout_count_template": 22,
+  "slide_size_matches": true,
+  "slide_size_in": [
+   10.0,
+   7.5
+  ],
+  "layouts_used_exist_in_template": true,
+  "theme_fonts": [
+   "Calibri"
+  ],
+  "theme_fonts_missing": [],
+  "explicit_run_fonts": []
+ },
  "all_evidence_resolved": true,
  "all_numbers_in_paper": true,
  "all_notes_present": true,
+ "overflow_slides": [],
  "render": {
   "ok": false,
   "renderer": null,
