@@ -94,13 +94,31 @@ Rules for writing the plan:
 
 ## Template behaviour
 
-`build_deck.py` opens the template PPTX and adds slides with its layouts, so theme fonts,
-colours, footers and placeholders stay the template's. Text is written into the title and
-content placeholders (auto-fit enabled for long titles/bullets); a picture is placed into a
-second content placeholder when the layout has one, otherwise the content placeholder is
-narrowed and the picture put beside it (or below the title when there is no content
-placeholder). Pictures keep their aspect ratio, honour `crop` (fractions), and the deck's
-slide size is never changed. No font name or colour is set by the script.
+With a template PPTX the deck is built by the shared **template adapter**
+(`template_profile.py` + `adapt_template.py`, the same engine as the template-adapt skill);
+without a template the legacy `build_deck.py` is used. The adapter opens the template and
+adds slides with its layouts, so theme fonts, colours, footers and placeholders stay the
+template's, and:
+
+- fills the title/subtitle/body placeholders; when a layout lacks one, the text goes into a
+  text box inside a safe area (recorded under `fallbacks`);
+- uses the theme's Latin/East-Asian fonts, replaces a missing face with an installed fallback
+  and sets it explicitly on the runs (CJK runs get an `a:ea` face), and records the resolution
+  in `font_resolution`;
+- fits titles (40→20 pt) and bodies (28→16 pt) with a font-metric ladder over mixed CJK/Latin
+  text; when the bullets still do not fit at the floor they are **split onto a continuation
+  slide** (`… (cont.)`, same layout/notes/evidence); `slide_plan.effective.json` is the
+  final slide sequence;
+- places figures keeping their aspect ratio (optional `fit: "cover"` centre-crops), with an
+  optional caption box (`label`/`caption`, `figure_numbers`); rejects unsafe paths per figure;
+- optional native table (`table`), native chart (`chart`: bar/column/line/pie/doughnut/scatter
+  with theme accent colours, axis titles, data labels, caption, `chart_numbers`) and
+  two-column bullets (`columns` → two-content layout);
+- detects layout/master decorations and keeps fallback boxes clear of full-width bands and
+  side strips; footer / slide-number placeholders are cloned and the slide number follows the
+  final index;
+- never changes the slide size; the template's masters/layouts/theme parts are left
+  byte-identical (checked by the template audit).
 
 ## Verification (`verify_deck.py`)
 
@@ -108,9 +126,14 @@ For each slide, `evidence_map.json` records the deck title, notes length, pictur
 resolved evidence; `validation.json` reports: slide count ≤ max_slides, every title present,
 every evidence resolved (page quote found in the page text; figure/table label found in the
 extraction), every slide number found in the paper text, notes present and different from
-slide text, plus the renderer result. If LibreOffice is installed (`soffice`), the deck is
-exported to `render/deck.pdf` and per-slide PNGs; if not, that is recorded in `limits` — no
-preview is claimed without it.
+slide text, plus the overflow estimate (measured with the deck theme font), the template
+audit (masters/layouts/theme parts byte-identical to the template, slide size, layouts used
+exist, theme fonts present) and the renderer result. `layout_audit.py` adds batch-consistency
+checks (title placeholder geometry per layout, title/body size ladders, footer/slide-number
+presence and number text, caption/table/chart counts, decoration overlaps, theme contrast,
+render/PDF agreement) — the verdict is in `result.json.layout_audit` and `ok` requires it.
+If LibreOffice is installed (`soffice`), the deck is exported to `render/deck.pdf` and
+per-slide PNGs; if not, that is recorded in `limits` — no preview is claimed without it.
 
 ## Outputs
 
@@ -125,13 +148,21 @@ preview is claimed without it.
 | `validation.json` | slide count, evidence, numbers, notes, renderer, failures, `ok` |
 | `speaker_notes.md` | all notes per slide (for rehearsal) |
 | `report.md`, `run.log`, `render/` | human report, step log, PDF/PNG previews when rendered |
-| `result.json` | `case_id`, status, `output_contract` mapping, plan, artifacts, limits |
+| `template_profile.json` | layouts, placeholders, theme fonts/colours, role mapping (when a template is given) |
+| `layout_report.json` | per-slide layout/font/ladder/fallback/figure/table/chart decisions |
+| `slide_plan.effective.json` | final slide sequence after continuation splits |
+| `layout_audit.json` | batch consistency: title geometry/sizes, footer & number, captions/tables/charts, decoration overlaps, contrast |
+| `result.json` | `case_id`, status, `output_contract` mapping, plan, artifacts, `layout_audit`, limits |
 
 ## Failure handling
 
 | situation | behaviour |
 |---|---|
 | no paper found | `status: failed`, limit says so |
+| template has no title/body placeholder | text goes to a fallback text box in the safe area (recorded in `layout_report.fallbacks`) |
+| bullet text does not fit at the floor | bullets split onto a continuation slide; a single non-fitting bullet is flagged `overflow` |
+| template layout has a decoration band | the safe area is shrunk away from it; the audit reports any remaining overlap |
+| layout audit finds a problem (e.g. slide-number text ≠ index) | `layout: …` limits and `result.json.layout_audit`; result becomes `partial` |
 | no slide_plan.json | an auto-drafted plan (`slide_plan.auto.json`) is built from the paper's own sentences and flagged in `limits`; if even that cannot be drafted, `slide_plan.template.json` is written and build/verify are skipped (partial) |
 | non-PDF paper (md/txt) | figure extraction records `no PDF available` and returns no crops (fake text pages are not used) |
 | caption at page top / no region above it | that figure is recorded with `path: null` and a note |
@@ -159,7 +190,12 @@ preview is claimed without it.
   translation table);
 - the verifier checks existence of quotes and numbers, not whether the claim is a good
   scientific summary — that remains the author's responsibility;
-- equation/figure numbering in exotic papers may not be captured by the caption regex.
+- equation/figure numbering in exotic papers may not be captured by the caption regex;
+- the template adapter's fitting/automation is the same as the template-adapt skill: a
+  font-metric estimate, automatic split adds slides (counted against `max_slides`), captions
+  only when the plan gives `label`/`caption`, chart data is taken from the plan as given,
+  `fit: "cover"` crops, and decoration avoidance covers wide bands/strips (other floating
+  decorations are only reported by the audit).
 
 ## Minimal example
 
@@ -188,8 +224,14 @@ scripts/run_case.py     find inputs → extract → figures → auto-plan if nee
 scripts/extract_paper.py pages, sections, figure/table captions → paper.json, paper.md
 scripts/extract_figures.py figure crops from the PDF → figures/, figures.json
 scripts/make_plan.py    auto-draft slide_plan.auto.json from paper.json (+ figures)
-scripts/build_deck.py   slide_plan.json + paper.json + template → deck.pptx, notes
-scripts/verify_deck.py  evidence resolution, numbers, notes, slide limit, render
+scripts/build_deck_adapted.py  template_profile + adapt_template → deck (legacy output names)
+scripts/template_profile.py  layouts/placeholders/theme fonts+colours → template_profile.json
+scripts/adapt_template.py  template-faithful build: placeholders, fonts, ladder, split,
+                           captions, tables, charts, two columns, cover, decorations
+scripts/build_deck.py   legacy builder used when no template is present
+scripts/verify_deck.py  evidence resolution, numbers, notes, slide limit, template audit, render
+scripts/audit_layout.py  batch consistency: title geometry/sizes, numbers, captions/tables/
+                        charts, decoration overlaps, contrast
 references/slide-plan.md, evidence-rules.md, template-and-render.md, failure-modes.md
 templates/slide_plan.schema.json, slide_plan.example.json
 examples/demo-input (paper.pdf, template.pptx, fig1.png, slide_plan.json, case.json)
