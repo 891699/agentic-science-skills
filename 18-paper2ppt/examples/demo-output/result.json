@@ -21,6 +21,8 @@
   "plan": "slide_plan.json",
   "evidence_map": "evidence_map.json",
   "validation": "validation.json",
+  "layout_audit": "layout_audit.json",
+  "template_profile": "template_profile.json",
   "notes": "speaker_notes.md",
   "log": "run.log"
  },
@@ -55,19 +57,148 @@
   "deck": "deck.pptx",
   "n_slides": 4,
   "max_slides": 10,
-  "template_layouts_used": [
+  "layouts_used": [
    "Title Slide",
    "Title and Content"
   ],
+  "template_audit": {
+   "template": "template.pptx",
+   "masters_unchanged": true,
+   "layouts_unchanged": true,
+   "theme_unchanged": true,
+   "layout_count_template": 22,
+   "slide_size_matches": true,
+   "slide_size_in": [
+    10.0,
+    7.5
+   ],
+   "layouts_used_exist_in_template": true,
+   "theme_fonts": [
+    "Calibri"
+   ],
+   "theme_fonts_missing": [],
+   "explicit_run_fonts": []
+  },
   "all_evidence_resolved": true,
   "all_numbers_in_paper": true,
   "all_notes_present": true,
+  "overflow_slides": [],
   "render": {
    "ok": false,
    "renderer": null,
    "reason": "LibreOffice not installed; PDF/PNG preview not produced"
   },
   "failures": [],
+  "ok": true
+ },
+ "layout_audit": {
+  "deck": "deck.pptx",
+  "slides": 4,
+  "theme_contrast": {
+   "text": "#000000",
+   "background": "#FFFFFF",
+   "ratio": 21.0
+  },
+  "title_sizes": [
+   32.0,
+   40.0
+  ],
+  "body_sizes": [
+   20.0,
+   28.0
+  ],
+  "template_footer_expected": true,
+  "template_slide_number_expected": true,
+  "slides_detail": [
+   {
+    "slide": 1,
+    "layout": "Title Slide",
+    "title_is_placeholder": true,
+    "title_size_pt": 40.0,
+    "text_boxes_outside_placeholders": 0,
+    "placeholders": 4,
+    "body_size_pt": 20.0,
+    "footer": true,
+    "slide_number": true,
+    "slide_number_text": "1",
+    "captions": 0,
+    "tables": 0,
+    "charts": 0,
+    "decorations": [],
+    "decoration_overlaps": [],
+    "explicit_fonts": [],
+    "pictures": []
+   },
+   {
+    "slide": 2,
+    "layout": "Title and Content",
+    "title_is_placeholder": true,
+    "title_size_pt": 32.0,
+    "text_boxes_outside_placeholders": 0,
+    "placeholders": 4,
+    "body_size_pt": 28.0,
+    "footer": true,
+    "slide_number": true,
+    "slide_number_text": "2",
+    "captions": 0,
+    "tables": 0,
+    "charts": 0,
+    "decorations": [],
+    "decoration_overlaps": [],
+    "explicit_fonts": [],
+    "pictures": []
+   },
+   {
+    "slide": 3,
+    "layout": "Title and Content",
+    "title_is_placeholder": true,
+    "title_size_pt": 32.0,
+    "text_boxes_outside_placeholders": 1,
+    "placeholders": 4,
+    "body_size_pt": 28.0,
+    "footer": true,
+    "slide_number": true,
+    "slide_number_text": "3",
+    "captions": 1,
+    "tables": 0,
+    "charts": 0,
+    "decorations": [],
+    "decoration_overlaps": [],
+    "explicit_fonts": [],
+    "pictures": [
+     {
+      "shape": "Picture 3",
+      "aspect_preserved": true,
+      "cropped": false,
+      "source_aspect": 1.5625,
+      "placed_aspect": 1.5625
+     }
+    ]
+   },
+   {
+    "slide": 4,
+    "layout": "Title and Content",
+    "title_is_placeholder": true,
+    "title_size_pt": 40.0,
+    "text_boxes_outside_placeholders": 0,
+    "placeholders": 4,
+    "body_size_pt": 28.0,
+    "footer": true,
+    "slide_number": true,
+    "slide_number_text": "4",
+    "captions": 0,
+    "tables": 0,
+    "charts": 0,
+    "decorations": [],
+    "decoration_overlaps": [],
+    "explicit_fonts": [],
+    "pictures": []
+   }
+  ],
+  "render_audit": {
+   "checked": false
+  },
+  "problems": [],
   "ok": true
  },
  "limits": [
@@ -84,8 +215,8 @@
   }
  ],
  "run": {
-  "started": "2026-12-19T16:01:40.277971",
-  "seconds": 4.22,
-  "tool": "paper2ppt/1.0"
+  "started": "2026-12-26T17:59:40.494426",
+  "seconds": 4.88,
+  "tool": "paper2ppt/1.1"
  }
 }
