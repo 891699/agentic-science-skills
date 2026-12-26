@@ -5,8 +5,10 @@
   {
    "slide": 1,
    "title": "Porous Carbon Electrodes for High-Rate Sodium Storage",
-   "bullets_chars": 18,
    "pictures": 0,
+   "text_boxes": 0,
+   "placeholders": 4,
+   "layout": "Title Slide",
    "notes_chars": 138,
    "notes_ok": true,
    "evidence": [
@@ -27,13 +29,16 @@
    "evidence_ok": true,
    "numbers_unknown": [],
    "numbers_ok": true,
-   "layout": "Title Slide"
+   "overflow_risk": false,
+   "overflow_detail": []
   },
   {
    "slide": 2,
    "title": "Gap: pore size and rate capability are not linked yet",
-   "bullets_chars": 81,
    "pictures": 0,
+   "text_boxes": 0,
+   "placeholders": 4,
+   "layout": "Title and Content",
    "notes_chars": 126,
    "notes_ok": true,
    "evidence": [
@@ -54,13 +59,16 @@
    "evidence_ok": true,
    "numbers_unknown": [],
    "numbers_ok": true,
-   "layout": "Title and Content"
+   "overflow_risk": false,
+   "overflow_detail": []
   },
   {
    "slide": 3,
    "title": "Result: 312 mAh g-1 at 2 C, 91% after 500 cycles",
-   "bullets_chars": 82,
    "pictures": 1,
+   "text_boxes": 1,
+   "placeholders": 4,
+   "layout": "Title and Content",
    "notes_chars": 180,
    "notes_ok": true,
    "evidence": [
@@ -94,13 +102,16 @@
    "evidence_ok": true,
    "numbers_unknown": [],
    "numbers_ok": true,
-   "layout": "Title and Content"
+   "overflow_risk": false,
+   "overflow_detail": []
   },
   {
    "slide": 4,
    "title": "Mechanism and limitations",
-   "bullets_chars": 103,
    "pictures": 0,
+   "text_boxes": 0,
+   "placeholders": 4,
+   "layout": "Title and Content",
    "notes_chars": 101,
    "notes_ok": true,
    "evidence": [
@@ -134,7 +145,8 @@
    "evidence_ok": true,
    "numbers_unknown": [],
    "numbers_ok": true,
-   "layout": "Title and Content"
+   "overflow_risk": false,
+   "overflow_detail": []
   }
  ]
 }
